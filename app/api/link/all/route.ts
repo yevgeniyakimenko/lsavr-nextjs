@@ -4,6 +4,7 @@ import { PrismaClient } from '@prisma/client'
 export const fetchCache = 'default-no-store'
 
 export async function GET(req: NextRequest) {
+  console.log('req:', req)
 
   const requestIp = require('request-ip')
 
