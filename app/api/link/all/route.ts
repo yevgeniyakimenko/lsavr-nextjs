@@ -1,0 +1,20 @@
+import { NextRequest, NextResponse } from 'next/server'
+import { PrismaClient } from '@prisma/client'
+
+export const fetchCache = 'default-no-store'
+
+export async function GET(req: NextRequest) {
+
+  const requestIp = require('request-ip')
+
+  console.log('ip:', requestIp.getClientIp(req))
+
+  // const links = await prisma.link.findMany()
+  
+  // return NextResponse.json(links)
+  return NextResponse.json({ message: 'hello' })
+}
+
+export async function DELETE(request: Request) {
+  
+}
