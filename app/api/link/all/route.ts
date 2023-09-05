@@ -10,6 +10,8 @@ export async function GET(req: NextRequest) {
 
   console.log('ip:', requestIp.getClientIp(req))
 
+  console.log('req.headers.get("x-real-ip"):', req.headers.get('x-real-ip'))
+
   // const links = await prisma.link.findMany()
   
   // return NextResponse.json(links)
