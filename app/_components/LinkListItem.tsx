@@ -79,7 +79,7 @@ export default function LinkListItem({
       </div>
 
       {item.description && (
-        <div className="description p-4 h-14 bg-shark-50 dark:bg-shark-900">
+        <div className="description p-4 min-h-14 bg-shark-50 dark:bg-shark-900">
           {item.description}
         </div>
       )}
