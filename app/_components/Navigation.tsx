@@ -14,7 +14,7 @@ export default function Navigation({
   onAddLinkClick: () => void
 }) {
   return (
-    <nav className="sticky top-0 grid grid-cols-3 w-full lg:w-[1000px] shadow-md lg:rounded-b-lg px-4 py-4 lg:pt-7 lg:pb-8 bg-shark-50 dark:bg-shark-800 shadow-shark-400 dark:shadow-neutral-500 dark:shadow-none">
+    <nav className="sticky top-0 grid grid-cols-3 w-full lg:w-[1000px] shadow-md lg:rounded-b-lg px-4 py-4 lg:pb-[22px] lg:pt-5 bg-shark-50 dark:bg-shark-800 shadow-shark-400 dark:shadow-neutral-500 dark:shadow-none">
       <div className="w-fit self-center place-self-start">
         <h1 className="font-semibold text-2xl">
           LSavr
