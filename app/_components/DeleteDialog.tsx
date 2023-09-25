@@ -1,0 +1,94 @@
+import Link from '@/_types/Link'
+
+export default function DeleteDialog({
+  item,
+  onConfirm,
+  onCancel,
+}: {
+  item: Link
+  onConfirm: () => void
+  onCancel: () => void
+}) {
+  return (
+    <div
+      className="grow flex flex-col gap-y-6 max-w-3xl rounded-lg px-4 lg:px-8 pt-8 pb-6 bg-white dark:bg-shark-950 shadow-sm shadow-shark-400 dark:shadow-none"
+      onClick={(e) => e.stopPropagation()}
+    >
+      <h1
+        className="text-xl font-semibold text-center"
+      >
+        Are you sure you want to delete this link?
+      </h1>
+
+      <div
+        className="linkListItem block rounded-lg overflow-hidden shadow-sm shadow-shark-400 dark:shadow-none"
+      >
+        <div className="link flex flex-col gap-y-4 p-4 bg-sinbad-300 dark:bg-sinbad-800">
+          <div className="flex items-center justify-between  min-h-16 ">
+            <div>
+            </div>
+
+            {item.link && (
+              <div className="mx-4 pt-0.5 hidden sm:block">
+                {item.isLink ?
+                  <a href={item.link} target="_blank" rel="noreferrer" className="cursor-pointer underline break-all">
+                    <p>{item.link}</p>
+                  </a>
+                  :
+                  <span>{item.link}</span>
+                }
+              </div>
+            )}
+
+            <div className="flex gap-x-4">
+            </div>
+          </div>
+
+          {item.link && (
+            <div className="flex items-center justify-center my-2 sm:hidden">
+              {item.isLink ?
+                <a href={item.link} target="_blank" rel="noreferrer" className="cursor-pointer underline break-all">
+                  <p>{item.link}</p>
+                </a>
+                :
+                <span>{item.link}</span>
+              }
+            </div>
+          )}
+        </div>
+
+        {item.description && (
+          <div className="description p-4 h-14 bg-shark-50 dark:bg-shark-900">
+            {item.description}
+          </div>
+        )}
+      </div>
+
+      <div
+        className="flex flex-col justify-center sm:flex-row gap-y-4 sm:gap-x-8"
+      >
+        <button
+          type="button"
+          className="px-6 py-2 text-white rounded-md bg-red-500 hover:bg-red-600 active:bg-red-700 dark:bg-red-800 dark:hover:bg-red-700 dark:active:bg-red-600"
+          onClick={(e) => {
+            e.preventDefault()
+            onConfirm()
+          }}
+        >
+          Confirm
+        </button>
+
+        <button
+          type="button"
+          className="px-6 py-2 rounded-md border border-shark-200 hover:border-shark-400 active:border-shark-500 dark:border-shark-800 dark:hover:border-shark-600 dark:active:border-shark-500"
+          onClick={(e) => {
+            e.preventDefault()
+            onCancel()
+          }}
+        >
+          Cancel
+        </button>
+      </div>
+    </div>
+  )
+}

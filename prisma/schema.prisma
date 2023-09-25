@@ -9,8 +9,7 @@ datasource db {
 
 model Link {
   id          String   @id @default(auto()) @map("_id") @db.ObjectId
-  v           Int      @map("__v")
-  date        DateTime @db.Date
+  date        DateTime @db.Date @default(now())
   description String?
   ipHash      String
   isLink      Boolean @default(false)

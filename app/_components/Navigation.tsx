@@ -1,0 +1,51 @@
+'use client'
+
+import { useState } from 'react'
+
+import Link from '@/_types/Link'
+
+import NavigationIconButton from "@/_components/NavigationIconButton"
+
+export default function Navigation({
+  links,
+  onAddLinkClick,
+}: {
+  links: Link[]
+  onAddLinkClick: () => void
+}) {
+  return (
+    <nav className="sticky top-0 grid grid-cols-3 w-full lg:w-[1000px] shadow-md lg:rounded-b-lg px-4 py-4 lg:pt-7 lg:pb-8 bg-shark-50 dark:bg-shark-800 shadow-shark-400 dark:shadow-neutral-500 dark:shadow-none">
+      <div className="w-fit self-center place-self-start">
+        <h1 className="font-semibold text-2xl">
+          LSavr
+        </h1>
+      </div>
+
+      <div className="place-self-center">
+        <NavigationIconButton icon="add" title="Add a new link" classes="p-3" onClick={onAddLinkClick} />
+      </div>
+
+      <div className="self-center place-self-end flex gap-x-4">
+        <NavigationIconButton icon="saveAll" title="Save all links as CSV" onClick={handleCopy} />
+        <NavigationIconButton icon="info" title="Site info" onClick={() => {}} />
+        <NavigationIconButton icon="github" title="Go to GitHub page" onClick={() => {}} />
+      </div>
+    </nav>
+  )
+
+  function handleCopy() {
+    let csvData = "Link,Description\n"
+    links.forEach((link) => {
+      csvData += `"${link.link}",${link.description}\n`
+    })
+
+    const blob = new Blob([csvData], { type: "text/csv" })
+    const url = window.URL.createObjectURL(blob)
+    const a = document.createElement("a")
+    a.setAttribute("hidden", "")
+    a.setAttribute("href", url)
+    a.setAttribute("download", "Lsavr-links.csv")
+    document.body.appendChild(a)
+    a.click()
+  }
+}

@@ -1,18 +1,45 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { PrismaClient } from '@prisma/client'
+import getHash from '@/_lib/utils/getHash'
+
+const prisma = new PrismaClient()
 
 export const fetchCache = 'default-no-store'
 
 export async function GET(req: NextRequest) {
-  console.log('req.headers.get("x-real-ip"):', req.headers.get('x-real-ip'))
-  console.log('req.headers.get("x-forwarded-for"):', req.headers.get('x-forwarded-for'))
+  const ip: string = process.env.NODE_ENV === 'development' ? '127.0.0.1' : req.headers.get('x-real-ip') as string
+  const hash = getHash(ip)
 
-  // const links = await prisma.link.findMany()
-  
-  // return NextResponse.json(links)
-  return NextResponse.json({ message: 'hello' })
+  const links = await prisma.link.findMany({
+    where: {
+      ipHash: hash
+    },
+    orderBy: {
+      date: 'desc'
+    }
+  })
+
+  const data = links.map(link => {
+    return {
+      id: link.id,
+      link: link.link,
+      description: link.description,
+      isLink: link.isLink,
+    }
+  })
+
+  return NextResponse.json(data)
 }
 
-export async function DELETE(request: Request) {
-  
-}
+/* export async function DELETE(req: NextRequest) {
+  const ip: string = process.env.NODE_ENV === 'development' ? '127.0.0.1' : req.headers.get('x-real-ip') as string
+  const hash = getHash(ip)
+
+  const deleted = await prisma.link.deleteMany({
+    where: {
+      ipHash: hash
+    }
+  })
+
+  return NextResponse.json({ message: 'All links deleted'})
+} */

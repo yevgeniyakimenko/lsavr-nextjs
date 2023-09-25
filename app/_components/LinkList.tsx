@@ -1,0 +1,28 @@
+'use client'
+
+import Link from '@/_types/Link'
+
+import LinkListItem from "@/_components/LinkListItem"
+
+export default function LinkList({
+  links,
+  onEditClick,
+  onDeleteClick,
+}: {
+  links: Link[]
+  onEditClick: (link: Link) => void
+  onDeleteClick: (link: Link) => void
+}) {
+  return (
+    <ul className="linkList flex flex-col gap-y-6 w-full lg:w-[1000px]">
+      {links.map((link, index) => (
+        <LinkListItem
+          key={index}
+          item={link}
+          onEdit={() => onEditClick(link)}
+          onDelete={() => onDeleteClick(link)}
+        />
+      ))}
+    </ul>
+  )
+}
