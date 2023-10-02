@@ -27,7 +27,7 @@ export default function Navigation({
 
       <div className="self-center place-self-end flex gap-x-4">
         <NavigationIconButton icon="saveAll" title="Save all links as CSV" onClick={handleCopy} />
-        <NavigationIconButton icon="info" title="Site info" onClick={() => {}} />
+        {/* <NavigationIconButton icon="info" title="Site info" onClick={() => {}} /> */}
         <NavigationIconButton icon="github" title="Go to GitHub page" onClick={() => {}} />
       </div>
     </nav>
