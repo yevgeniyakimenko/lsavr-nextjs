@@ -49,7 +49,7 @@ export default function LinkForm({
             id="description"
             placeholder="Add your description for the link"
             value={description}
-            className="resize-none w-full px-3 py-2 rounded-md bg-white dark:bg-shark-950 dark:focus:bg-shark-900 border border-shark-200 focus:border-shark-400 dark:border-shark-800 dark:focus:border-shark-600 outline outline-0"
+            className="resize-none w-full h-24 px-3 py-2 rounded-md bg-white dark:bg-shark-950 dark:focus:bg-shark-900 border border-shark-200 focus:border-shark-400 dark:border-shark-800 dark:focus:border-shark-600 outline outline-0"
             onChange={(e) => onDescriptionChange(e.target.value)}
           />
         </div>

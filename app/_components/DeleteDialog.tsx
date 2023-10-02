@@ -25,15 +25,12 @@ export default function DeleteDialog({
       </h1>
 
       <div
-        className="linkListItem block rounded-lg overflow-hidden shadow-sm shadow-shark-400 dark:shadow-none"
+        className="linkListItem block text-sm rounded-lg overflow-hidden shadow-sm shadow-shark-400 dark:shadow-none"
       >
         <div className="link flex flex-col gap-y-4 p-4 bg-sinbad-300 dark:bg-sinbad-800">
-          <div className="flex items-center justify-between  min-h-16 ">
-            <div>
-            </div>
-
+          <div className="flex items-center justify-center min-h-16 ">
             {item.link && (
-              <div className="mx-4 pt-0.5 hidden sm:block">
+              <div className="pt-0.5 ">
                 {item.isLink ?
                   <a href={item.link} target="_blank" rel="noreferrer" className="cursor-pointer underline break-all">
                     <p>{item.link}</p>
@@ -43,22 +40,7 @@ export default function DeleteDialog({
                 }
               </div>
             )}
-
-            <div className="flex gap-x-4">
-            </div>
           </div>
-
-          {item.link && (
-            <div className="flex items-center justify-center my-2 sm:hidden">
-              {item.isLink ?
-                <a href={item.link} target="_blank" rel="noreferrer" className="cursor-pointer underline break-all">
-                  <p>{item.link}</p>
-                </a>
-                :
-                <span>{item.link}</span>
-              }
-            </div>
-          )}
         </div>
 
         {item.description && (
