@@ -93,8 +93,14 @@ export default function Home() {
   async function handleSaveClick(link: Link) {
     if (link.id) {
       const response = await axios.put('/api/link', link)
+      const newLinks = links.map((item) => {
+        if (item.id === link.id) {
+          return response.data
+        }
+        return item
+      })
       // console.log(response.data)
-      setLinks([response.data, ...links])
+      setLinks(newLinks)
     } else {
       const response = await axios.post('/api/link', link)
       // console.log(response.data)
