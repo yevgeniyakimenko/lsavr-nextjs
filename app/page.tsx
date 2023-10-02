@@ -21,6 +21,7 @@ export default function Home() {
     isLink: false,
   })
   const [isModalOpen, setIsModalOpen] = useState<"add" | "edit" | "delete" | "">("")
+  const [isLoading, setIsLoading] = useState(false)
 
   useEffect(() => {
     // setLinks(getLinks())
@@ -56,6 +57,7 @@ export default function Home() {
             <LinkForm
               link={link.link}
               description={link.description}
+              isLoading={isLoading}
               onLinkChange={(value) => setLink({ ...link, link: value })}
               onDescriptionChange={(value) => setLink({ ...link, description: value })}
               onCloseClick={handleCloseClick}
@@ -66,6 +68,7 @@ export default function Home() {
           {isModalOpen === "delete" && (
             <DeleteDialog
               item={link}
+              isLoading={isLoading}
               onConfirm={() => handleDeleteConfirm(link)}
               onCancel={handleCloseClick}
             />
@@ -81,6 +84,7 @@ export default function Home() {
   }
 
   function handleCloseClick() {
+    if (isLoading) return
     setIsModalOpen("")
     setLink({
       id: "",
@@ -91,6 +95,8 @@ export default function Home() {
   }
 
   async function handleSaveClick(link: Link) {
+    if (isLoading) return
+    setIsLoading(true)
     if (link.id) {
       const response = await axios.put('/api/link', link)
       const newLinks = links.map((item) => {
@@ -106,13 +112,14 @@ export default function Home() {
       // console.log(response.data)
       setLinks([response.data, ...links])
     }
-    setIsModalOpen("")
     setLink({
       id: "",
       link: "",
       description: "",
       isLink: false,
     })
+    setIsModalOpen("")
+    setIsLoading(false)
   }
 
   function handleDeleteClick(link: Link) {
@@ -121,10 +128,11 @@ export default function Home() {
   }
 
   function handleDeleteConfirm(link: Link) {
+    if (isLoading) return
+    setIsLoading(true)
     if (link.id) {
       axios.delete("/api/link", { data: link })
     }
-    setIsModalOpen("")
     setLink({
       id: "",
       link: "",
@@ -132,174 +140,7 @@ export default function Home() {
       isLink: false,
     })
     setLinks(links.filter((item) => item.id !== link.id))
-  }
-
-  function getLinks() {
-    return [
-      {
-        link: "https://www.wikipedia.org",
-        description: "Wikipedia",
-        isLink: true,
-        favorite: false,
-      },
-      {
-        link: "https://archive.org",
-        description: "Internet Archive",
-        isLink: true,
-      },
-      {
-        link: "https://commons.wikimedia.org/wiki/Main_Page",
-        description: "Wikimedia Commons",
-        isLink: true,
-        favorite: false,
-      },
-      {
-        link: "",
-        description: "This is a description",
-        isLink: false,
-        favorite: false,
-      },
-      {
-        link: "https://www.wikipedia.org",
-        description: "",
-        isLink: true,
-        favorite: true,
-      },
-      {
-        link: "hello world",
-        description: "This is a description",
-        isLink: false,
-        favorite: false,
-      },
-      {
-        link: "",
-        description: "This is a description",
-        isLink: false,
-        favorite: false,
-      },
-      {
-        link: "https://www.wikipedia.org",
-        description: "Wikipedia",
-        isLink: true,
-        favorite: false,
-      },
-      {
-        link: "https://archive.org",
-        description: "Internet Archive",
-        isLink: true,
-      },
-      {
-        link: "https://commons.wikimedia.org/wiki/Main_Page",
-        description: "Wikimedia Commons",
-        isLink: true,
-        favorite: false,
-      },
-      {
-        link: "",
-        description: "This is a description",
-        isLink: false,
-        favorite: false,
-      },
-      {
-        link: "https://www.wikipedia.org",
-        description: "",
-        isLink: true,
-        favorite: true,
-      },
-      {
-        link: "hello world",
-        description: "This is a description",
-        isLink: false,
-        favorite: false,
-      },
-      {
-        link: "",
-        description: "This is a description",
-        isLink: false,
-        favorite: false,
-      },
-      {
-        link: "https://www.wikipedia.org",
-        description: "Wikipedia",
-        isLink: true,
-        favorite: false,
-      },
-      {
-        link: "https://archive.org",
-        description: "Internet Archive",
-        isLink: true,
-      },
-      {
-        link: "https://commons.wikimedia.org/wiki/Main_Page",
-        description: "Wikimedia Commons",
-        isLink: true,
-        favorite: false,
-      },
-      {
-        link: "",
-        description: "This is a description",
-        isLink: false,
-        favorite: false,
-      },
-      {
-        link: "https://www.wikipedia.org",
-        description: "",
-        isLink: true,
-        favorite: true,
-      },
-      {
-        link: "hello world",
-        description: "This is a description",
-        isLink: false,
-        favorite: false,
-      },
-      {
-        link: "",
-        description: "This is a description",
-        isLink: false,
-        favorite: false,
-      },
-      {
-        link: "https://www.wikipedia.org",
-        description: "Wikipedia",
-        isLink: true,
-        favorite: false,
-      },
-      {
-        link: "https://archive.org",
-        description: "Internet Archive",
-        isLink: true,
-      },
-      {
-        link: "https://commons.wikimedia.org/wiki/Main_Page",
-        description: "Wikimedia Commons",
-        isLink: true,
-        favorite: false,
-      },
-      {
-        link: "",
-        description: "This is a description",
-        isLink: false,
-        favorite: false,
-      },
-      {
-        link: "https://www.wikipedia.org",
-        description: "",
-        isLink: true,
-        favorite: true,
-      },
-      {
-        link: "hello world",
-        description: "This is a description",
-        isLink: false,
-        favorite: false,
-      },
-      {
-        link: "",
-        description: "This is a description",
-        isLink: false,
-        favorite: false,
-      }
-    ]
+    setIsModalOpen("")
+    setIsLoading(false)
   }
 }

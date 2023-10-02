@@ -1,8 +1,10 @@
 import FormIconButton from "@/_components/FormIconButton"
+import { loader } from "@/_share/SVG"
 
 export default function LinkForm({
   link,
   description,
+  isLoading = false,
   onLinkChange,
   onDescriptionChange,
   onCloseClick,
@@ -10,6 +12,7 @@ export default function LinkForm({
 }: {
   link: string
   description: string
+  isLoading: boolean
   onLinkChange: (link: string) => void
   onDescriptionChange: (description: string) => void
   onCloseClick: () => void
@@ -54,19 +57,28 @@ export default function LinkForm({
         <div className="flex justify-center">
           <button
             type="submit"
-            className="px-6 py-2 text-white rounded-md bg-sinbad-400 hover:bg-sinbad-500 dark:bg-sinbad-800 dark:hover:bg-sinbad-700 active:bg-shark-700 dark:active:bg-shark-600"
+            className={"flex items-center gap-x-2 px-6 py-2 text-white rounded-md bg-sinbad-400 dark:bg-sinbad-800" + (isLoading ? " cursor-default" : " hover:bg-sinbad-500 dark:hover:bg-sinbad-700 active:bg-shark-700 dark:active:bg-shark-600")}
             onClick={(e) => {
               e.preventDefault()
               onSaveClick()
             }}
           >
+            {isLoading && (
+              <div className="-ml-0.5">
+                {loader}
+              </div>
+            )}
             Save link
           </button>
         </div>
       </form>
 
       <div className="absolute top-4 right-4 flex gap-x-4">
-        <FormIconButton icon="close" onClick={onCloseClick} />
+        <FormIconButton
+          icon="close" 
+          onClick={onCloseClick}
+          isLoading={isLoading}
+        />
       </div>
     </div>
   )

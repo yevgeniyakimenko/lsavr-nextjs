@@ -1,11 +1,15 @@
 import Link from '@/_types/Link'
 
+import { loader } from '@/_share/SVG'
+
 export default function DeleteDialog({
   item,
+  isLoading = false,
   onConfirm,
   onCancel,
 }: {
   item: Link
+  isLoading: boolean
   onConfirm: () => void
   onCancel: () => void
 }) {
@@ -58,7 +62,7 @@ export default function DeleteDialog({
         </div>
 
         {item.description && (
-          <div className="description p-4 h-14 bg-shark-50 dark:bg-shark-900">
+          <div className="description p-4 bg-shark-50 dark:bg-shark-900">
             {item.description}
           </div>
         )}
@@ -86,6 +90,11 @@ export default function DeleteDialog({
             onCancel()
           }}
         >
+          {isLoading && (
+            <div className="-ml-0.5">
+              {loader}
+            </div>
+          )}
           Cancel
         </button>
       </div>
