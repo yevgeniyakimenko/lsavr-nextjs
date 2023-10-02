@@ -9,7 +9,7 @@ const ubuntu = Ubuntu({
 })
 
 export const metadata: Metadata = {
-  title: 'LSavr',
+  title: 'LSavr - Link Saver',
   description: 'Save and share links on your home WiFi',
 }
 
