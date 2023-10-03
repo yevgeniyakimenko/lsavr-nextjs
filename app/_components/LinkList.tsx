@@ -14,7 +14,7 @@ export default function LinkList({
   onDeleteClick: (link: Link) => void
 }) {
   return (
-    <ul className="linkList flex flex-col gap-y-6 w-full lg:w-[1000px]">
+    <ul className="linkList flex flex-col gap-y-6 w-full lg:w-[1000px] sm:px-4">
       {links.map((link, index) => (
         <LinkListItem
           key={index}
