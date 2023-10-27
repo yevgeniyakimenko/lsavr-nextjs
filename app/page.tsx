@@ -11,6 +11,7 @@ import LinkList from '@/_components/LinkList'
 import ModalBackground from '@/_components/ModalBackground'
 import LinkForm from '@/_components/FormLink'
 import DeleteDialog from '@/_components/DeleteDialog'
+import Loading from '@/_components/Loading'
 
 export default function Home() {
   const [links, setLinks] = useState<Link[]>([])
@@ -26,21 +27,24 @@ export default function Home() {
   useEffect(() => {
     // setLinks(getLinks())
     ;(async () => {
+      setIsLoading(true)
       const response = await axios.get('/api/link/all')
       // console.log(response.data)
       setLinks(response.data)
+      setIsLoading(false)
     })()
   }, [])
 
   return (
     <main className="relative flex flex-col items-center gap-y-8 min-h-screen text-shark-900 dark:text-shark-100 dark:bg-shark-950">
-      <div className="w-full h-screen overflow-y-auto flex flex-col items-center gap-y-8 min-h-screen pb-10">
+      <div className="relative w-full h-screen overflow-y-auto flex flex-col items-center gap-y-8 min-h-screen pb-10">
         <Navigation
           links={links}
           onAddLinkClick={() => setIsModalOpen("add")}
         />
 
         <div className="flex flex-col items-center gap-y-8 w-full px-4">
+          {isLoading && <Loading />}
           <LinkList
             links={links}
             onEditClick={handleEditClick}
