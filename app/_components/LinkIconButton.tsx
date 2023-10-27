@@ -17,15 +17,15 @@ export default function LinkIconButton({
   disabled = false,
   title = "",
 }: {
-  icon: LinkIconButtonType;
-  onClick: () => void;
-  classes?: string;
-  disabled?: boolean;
-  title?: string;
+  icon: LinkIconButtonType
+  onClick: () => void
+  classes?: string
+  disabled?: boolean
+  title?: string
 }) {
   return (
     <button
-      className={`iconButton flex items-center justify-center shadow-sm shadow-shark-500 dark:shadow-none rounded min-w-[34px] p-2 bg-[#A1D8CD] hover:bg-sinbad-200 active:bg-sinbad-100 dark:bg-sinbad-700 dark:hover:bg-sinbad-600 dark:active:bg-sinbad-500 ${
+      className={`iconButton flex items-center justify-center shadow-sm shadow-shark-500 dark:shadow-none rounded min-w-[34px] p-2 bg-sinbad-100 hover:bg-sinbad-50 active:bg-sinbad-100 dark:bg-sinbad-700 dark:hover:bg-sinbad-600 dark:active:bg-sinbad-500 ${
         classes || ""
       }`}
       onClick={onClick}
@@ -40,5 +40,5 @@ export default function LinkIconButton({
       {icon === "delete" && remove}
       {icon === "success" && success}
     </button>
-  );
+  )
 }

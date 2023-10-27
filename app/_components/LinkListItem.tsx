@@ -20,7 +20,7 @@ export default function LinkListItem({
 
   return (
     <li className="linkListItem block rounded-lg overflow-hidden shadow-sm shadow-shark-400 dark:shadow-none">
-      <div className="link flex flex-col gap-y-4 p-4 bg-sinbad-300 dark:bg-sinbad-800">
+      <div className="link flex flex-col gap-y-4 p-4 bg-gradient-to-b dark:bg-sinbad-800 from-sinbad-200 from-50% to-sinbad-300 dark:bg-gradient-to-b dark:from-sinbad-800 dark:from-50% dark:to-sinbad-900">
         <div className="flex items-center justify-between min-h-16 ">
           <div>
             {/* <IconButton
@@ -32,14 +32,24 @@ export default function LinkListItem({
           </div>
 
           {item.link && (
-            <div className="mx-4 pt-0.5 hidden sm:block">
-              {item.isLink ?
-                <a href={item.link} target="_blank" rel="noreferrer" className="cursor-pointer underline break-all">
+            <div
+              className={
+                "mx-4 pt-0.5 hidden sm:block font-light" +
+                (item.isLink ? " hover:text-black" : "")
+              }
+            >
+              {item.isLink ? (
+                <a
+                  href={item.link}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="cursor-pointer underline break-all"
+                >
                   <p>{item.link}</p>
                 </a>
-                :
+              ) : (
                 <span>{item.link}</span>
-              }
+              )}
             </div>
           )}
 
@@ -66,20 +76,25 @@ export default function LinkListItem({
         </div>
 
         {item.link && (
-          <div className="flex items-center justify-center sm:hidden">
-            {item.isLink ?
-              <a href={item.link} target="_blank" rel="noreferrer" className="cursor-pointer underline break-all">
+          <div className="flex items-center justify-center sm:hidden font-light">
+            {item.isLink ? (
+              <a
+                href={item.link}
+                target="_blank"
+                rel="noreferrer"
+                className="cursor-pointer underline break-all"
+              >
                 <p>{item.link}</p>
               </a>
-              :
+            ) : (
               <span>{item.link}</span>
-            }
+            )}
           </div>
         )}
       </div>
 
       {item.description && (
-        <div className="description p-4 min-h-14 bg-shark-50 dark:bg-shark-900">
+        <div className="description p-4 min-h-14 bg-gradient-to-b from-shark-100 from-50% to-shark-200 dark:bg-gradient-to-b dark:from-shark-800 dark:from-50% dark:to-shark-900 font-light">
           {item.description}
         </div>
       )}

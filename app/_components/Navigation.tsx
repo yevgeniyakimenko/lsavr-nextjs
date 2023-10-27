@@ -1,8 +1,8 @@
-'use client'
+"use client"
 
-import { useState } from 'react'
+import { useState } from "react"
 
-import Link from '@/_types/Link'
+import Link from "@/_types/Link"
 
 import NavigationIconButton from "@/_components/NavigationIconButton"
 
@@ -14,20 +14,27 @@ export default function Navigation({
   onAddLinkClick: () => void
 }) {
   return (
-    <nav className="sticky top-0 grid grid-cols-3 w-full lg:w-[1000px] shadow-md lg:rounded-b-lg px-4 py-4 lg:pb-[22px] lg:pt-5 bg-gradient-to-b from-white to-shark-100 dark:bg-gradient-to-b dark:from-shark-700 dark:to-shark-800 shadow-shark-400 dark:shadow-neutral-500 dark:shadow-none">
+    <nav className="sticky top-0 grid grid-cols-3 w-full lg:w-[1000px] shadow-md lg:rounded-b-lg px-4 py-4 lg:pb-[22px] lg:pt-5 bg-gradient-to-b from-white from-50% to-shark-200 dark:bg-gradient-to-b dark:from-shark-700 dark:from-50% dark:to-shark-800 shadow-shark-400 dark:shadow-neutral-500 dark:shadow-none dark:border-b dark:border-b-shark-900">
       <div className="w-fit self-center place-self-start">
-        <h1 className="font-semibold text-2xl">
-          LSavr
-        </h1>
+        <h1 className="font-semibold text-2xl">LSavr</h1>
       </div>
 
       <div className="place-self-center">
-        <NavigationIconButton icon="add" title="Add a new link" classes="p-3" onClick={onAddLinkClick} />
+        <NavigationIconButton
+          icon="add"
+          title="Add a new link"
+          classes="p-3"
+          onClick={onAddLinkClick}
+        />
       </div>
 
       <div className="self-center place-self-end flex items-center gap-x-4">
         <span className="text-xs text-neutral-500">{links.length}/50</span>
-        <NavigationIconButton icon="saveAll" title="Save all links as CSV" onClick={handleCopy} />
+        <NavigationIconButton
+          icon="saveAll"
+          title="Save all links as CSV"
+          onClick={handleCopy}
+        />
         {/* <NavigationIconButton icon="info" title="Site info" onClick={() => {}} /> */}
         {/* <NavigationIconButton icon="github" title="Go to GitHub page" onClick={() => {}} /> */}
       </div>
