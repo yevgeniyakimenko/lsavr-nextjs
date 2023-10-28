@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import classNames from "classnames"
 
 import Link from "@/_types/Link"
 
@@ -14,7 +14,16 @@ export default function Navigation({
   onAddLinkClick: () => void
 }) {
   return (
-    <nav className="sticky top-0 grid grid-cols-3 w-full lg:w-[1000px] shadow-md lg:rounded-b-lg px-4 py-4 lg:pb-[22px] lg:pt-5 bg-gradient-to-b from-white from-50% to-shark-200 dark:bg-gradient-to-b dark:from-shark-700 dark:from-50% dark:to-shark-800 shadow-shark-400 dark:shadow-neutral-500 dark:shadow-none dark:border-b dark:border-b-shark-900">
+    <nav
+      className={classNames(
+        "sticky top-0 z-10 grid grid-cols-3 w-full px-4 py-4",
+        "lg:w-[1000px] lg:rounded-b-lg lg:px-6 lg:pb-[22px] lg:pt-5",
+        "shadow-md dark:shadow-none shadow-shark-400 dark:shadow-neutral-500",
+        "dark:border-b dark:border-b-shark-900",
+        "bg-gradient-to-b from-white from-50% to-shark-200",
+        "dark:bg-gradient-to-b dark:from-shark-700 dark:from-50% dark:to-shark-800"
+      )}
+    >
       <div className="w-fit self-center place-self-start">
         <h1 className="font-semibold text-2xl">LSavr</h1>
       </div>

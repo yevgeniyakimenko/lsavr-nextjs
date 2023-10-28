@@ -72,7 +72,7 @@ export const add = (
   <svg xmlns="http://www.w3.org/2000/svg" height="1em" viewBox="0 0 448 512">
     {/* Font Awesome Free 6.4.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license (Commercial License) Copyright 2023 Fonticons, Inc. */}
     <path
-      className="fill-shark-950 dark:fill-shark-50"
+      className="fill-black dark:fill-shark-50"
       d="M256 80c0-17.7-14.3-32-32-32s-32 14.3-32 32V224H48c-17.7 0-32 14.3-32 32s14.3 32 32 32H192V432c0 17.7 14.3 32 32 32s32-14.3 32-32V288H400c17.7 0 32-14.3 32-32s-14.3-32-32-32H256V80z"
     />
   </svg>
@@ -119,7 +119,8 @@ export const close = (
 )
 
 export const loader = (
-  <svg xmlns="http://www.w3.org/2000/svg"
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
     height="1em"
     viewBox="0 0 512 512"
     className="animate-spin"
@@ -133,7 +134,8 @@ export const loader = (
 )
 
 export const loaderPage = (
-  <svg xmlns="http://www.w3.org/2000/svg"
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
     height="2em"
     viewBox="0 0 512 512"
     className="animate-spin"
@@ -152,6 +154,16 @@ export const menu = (
     <path
       d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"
       className="fill-shark-950 dark:fill-shark-50"
+    />
+  </svg>
+)
+
+export const newTab = (
+  <svg xmlns="http://www.w3.org/2000/svg" height="12px" viewBox="0 0 512 512">
+    {/* Font Awesome Free 6.4.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license (Commercial License) Copyright 2023 Fonticons, Inc. */}
+    <path
+      d="M320 0c-17.7 0-32 14.3-32 32s14.3 32 32 32h82.7L201.4 265.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0L448 109.3V192c0 17.7 14.3 32 32 32s32-14.3 32-32V32c0-17.7-14.3-32-32-32H320zM80 32C35.8 32 0 67.8 0 112V432c0 44.2 35.8 80 80 80H400c44.2 0 80-35.8 80-80V320c0-17.7-14.3-32-32-32s-32 14.3-32 32V432c0 8.8-7.2 16-16 16H80c-8.8 0-16-7.2-16-16V112c0-8.8 7.2-16 16-16H192c17.7 0 32-14.3 32-32s-14.3-32-32-32H80z"
+      className="fill-shark-600 dark:fill-shark-50"
     />
   </svg>
 )
