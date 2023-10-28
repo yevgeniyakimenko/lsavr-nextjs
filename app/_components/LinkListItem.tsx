@@ -49,32 +49,35 @@ export default function LinkListItem({
 
           {item.link && (
             <div
-              className={
-                "mx-4 pt-0.5 hidden sm:block font-light" +
-                (item.isLink ? " hover:text-black hover:dark:text-white" : "")
-              }
+              className={classNames(
+                "mx-4 pt-0.5 hidden sm:block font-light",
+                item.isLink ? "hover:text-black hover:dark:text-white" : ""
+              )}
             >
               <div
-                title={`Click to open tab for ${item.link}`}
-                className={
-                  "relative flex items-center gap-x-2" +
-                  (isHovered && item.isLink ? " cursor-pointer" : "")
-                }
+                title={`Open new tab for ${item.link}`}
+                className={classNames(
+                  "flex items-center gap-x-2",
+                  isHovered && item.isLink ? " cursor-pointer" : ""
+                )}
                 onMouseEnter={() => setIsHovered(true)}
                 onMouseLeave={() => setIsHovered(false)}
                 onClick={() => {
                   window.open(item.link, "_blank")
                 }}
               >
-                <span className={isHovered && item.isLink ? "underline" : ""}>
+                <span
+                  className={classNames(
+                    "break-all",
+                    isHovered && item.isLink ? "underline" : ""
+                  )}
+                >
                   {item.link}
                 </span>
 
-                {isHovered && (
-                  <div className="absolute -right-5 top-[7px]">
-                    {item.isLink && newTab}
-                  </div>
-                )}
+                <div className="w-3 h-3">
+                  {isHovered && item.isLink ? newTab : <div className="w-3 h-3" />}
+                </div>
               </div>
             </div>
           )}
@@ -114,11 +117,7 @@ export default function LinkListItem({
                 >
                   <p>{item.link}</p>
                 </a>
-                {item.isLink && (
-                  <div className="w-4 h-4">
-                    {newTab}
-                  </div>
-                )}
+                {item.isLink && <div className="w-4 h-4">{newTab}</div>}
               </div>
             ) : (
               <span>{item.link}</span>

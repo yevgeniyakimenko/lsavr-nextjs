@@ -32,6 +32,7 @@ export default function LinkIconButton({
         "bg-sinbad-100 hover:bg-sinbad-50 active:bg-sinbad-100",
         "dark:bg-sinbad-700 dark:hover:bg-sinbad-600 dark:active:bg-sinbad-500",
         "shadow-sm dark:shadow-none shadow-shark-500",
+        "dark:border dark:border-sinbad-600 hover:dark:border-sinbad-500",
         classes
       )}
       onClick={onClick}
