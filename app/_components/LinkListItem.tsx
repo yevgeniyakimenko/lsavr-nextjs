@@ -76,7 +76,11 @@ export default function LinkListItem({
                 </span>
 
                 <div className="w-3 h-3">
-                  {isHovered && item.isLink ? newTab : <div className="w-3 h-3" />}
+                  {isHovered && item.isLink ? (
+                    newTab
+                  ) : (
+                    <div className="w-3 h-3" />
+                  )}
                 </div>
               </div>
             </div>
