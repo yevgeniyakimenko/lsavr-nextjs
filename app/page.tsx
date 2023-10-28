@@ -1,17 +1,18 @@
-'use client'
+"use client"
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect } from "react"
 
-import axios from 'axios'
+import axios from "axios"
+import classNames from "classnames"
 
-import Link from '@/_types/Link'
+import Link from "@/_types/Link"
 
-import Navigation from '@/_components/Navigation'
-import LinkList from '@/_components/LinkList'
-import ModalBackground from '@/_components/ModalBackground'
-import LinkForm from '@/_components/FormLink'
-import DeleteDialog from '@/_components/DeleteDialog'
-import Loading from '@/_components/Loading'
+import Navigation from "@/_components/Navigation"
+import LinkList from "@/_components/LinkList"
+import ModalBackground from "@/_components/ModalBackground"
+import LinkForm from "@/_components/FormLink"
+import DeleteDialog from "@/_components/DeleteDialog"
+import Loading from "@/_components/Loading"
 
 export default function Home() {
   const [links, setLinks] = useState<Link[]>([])
@@ -21,14 +22,16 @@ export default function Home() {
     description: "",
     isLink: false,
   })
-  const [isModalOpen, setIsModalOpen] = useState<"add" | "edit" | "delete" | "">("")
+  const [isModalOpen, setIsModalOpen] = useState<
+    "add" | "edit" | "delete" | ""
+  >("")
   const [isLoading, setIsLoading] = useState(false)
 
   useEffect(() => {
     // setLinks(getLinks())
     ;(async () => {
       setIsLoading(true)
-      const response = await axios.get('/api/link/all')
+      const response = await axios.get("/api/link/all")
       // console.log(response.data)
       setLinks(response.data)
       setIsLoading(false)
@@ -36,8 +39,18 @@ export default function Home() {
   }, [])
 
   return (
-    <main className="relative flex flex-col items-center gap-y-8 min-h-screen text-shark-900 dark:text-shark-100 dark:bg-shark-950">
-      <div className="relative w-full h-screen overflow-y-auto flex flex-col items-center gap-y-8 min-h-screen pb-10">
+    <main
+      className={classNames(
+        "relative flex flex-col items-center gap-y-8 min-h-screen",
+        "text-shark-900 dark:text-shark-100 dark:bg-shark-950"
+      )}
+    >
+      <div
+        className={classNames(
+          "relative w-full h-screen pb-10 min-h-screen overflow-y-auto",
+          "flex flex-col items-center gap-y-8"
+        )}
+      >
         <Navigation
           links={links}
           onAddLinkClick={() => setIsModalOpen("add")}
@@ -54,16 +67,16 @@ export default function Home() {
       </div>
 
       {isModalOpen !== "" && (
-        <ModalBackground
-          onClick={() => setIsModalOpen("")}
-        >
+        <ModalBackground onClick={() => setIsModalOpen("")}>
           {(isModalOpen === "add" || isModalOpen === "edit") && (
             <LinkForm
               link={link.link}
               description={link.description}
               isLoading={isLoading}
               onLinkChange={(value) => setLink({ ...link, link: value })}
-              onDescriptionChange={(value) => setLink({ ...link, description: value })}
+              onDescriptionChange={(value) =>
+                setLink({ ...link, description: value })
+              }
               onCloseClick={handleCloseClick}
               onSaveClick={() => handleSaveClick(link)}
             />
@@ -102,7 +115,7 @@ export default function Home() {
     if (isLoading) return
     setIsLoading(true)
     if (link.id) {
-      const response = await axios.put('/api/link', link)
+      const response = await axios.put("/api/link", link)
       const newLinks = links.map((item) => {
         if (item.id === link.id) {
           return response.data
@@ -112,7 +125,7 @@ export default function Home() {
       // console.log(response.data)
       setLinks(newLinks)
     } else {
-      const response = await axios.post('/api/link', link)
+      const response = await axios.post("/api/link", link)
       // console.log(response.data)
       setLinks([response.data, ...links])
     }

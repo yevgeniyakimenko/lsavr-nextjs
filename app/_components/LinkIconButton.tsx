@@ -1,3 +1,5 @@
+import classNames from "classnames"
+
 import LinkIconButtonType from "@/_types/LinkIconButtonType"
 
 import {
@@ -25,9 +27,13 @@ export default function LinkIconButton({
 }) {
   return (
     <button
-      className={`iconButton flex items-center justify-center shadow-sm shadow-shark-500 dark:shadow-none rounded min-w-[34px] p-2 bg-sinbad-100 hover:bg-sinbad-50 active:bg-sinbad-100 dark:bg-sinbad-700 dark:hover:bg-sinbad-600 dark:active:bg-sinbad-500 ${
-        classes || ""
-      }`}
+      className={classNames(
+        "iconButton flex items-center justify-center rounded min-w-[34px] p-2",
+        "bg-sinbad-100 hover:bg-sinbad-50 active:bg-sinbad-100",
+        "dark:bg-sinbad-700 dark:hover:bg-sinbad-600 dark:active:bg-sinbad-500",
+        "shadow-sm dark:shadow-none shadow-shark-500",
+        classes
+      )}
       onClick={onClick}
       disabled={disabled}
       title={title}
