@@ -101,6 +101,7 @@ export default function LinkListItem({
           </div>
         </div>
 
+        {/* Mobile */}
         {item.link && (
           <div className="flex items-center justify-center sm:hidden font-light">
             {item.isLink ? (
@@ -113,7 +114,11 @@ export default function LinkListItem({
                 >
                   <p>{item.link}</p>
                 </a>
-                {item.isLink && newTab}
+                {item.isLink && (
+                  <div className="w-4 h-4">
+                    {newTab}
+                  </div>
+                )}
               </div>
             ) : (
               <span>{item.link}</span>
