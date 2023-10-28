@@ -36,7 +36,7 @@ export default function DeleteDialog({
       >
         <div
           className={classNames(
-            "link flex flex-col gap-y-4 p-4",
+            "link flex flex-col gap-y-4 p-4 rounded-t-md",
             "bg-sinbad-300 dark:bg-sinbad-800"
           )}
         >
@@ -61,7 +61,7 @@ export default function DeleteDialog({
         </div>
 
         {item.description && (
-          <div className="description p-4 bg-shark-50 dark:bg-shark-900">
+          <div className="description p-4 bg-shark-50 dark:bg-shark-900 rounded-b-md">
             {item.description}
           </div>
         )}
@@ -72,8 +72,15 @@ export default function DeleteDialog({
           type="button"
           className={classNames(
             "px-6 py-2 text-white rounded-md",
-            "bg-red-500 hover:bg-red-600 active:bg-red-700",
-            "dark:bg-red-800 dark:hover:bg-red-700 dark:active:bg-red-600"
+            // "bg-red-500 hover:bg-red-600 active:bg-red-700",
+            "bg-gradient-to-b",
+            "from-red-500 from-50% to-red-600",
+            "hover:from-red-600 hover:to-red-700",
+            "active:from-red-700 active:to-red-800",
+            "dark:from-red-800 dark:from-50% dark:to-red-900",
+            "hover:dark:from-red-700 hover:dark:to-red-800",
+            "active:dark:from-red-600 active:dark:to-red-700"
+            // "dark:bg-red-800 dark:hover:bg-red-700 dark:active:bg-red-600"
           )}
           onClick={(e) => {
             e.preventDefault()
