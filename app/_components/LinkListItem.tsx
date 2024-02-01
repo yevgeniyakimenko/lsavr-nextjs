@@ -1,9 +1,10 @@
-import { useState } from "react"
+import { useState } from "react";
+import Link from "next/link";
 
-import IconButton from "./LinkIconButton"
+import IconButton from "./LinkIconButton";
 
-import { newTab } from "@/_share/SVG"
-import classNames from "classnames"
+import { newTab } from "@/_share/SVG";
+import classNames from "classnames";
 
 export default function LinkListItem({
   item,
@@ -11,16 +12,16 @@ export default function LinkListItem({
   onDelete,
 }: {
   item: {
-    link: string
-    description: string
-    isLink: boolean
-    favorite?: boolean
-  }
-  onEdit: () => void
-  onDelete: () => void
+    link: string;
+    description: string;
+    isLink: boolean;
+    favorite?: boolean;
+  };
+  onEdit: () => void;
+  onDelete: () => void;
 }) {
-  const [showCopySuccess, setShowCopySuccess] = useState<boolean>(false)
-  const [isHovered, setIsHovered] = useState<boolean>(false)
+  const [showCopySuccess, setShowCopySuccess] = useState<boolean>(false);
+  const [isHovered, setIsHovered] = useState<boolean>(false);
 
   return (
     <li
@@ -62,18 +63,31 @@ export default function LinkListItem({
                 )}
                 onMouseEnter={() => setIsHovered(true)}
                 onMouseLeave={() => setIsHovered(false)}
-                onClick={() => {
+                /* onClick={() => {
                   window.open(item.link, "_blank")
-                }}
+                }} */
               >
-                <span
-                  className={classNames(
-                    "break-all",
-                    isHovered && item.isLink ? "underline" : ""
-                  )}
-                >
-                  {item.link}
-                </span>
+                {item.isLink ? (
+                  <Link
+                    href={item.link}
+                    target="_blank"
+                    className={classNames(
+                      "break-all",
+                      isHovered && item.isLink ? "underline" : ""
+                    )}
+                  >
+                    {item.link}
+                  </Link>
+                ) : (
+                  <span
+                    className={classNames(
+                      "break-all",
+                      isHovered && item.isLink ? "underline" : ""
+                    )}
+                  >
+                    {item.link}
+                  </span>
+                )}
 
                 <div className="w-3 h-3">
                   {isHovered && item.isLink ? (
@@ -142,13 +156,13 @@ export default function LinkListItem({
         </div>
       )}
     </li>
-  )
+  );
 
   function handleCopy(item: { link: string }) {
-    setShowCopySuccess(true)
-    navigator.clipboard.writeText(item.link)
+    setShowCopySuccess(true);
+    navigator.clipboard.writeText(item.link);
     setTimeout(() => {
-      setShowCopySuccess(false)
-    }, 2000)
+      setShowCopySuccess(false);
+    }, 2000);
   }
 }
