@@ -1,10 +1,10 @@
 "use client"
 
+import Link from "next/link"
 import classNames from "classnames"
 
-import Link from "@/_types/Link"
-
 import NavigationIconButton from "@/_components/NavigationIconButton"
+import { gitHub, add, info, saveAll, successAll } from "@/_share/SVG"
 
 export default function Navigation({
   links,
@@ -30,22 +30,29 @@ export default function Navigation({
 
       <div className="place-self-center">
         <NavigationIconButton
-          icon="add"
           title="Add a new link"
           classes="p-3"
           onClick={onAddLinkClick}
-        />
+        >
+          {add}
+        </NavigationIconButton>
       </div>
 
       <div className="self-center place-self-end flex items-center gap-x-4">
         <span className="text-xs text-neutral-500">{links.length}/50</span>
         <NavigationIconButton
-          icon="saveAll"
           title="Save all links as a tab-separated CSV table"
           onClick={handleCopy}
-        />
-        {/* <NavigationIconButton icon="info" title="Site info" onClick={() => {}} /> */}
-        {/* <NavigationIconButton icon="github" title="Go to GitHub page" onClick={() => {}} /> */}
+        >
+          {saveAll}
+        </NavigationIconButton>
+        {/* <NavigationIconButton title="Site info">{info}</NavigationIconButton> */}
+
+        <Link href="https://github.com/yevgeniyakimenko/lsavr-nextjs">
+          <NavigationIconButton title="Go to project GitHub page">
+            {gitHub}
+          </NavigationIconButton>
+        </Link>
       </div>
     </nav>
   )
@@ -66,4 +73,11 @@ export default function Navigation({
     document.body.appendChild(a)
     a.click()
   }
+}
+
+interface Link {
+  id: string
+  link: string
+  description: string
+  isLink: boolean
 }

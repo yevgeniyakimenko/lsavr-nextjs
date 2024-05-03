@@ -5,14 +5,14 @@ import { useState, useEffect } from "react"
 import axios from "axios"
 import classNames from "classnames"
 
-import Link from "@/_types/Link"
-
 import Navigation from "@/_components/Navigation"
 import LinkList from "@/_components/LinkList"
 import ModalBackground from "@/_components/ModalBackground"
 import LinkForm from "@/_components/FormLink"
 import DeleteDialog from "@/_components/DeleteDialog"
 import Loading from "@/_components/Loading"
+
+import Link from "@/_types/Link"
 
 export default function Home() {
   const [links, setLinks] = useState<Link[]>([])

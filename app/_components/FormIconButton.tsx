@@ -1,7 +1,5 @@
 import classNames from "classnames"
 
-import FormIconButtonType from "@/_types/FormIconButtonType"
-
 import { close } from "@/_share/SVG"
 
 export default function FormIconButton({
@@ -33,3 +31,5 @@ export default function FormIconButton({
     </button>
   )
 }
+
+type FormIconButtonType = "close"

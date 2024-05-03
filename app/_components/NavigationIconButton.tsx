@@ -1,21 +1,17 @@
 import classNames from "classnames"
 
-import NavigationButtonType from "@/_types/NavigationButtonType"
-
-import { gitHub, add, info, saveAll, successAll } from "@/_share/SVG"
-
 export default function NavigationIconButton({
-  icon,
-  onClick,
+  onClick = () => {},
   classes = "",
   disabled = false,
   title = "",
+  children,
 }: {
-  icon: NavigationButtonType
-  onClick: () => void
+  onClick?: () => void
   classes?: string
   disabled?: boolean
   title?: string
+  children?: React.ReactNode
 }) {
   return (
     <button
@@ -32,11 +28,7 @@ export default function NavigationIconButton({
       disabled={disabled}
       title={title}
     >
-      {icon === "github" && gitHub}
-      {icon === "add" && add}
-      {icon === "info" && info}
-      {icon === "saveAll" && saveAll}
-      {icon === "successAll" && successAll}
+      {children}
     </button>
   )
 }

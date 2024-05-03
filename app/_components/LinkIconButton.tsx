@@ -1,7 +1,5 @@
 import classNames from "classnames"
 
-import LinkIconButtonType from "@/_types/LinkIconButtonType"
-
 import {
   gitHub,
   unfavorite,
@@ -49,3 +47,12 @@ export default function LinkIconButton({
     </button>
   )
 }
+
+type LinkIconButtonType =
+  | "unfavorite"
+  | "favorite"
+  | "copy"
+  | "success"
+  | "edit"
+  | "delete"
+  | "github"
