@@ -41,7 +41,7 @@ export default function Navigation({
         <span className="text-xs text-neutral-500">{links.length}/50</span>
         <NavigationIconButton
           icon="saveAll"
-          title="Save all links as CSV"
+          title="Save all links as a tab-separated CSV table"
           onClick={handleCopy}
         />
         {/* <NavigationIconButton icon="info" title="Site info" onClick={() => {}} /> */}
@@ -51,9 +51,10 @@ export default function Navigation({
   )
 
   function handleCopy() {
-    let csvData = "Link,Description\n"
+    let delimiter = "\t"
+    let csvData = `Link${delimiter}Description\n`
     links.forEach((link) => {
-      csvData += `"${link.link}",${link.description}\n`
+      csvData += `"${link.link}"${delimiter}${link.description}\n`
     })
 
     const blob = new Blob([csvData], { type: "text/csv" })
