@@ -1,6 +1,6 @@
-'use client'
+"use client"
 
-import Link from '@/_types/Link'
+import Link from "@/_types/Link"
 
 import LinkListItem from "@/_components/LinkListItem"
 
@@ -8,10 +8,12 @@ export default function LinkList({
   links,
   onEditClick,
   onDeleteClick,
+  onShowQRClick,
 }: {
   links: Link[]
   onEditClick: (link: Link) => void
   onDeleteClick: (link: Link) => void
+  onShowQRClick: (link: Link) => void
 }) {
   return (
     <ul className="linkList flex flex-col gap-y-6 w-full lg:w-[1000px] sm:px-4">
@@ -21,6 +23,7 @@ export default function LinkList({
           item={link}
           onEdit={() => onEditClick(link)}
           onDelete={() => onDeleteClick(link)}
+          onShowQR={() => onShowQRClick(link)}
         />
       ))}
     </ul>

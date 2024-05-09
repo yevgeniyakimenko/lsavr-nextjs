@@ -10,6 +10,7 @@ import LinkList from "@/_components/LinkList"
 import ModalBackground from "@/_components/ModalBackground"
 import LinkForm from "@/_components/FormLink"
 import DeleteDialog from "@/_components/DeleteDialog"
+import QRModal from "./_components/QRModal"
 import Loading from "@/_components/Loading"
 
 import Link from "@/_types/Link"
@@ -23,7 +24,7 @@ export default function Home() {
     isLink: false,
   })
   const [isModalOpen, setIsModalOpen] = useState<
-    "add" | "edit" | "delete" | ""
+    "add" | "edit" | "delete" | "qr" | ""
   >("")
   const [isLoading, setIsLoading] = useState(false)
 
@@ -62,6 +63,7 @@ export default function Home() {
             links={links}
             onEditClick={handleEditClick}
             onDeleteClick={handleDeleteClick}
+            onShowQRClick={handleShowQR}
           />
         </div>
       </div>
@@ -89,6 +91,10 @@ export default function Home() {
               onConfirm={() => handleDeleteConfirm(link)}
               onCancel={handleCloseClick}
             />
+          )}
+
+          {isModalOpen === "qr" && (
+            <QRModal text={link.link} onClose={handleHideQR} />
           )}
         </ModalBackground>
       )}
@@ -159,5 +165,20 @@ export default function Home() {
     setLinks(links.filter((item) => item.id !== link.id))
     setIsModalOpen("")
     setIsLoading(false)
+  }
+
+  function handleShowQR(link: Link) {
+    setLink(link)
+    setIsModalOpen("qr")
+  }
+
+  function handleHideQR() {
+    setIsModalOpen("")
+    setLink({
+      id: "",
+      link: "",
+      description: "",
+      isLink: false,
+    })
   }
 }

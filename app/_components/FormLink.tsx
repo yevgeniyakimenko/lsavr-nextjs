@@ -1,5 +1,7 @@
+import { useState, useEffect, useRef } from "react"
+import { Html5Qrcode } from "html5-qrcode"
 import FormIconButton from "@/_components/FormIconButton"
-import { loader } from "@/_share/SVG"
+import { loader, barcode } from "@/_share/SVG"
 import classNames from "classnames"
 
 export default function LinkForm({
@@ -19,10 +21,42 @@ export default function LinkForm({
   onCloseClick: () => void
   onSaveClick: () => void
 }) {
+  const [startCamera, setStartCamera] = useState(false)
+  const [scannedText, setScannedText] = useState("")
+
+  const codeScanRef = useRef<Html5Qrcode>()
+
+  useEffect(() => {
+    if (!startCamera) {
+      codeScanRef.current?.stop()
+      return
+    }
+
+    codeScanRef.current = new Html5Qrcode("scanner")
+    Html5Qrcode.getCameras()
+      .then((cameras) => {
+        if (cameras && cameras.length) {
+          codeScanRef.current?.start(
+            cameras[0].id,
+            { fps: 8, qrbox: { width: 300, height: 300 } },
+            (message: string) => {
+              setScannedText(message)
+            },
+            (error: any) => {
+              // console.log(error)
+            }
+          )
+        }
+      })
+      .catch((error) => {
+        console.log(error)
+      })
+  }, [startCamera])
+
   return (
     <div
       className={classNames(
-        "relative grow max-w-3xl rounded-lg px-4 lg:px-8 pt-8 pb-6",
+        "relative grow max-w-3xl rounded-lg px-4 lg:px-8 pt-10 pb-6",
         "bg-shark-50 dark:bg-shark-950",
         "shadow-sm dark:shadow-none shadow-shark-400"
       )}
@@ -33,23 +67,87 @@ export default function LinkForm({
           <label htmlFor="link" className="block font-medium">
             Link
           </label>
-          <input
-            type="url"
-            name="link"
-            id="link"
-            placeholder="Your link here"
-            value={link}
-            spellCheck={false}
-            autoFocus
-            className={classNames(
-              "w-full px-3 py-2 rounded-md outline outline-0 font-light",
-              "bg-shark-50 dark:bg-shark-950 dark:focus:bg-shark-900",
-              "border border-shark-300 focus:border-shark-400",
-              "dark:border-shark-800 dark:focus:border-shark-600"
-            )}
-            onChange={(e) => onLinkChange(e.target.value)}
-          />
+
+          <div className="flex gap-x-4">
+            <input
+              type="url"
+              name="link"
+              id="link"
+              placeholder="Your link here"
+              value={link}
+              spellCheck={false}
+              autoFocus
+              className={classNames(
+                "w-full px-3 py-2 rounded-md outline outline-0 font-light",
+                "bg-shark-50 dark:bg-shark-950 dark:focus:bg-shark-900",
+                "border border-shark-300 focus:border-shark-400",
+                "dark:border-shark-800 dark:focus:border-shark-600"
+              )}
+              onChange={(e) => onLinkChange(e.target.value)}
+            />
+
+            <button
+              className={classNames(
+                "opacity-80 flex items-center justify-center rounded w-[42px] p-2 cursor-pointer",
+                "shadow-sm shadow-shark-600 dark:shadow-none",
+                "bg-white dark:bg-shark-900 dark:border dark:border-shark-500",
+                isLoading
+                  ? "cursor-default"
+                  : "hover:opacity-100 active:bg-shark-50 dark:hover:bg-shark-800 dark:active:bg-shark-400"
+              )}
+              type="button"
+              onClick={() => {
+                setStartCamera(!startCamera)
+                setScannedText("")
+              }}
+              title={"Scan QR or barcode"}
+            >
+              {barcode}
+            </button>
+          </div>
         </div>
+
+        {startCamera && (
+          <div className="flex flex-col gap-y-4 items-center">
+            <div
+              id="scanner"
+              className={classNames(
+                "w-full min-h-64 flex justify-center items-center border-8 rounded-lg",
+                scannedText
+                  ? "border-sinbad-400"
+                  : "border-shark-400 dark:border-shark-600"
+              )}
+            />
+            {scannedText && (
+              <>
+                <p className="text-center text-sm text-gray-500">
+                  Scanned text: {scannedText}
+                </p>
+                <button
+                  type="button"
+                  className={classNames(
+                    "flex items-center w-fit gap-x-2 px-6 py-2 text-white rounded-md",
+                    "bg-gradient-to-b",
+                    "from-sinbad-400 from-50% to-sinbad-500",
+                    "hover:from-sinbad-500 hover:to-sinbad-600",
+                    "dark:from-sinbad-800 dark:from-50% dark:to-sinbad-900",
+                    "hover:dark:from-sinbad-700 hover:dark:to-sinbad-800",
+                    isLoading
+                      ? "cursor-default"
+                      : "hover:bg-sinbad-500 active:bg-shark-700" +
+                          " dark:hover:bg-sinbad-700 dark:active:bg-shark-600"
+                  )}
+                  onClick={() => {
+                    onLinkChange(scannedText)
+                    setStartCamera(false)
+                  }}
+                >
+                  Use this link
+                </button>
+              </>
+            )}
+          </div>
+        )}
 
         <div className="flex flex-col gap-y-2.5">
           <label htmlFor="description" className="block font-medium">

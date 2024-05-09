@@ -8,6 +8,10 @@ import {
   edit,
   remove,
   success,
+  qrCode,
+  qrCodeHero,
+  qrCodeLucile,
+  qrCodeBox,
 } from "@/_share/SVG"
 
 export default function LinkIconButton({
@@ -44,6 +48,7 @@ export default function LinkIconButton({
       {icon === "edit" && edit}
       {icon === "delete" && remove}
       {icon === "success" && success}
+      {icon === "qr" && qrCodeBox}
     </button>
   )
 }
@@ -56,3 +61,4 @@ type LinkIconButtonType =
   | "edit"
   | "delete"
   | "github"
+  | "qr"

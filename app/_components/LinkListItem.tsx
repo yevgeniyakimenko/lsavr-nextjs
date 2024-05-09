@@ -1,27 +1,26 @@
-import { useState } from "react";
-import Link from "next/link";
+import { useState } from "react"
+import Link from "next/link"
 
-import IconButton from "./LinkIconButton";
+import IconButton from "./LinkIconButton"
 
-import { newTab } from "@/_share/SVG";
-import classNames from "classnames";
+import { newTab } from "@/_share/SVG"
+import classNames from "classnames"
+
+import LinkType from "@/_types/Link"
 
 export default function LinkListItem({
   item,
   onEdit,
   onDelete,
+  onShowQR,
 }: {
-  item: {
-    link: string;
-    description: string;
-    isLink: boolean;
-    favorite?: boolean;
-  };
-  onEdit: () => void;
-  onDelete: () => void;
+  item: LinkType
+  onEdit: () => void
+  onDelete: () => void
+  onShowQR: () => void
 }) {
-  const [showCopySuccess, setShowCopySuccess] = useState<boolean>(false);
-  const [isHovered, setIsHovered] = useState<boolean>(false);
+  const [showCopySuccess, setShowCopySuccess] = useState<boolean>(false)
+  const [isHovered, setIsHovered] = useState<boolean>(false)
 
   return (
     <li
@@ -101,12 +100,24 @@ export default function LinkListItem({
           )}
 
           <div className="flex gap-x-4">
-            <IconButton
-              icon={showCopySuccess ? "success" : "copy"}
-              onClick={() => handleCopy(item)}
-              classes=""
-              title="Copy this link"
-            />
+            {item.link && (
+              <IconButton
+                icon={"qr"}
+                onClick={onShowQR}
+                classes=""
+                title="Generate QR for this link"
+              />
+            )}
+
+            {item.link && (
+              <IconButton
+                icon={showCopySuccess ? "success" : "copy"}
+                onClick={() => handleCopy(item)}
+                classes=""
+                title="Copy this link"
+              />
+            )}
+
             <IconButton
               icon="edit"
               onClick={onEdit}
@@ -156,13 +167,13 @@ export default function LinkListItem({
         </div>
       )}
     </li>
-  );
+  )
 
   function handleCopy(item: { link: string }) {
-    setShowCopySuccess(true);
-    navigator.clipboard.writeText(item.link);
+    setShowCopySuccess(true)
+    navigator.clipboard.writeText(item.link)
     setTimeout(() => {
-      setShowCopySuccess(false);
-    }, 2000);
+      setShowCopySuccess(false)
+    }, 2000)
   }
 }

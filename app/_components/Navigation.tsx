@@ -48,11 +48,11 @@ export default function Navigation({
         </NavigationIconButton>
         {/* <NavigationIconButton title="Site info">{info}</NavigationIconButton> */}
 
-        <Link href="https://github.com/yevgeniyakimenko/lsavr-nextjs">
+        {/* <Link href="https://github.com/yevgeniyakimenko/lsavr-nextjs">
           <NavigationIconButton title="Go to project GitHub page">
             {gitHub}
           </NavigationIconButton>
-        </Link>
+        </Link> */}
       </div>
     </nav>
   )
