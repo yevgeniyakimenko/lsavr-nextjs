@@ -19,7 +19,7 @@ export default function QRModal({
     <div
       className={classNames(
         "relative max-w-full lg:max-w-3xl rounded-lg p-8 flex gap-x-4",
-        "bg-shark-50 dark:bg-shark-950",
+        "bg-shark-50",
         "shadow-sm dark:shadow-none shadow-shark-400"
       )}
       onClick={(e) => {
@@ -36,8 +36,8 @@ export default function QRModal({
               : 360
             : 248
         }
-        fgColor={prefersDark ? "#f7f7f8" : "#232326"}
-        bgColor={prefersDark ? "#232326" : "#f7f7f8"}
+        fgColor="#232326"
+        bgColor="#f7f7f8"
       />
     </div>
   )

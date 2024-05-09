@@ -1,5 +1,7 @@
-import { useState, useEffect, useRef } from "react"
+import { useState, useEffect, useRef, useMemo } from "react"
 import { Html5Qrcode } from "html5-qrcode"
+import { Label } from "@/_components/ui/label"
+import { RadioGroup, RadioGroupItem } from "@/_components/ui/radio-group"
 import FormIconButton from "@/_components/FormIconButton"
 import { loader, barcode } from "@/_share/SVG"
 import classNames from "classnames"
@@ -22,36 +24,93 @@ export default function LinkForm({
   onSaveClick: () => void
 }) {
   const [startCamera, setStartCamera] = useState(false)
+  const [cameraList, setCameraList] = useState<{ id: string; label: string }[]>(
+    []
+  )
+  const [cameraToUse, setCameraToUse] = useState<{
+    id: string
+    label: string
+  } | null>(null)
   const [scannedText, setScannedText] = useState("")
 
   const codeScanRef = useRef<Html5Qrcode>()
 
+  const scanOptions = useMemo(
+    () => ({
+      fps: 8,
+      qrbox: { width: 300, height: 300 },
+    }),
+    []
+  )
+
   useEffect(() => {
     if (!startCamera) {
       codeScanRef.current?.stop()
+      setCameraToUse(null)
+      setCameraList([])
       return
     }
 
     codeScanRef.current = new Html5Qrcode("scanner")
     Html5Qrcode.getCameras()
       .then((cameras) => {
-        if (cameras && cameras.length) {
-          codeScanRef.current?.start(
-            cameras[1].id,
-            { fps: 8, qrbox: { width: 300, height: 300 } },
-            (message: string) => {
-              setScannedText(message)
-            },
-            (error: any) => {
-              // console.log(error)
-            }
-          )
+        if (!cameras || !cameras.length) {
+          setStartCamera(false)
+          return
+        }
+
+        setCameraList(cameras)
+        setCameraToUse(cameras[0])
+
+        const cameraPreference = window.localStorage.getItem("camera")
+        const preferredCamera = cameras.find((c) => c.id === cameraPreference)
+
+        if (preferredCamera) {
+          setCameraToUse(preferredCamera)
+        } else {
+          setCameraToUse(cameras[0])
+          window.localStorage.setItem("camera", cameras[0].id)
         }
       })
       .catch((error) => {
         console.log(error)
       })
-  }, [startCamera])
+  }, [startCamera, scanOptions])
+
+  useEffect(() => {
+    if (!cameraToUse) return
+
+    if (codeScanRef.current?.getState() === 2) {
+      console.log("Stopping scanner")
+      codeScanRef.current?.stop().then(() => {
+        console.log("Starting scanner after closing")
+        codeScanRef.current?.start(
+          cameraToUse.id,
+          scanOptions,
+          (message: string) => {
+            setScannedText(message)
+          },
+          (error: any) => {
+            // console.log(error)
+          }
+        )
+      })
+      return
+    }
+
+    console.log("Starting scanner")
+
+    codeScanRef.current?.start(
+      cameraToUse.id,
+      scanOptions,
+      (message: string) => {
+        setScannedText(message)
+      },
+      (error: any) => {
+        // console.log(error)
+      }
+    )
+  }, [cameraToUse, scanOptions])
 
   return (
     <div
@@ -109,15 +168,6 @@ export default function LinkForm({
 
         {startCamera && (
           <div className="flex flex-col gap-y-4 items-center">
-            <div
-              id="scanner"
-              className={classNames(
-                "w-full min-h-64 flex justify-center items-center border-8 rounded-lg",
-                scannedText
-                  ? "border-sinbad-400"
-                  : "border-shark-400 dark:border-shark-600"
-              )}
-            />
             {scannedText && (
               <>
                 <p className="text-center text-sm text-gray-500">
@@ -146,6 +196,36 @@ export default function LinkForm({
                 </button>
               </>
             )}
+
+            {cameraToUse && cameraList.length ? (
+              <RadioGroup
+                name="camera"
+                defaultValue={cameraToUse?.id}
+                onValueChange={(value) => {
+                  const camera =
+                    cameraList.find((camera) => camera.id === value) || null
+                  setCameraToUse(camera)
+                  window.localStorage.setItem("camera", camera?.id || "")
+                }}
+              >
+                {cameraList.map((camera) => (
+                  <div key={camera.id} className="flex items-center space-x-2">
+                    <RadioGroupItem value={camera.id} id={camera.id} />
+                    <Label htmlFor={camera.id}>{camera.label}</Label>
+                  </div>
+                ))}
+              </RadioGroup>
+            ) : null}
+
+            <div
+              id="scanner"
+              className={classNames(
+                "h-auto w-full min-h-[calc(100vw*0.66)] flex justify-center items-center border-8 rounded-lg",
+                scannedText
+                  ? "border-sinbad-400"
+                  : "border-shark-400 dark:border-shark-600"
+              )}
+            />
           </div>
         )}
 
@@ -197,7 +277,14 @@ export default function LinkForm({
       <div className="absolute top-4 right-4 flex gap-x-4">
         <FormIconButton
           icon="close"
-          onClick={onCloseClick}
+          onClick={() => {
+            if (startCamera) {
+              codeScanRef.current?.stop().then(() => {
+                onCloseClick()
+              })
+            }
+            onCloseClick()
+          }}
           isLoading={isLoading}
         />
       </div>
