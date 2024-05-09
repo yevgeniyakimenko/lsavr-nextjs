@@ -38,7 +38,7 @@ export default function LinkForm({
   const scanOptions = useMemo(
     () => ({
       fps: 8,
-      qrbox: { width: 300, height: 300 },
+      qrbox: { width: 256, height: 256 },
     }),
     []
   )
