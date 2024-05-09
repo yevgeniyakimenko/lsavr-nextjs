@@ -37,7 +37,7 @@ export default function LinkForm({
       .then((cameras) => {
         if (cameras && cameras.length) {
           codeScanRef.current?.start(
-            cameras[0].id,
+            cameras[1].id,
             { fps: 8, qrbox: { width: 300, height: 300 } },
             (message: string) => {
               setScannedText(message)
