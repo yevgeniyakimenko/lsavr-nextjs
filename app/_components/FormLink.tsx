@@ -38,7 +38,7 @@ export default function LinkForm({
   const scanOptions = useMemo(
     () => ({
       fps: 8,
-      qrbox: { width: 256, height: 256 },
+      qrbox: { width: 180, height: 180 },
     }),
     []
   )
@@ -176,7 +176,7 @@ export default function LinkForm({
                 <button
                   type="button"
                   className={classNames(
-                    "flex items-center w-fit gap-x-2 px-6 py-2 text-white rounded-md",
+                    "flex mb-2 items-center w-fit gap-x-2 px-6 py-2 text-white rounded-md",
                     "bg-gradient-to-b",
                     "from-sinbad-400 from-50% to-sinbad-500",
                     "hover:from-sinbad-500 hover:to-sinbad-600",
@@ -207,11 +207,14 @@ export default function LinkForm({
                   setCameraToUse(camera)
                   window.localStorage.setItem("camera", camera?.id || "")
                 }}
+                className="space-y-2"
               >
                 {cameraList.map((camera) => (
                   <div key={camera.id} className="flex items-center space-x-2">
                     <RadioGroupItem value={camera.id} id={camera.id} />
-                    <Label htmlFor={camera.id}>{camera.label}</Label>
+                    <Label htmlFor={camera.id} className="font-thin">
+                      {camera.label}
+                    </Label>
                   </div>
                 ))}
               </RadioGroup>
