@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react"
 import QRCode from "react-qr-code"
-import FormIconButton from "@/_components/FormIconButton"
 import classNames from "classnames"
 
 export default function QRModal({

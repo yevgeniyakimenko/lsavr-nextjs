@@ -8,10 +8,8 @@ import {
   edit,
   remove,
   success,
-  qrCode,
-  qrCodeHero,
-  qrCodeLucile,
   qrCodeBox,
+  eraser,
 } from "@/_share/SVG"
 
 export default function LinkIconButton({

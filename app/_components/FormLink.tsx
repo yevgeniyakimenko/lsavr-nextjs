@@ -3,7 +3,8 @@ import { Html5Qrcode } from "html5-qrcode"
 import { Label } from "@/_components/ui/label"
 import { RadioGroup, RadioGroupItem } from "@/_components/ui/radio-group"
 import FormIconButton from "@/_components/FormIconButton"
-import { loader, barcode } from "@/_share/SVG"
+import { loader, barcode, eraser, broom } from "@/_share/SVG"
+import isUrl from "@/_lib/utils/isUrl"
 import classNames from "classnames"
 
 export default function LinkForm({
@@ -144,6 +145,26 @@ export default function LinkForm({
               )}
               onChange={(e) => onLinkChange(e.target.value)}
             />
+
+            {isUrl(link) && (
+              <button
+                className={classNames(
+                  "opacity-80 flex items-center justify-center rounded w-[42px] p-2 cursor-pointer",
+                  "shadow-sm shadow-shark-600 dark:shadow-none",
+                  "bg-white dark:bg-shark-900 dark:border dark:border-shark-500",
+                  isLoading
+                    ? "cursor-default"
+                    : "hover:opacity-100 active:bg-shark-50 dark:hover:bg-shark-800 dark:active:bg-shark-400"
+                )}
+                type="button"
+                onClick={() => {
+                  onLinkChange(removeQuery(link))
+                }}
+                title={"Clean up the link"}
+              >
+                {broom}
+              </button>
+            )}
 
             <button
               className={classNames(
@@ -293,4 +314,12 @@ export default function LinkForm({
       </div>
     </div>
   )
+}
+
+function removeQuery(url: string) {
+  const cleanedURL = url.split("?")[0]
+  if (cleanedURL.includes("/ref=")) {
+    return cleanedURL.split("/ref=")[0]
+  }
+  return cleanedURL
 }
