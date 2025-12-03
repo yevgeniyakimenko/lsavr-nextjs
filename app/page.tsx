@@ -9,7 +9,7 @@ import LinkForm from '@/_components/LinkForm'
 import LinkList from '@/_components/LinkList'
 import Loading from '@/_components/Loading'
 import ModalBackground from '@/_components/ModalBackground'
-import QRModal from '@/_components/ModalQR'
+import ModalGeneratedQR from '@/_components/ModalGeneratedQR'
 import Navigation from '@/_components/Navigation'
 import type Link from '@/_types/Link'
 
@@ -95,7 +95,7 @@ export default function Home() {
           )}
 
           {isModalOpen === 'qr' && (
-            <QRModal text={link.link} onClose={handleHideQR} />
+            <ModalGeneratedQR text={link.link} onClose={handleHideQR} />
           )}
         </ModalBackground>
       )}

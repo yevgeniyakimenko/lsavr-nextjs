@@ -1,7 +1,7 @@
 import classNames from 'classnames'
 import QRCode from 'react-qr-code'
 
-export default function QRModal({
+export default function ModalGeneratedQR({
   text,
   onClose,
 }: {
