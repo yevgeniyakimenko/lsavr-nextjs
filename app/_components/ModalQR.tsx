@@ -1,6 +1,5 @@
-import { useEffect, useState } from 'react'
-import QRCode from 'react-qr-code'
 import classNames from 'classnames'
+import QRCode from 'react-qr-code'
 
 export default function QRModal({
   text,
@@ -9,10 +8,10 @@ export default function QRModal({
   text: string
   onClose: () => void
 }) {
-  const [prefersDark, setPrefersDark] = useState(false)
-  useEffect(() => {
-    setPrefersDark(window.matchMedia('(prefers-color-scheme: dark)').matches)
-  }, [])
+  // const [prefersDark, setPrefersDark] = useState(false);
+  // useEffect(() => {
+  // 	setPrefersDark(window.matchMedia("(prefers-color-scheme: dark)").matches);
+  // }, []);
 
   return (
     <div

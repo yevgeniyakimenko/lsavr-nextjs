@@ -22,7 +22,7 @@ export default function FormIconButton({
         classes,
         isLoading
           ? ' cursor-default'
-          : ' hover:opacity-100 active:bg-shark-50 dark:hover:bg-shark-800 dark:active:bg-shark-400 '
+          : ' hover:opacity-100 active:bg-shark-50 dark:hover:bg-shark-800 dark:active:bg-shark-400 ',
       )}
       onClick={onClick}
       title={icon}

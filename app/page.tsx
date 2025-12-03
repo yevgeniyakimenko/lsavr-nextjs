@@ -1,38 +1,36 @@
-"use client"
+'use client'
 
-import { useState, useEffect } from "react"
+import axios from 'axios'
+import classNames from 'classnames'
+import { useEffect, useState } from 'react'
 
-import axios from "axios"
-import classNames from "classnames"
-
-import Navigation from "@/_components/Navigation"
-import LinkList from "@/_components/LinkList"
-import ModalBackground from "@/_components/ModalBackground"
-import LinkForm from "@/_components/FormLink"
-import DeleteDialog from "@/_components/DeleteDialog"
-import QRModal from "./_components/QRModal"
-import Loading from "@/_components/Loading"
-
-import Link from "@/_types/Link"
+import DeleteDialog from '@/_components/LinkDeleteDialog'
+import LinkForm from '@/_components/LinkForm'
+import LinkList from '@/_components/LinkList'
+import Loading from '@/_components/Loading'
+import ModalBackground from '@/_components/ModalBackground'
+import QRModal from '@/_components/ModalQR'
+import Navigation from '@/_components/Navigation'
+import type Link from '@/_types/Link'
 
 export default function Home() {
   const [links, setLinks] = useState<Link[]>([])
   const [link, setLink] = useState<Link>({
-    id: "",
-    link: "",
-    description: "",
+    id: '',
+    link: '',
+    description: '',
     isLink: false,
   })
   const [isModalOpen, setIsModalOpen] = useState<
-    "add" | "edit" | "delete" | "qr" | ""
-  >("")
+    'add' | 'edit' | 'delete' | 'qr' | ''
+  >('')
   const [isLoading, setIsLoading] = useState(false)
 
   useEffect(() => {
     // setLinks(getLinks())
     ;(async () => {
       setIsLoading(true)
-      const response = await axios.get("/api/link/all")
+      const response = await axios.get('/api/link/all')
       // console.log(response.data)
       setLinks(response.data)
       setIsLoading(false)
@@ -42,19 +40,19 @@ export default function Home() {
   return (
     <main
       className={classNames(
-        "relative flex flex-col items-center gap-y-8 min-h-screen",
-        "text-shark-900 dark:text-shark-100 dark:bg-shark-950"
+        'relative flex flex-col items-center gap-y-8 min-h-dvh',
+        'text-shark-900 dark:text-shark-100 dark:bg-shark-950',
       )}
     >
       <div
         className={classNames(
-          "relative w-full h-screen pb-10 min-h-screen overflow-y-auto",
-          "flex flex-col items-center gap-y-8"
+          'relative w-full h-screen pb-10 min-h-screen overflow-y-auto',
+          'flex flex-col items-center gap-y-8',
         )}
       >
         <Navigation
           links={links}
-          onAddLinkClick={() => setIsModalOpen("add")}
+          onAddLinkClick={() => setIsModalOpen('add')}
         />
 
         <div className="flex flex-col items-center gap-y-8 w-full px-4">
@@ -68,9 +66,9 @@ export default function Home() {
         </div>
       </div>
 
-      {isModalOpen !== "" && (
-        <ModalBackground onClick={() => setIsModalOpen("")}>
-          {(isModalOpen === "add" || isModalOpen === "edit") && (
+      {isModalOpen !== '' && (
+        <ModalBackground onClick={() => setIsModalOpen('')}>
+          {(isModalOpen === 'add' || isModalOpen === 'edit') && (
             <LinkForm
               link={link.link}
               description={link.description}
@@ -84,7 +82,7 @@ export default function Home() {
             />
           )}
 
-          {isModalOpen === "delete" && (
+          {isModalOpen === 'delete' && (
             <DeleteDialog
               item={link}
               isLoading={isLoading}
@@ -93,7 +91,7 @@ export default function Home() {
             />
           )}
 
-          {isModalOpen === "qr" && (
+          {isModalOpen === 'qr' && (
             <QRModal text={link.link} onClose={handleHideQR} />
           )}
         </ModalBackground>
@@ -103,16 +101,16 @@ export default function Home() {
 
   function handleEditClick(link: Link) {
     setLink(link)
-    setIsModalOpen("edit")
+    setIsModalOpen('edit')
   }
 
   function handleCloseClick() {
     if (isLoading) return
-    setIsModalOpen("")
+    setIsModalOpen('')
     setLink({
-      id: "",
-      link: "",
-      description: "",
+      id: '',
+      link: '',
+      description: '',
       isLink: false,
     })
   }
@@ -121,7 +119,7 @@ export default function Home() {
     if (isLoading) return
     setIsLoading(true)
     if (link.id) {
-      const response = await axios.put("/api/link", link)
+      const response = await axios.put('/api/link', link)
       const newLinks = links.map((item) => {
         if (item.id === link.id) {
           return response.data
@@ -131,22 +129,22 @@ export default function Home() {
       // console.log(response.data)
       setLinks(newLinks)
     } else {
-      const response = await axios.post("/api/link", link)
+      const response = await axios.post('/api/link', link)
       // console.log(response.data)
       setLinks([response.data, ...links])
     }
     setLink({
-      id: "",
-      link: "",
-      description: "",
+      id: '',
+      link: '',
+      description: '',
       isLink: false,
     })
-    setIsModalOpen("")
+    setIsModalOpen('')
     setIsLoading(false)
   }
 
   function handleDeleteClick(link: Link) {
-    setIsModalOpen("delete")
+    setIsModalOpen('delete')
     setLink(link)
   }
 
@@ -154,30 +152,30 @@ export default function Home() {
     if (isLoading) return
     setIsLoading(true)
     if (link.id) {
-      axios.delete("/api/link", { data: link })
+      axios.delete('/api/link', { data: link })
     }
     setLink({
-      id: "",
-      link: "",
-      description: "",
+      id: '',
+      link: '',
+      description: '',
       isLink: false,
     })
     setLinks(links.filter((item) => item.id !== link.id))
-    setIsModalOpen("")
+    setIsModalOpen('')
     setIsLoading(false)
   }
 
   function handleShowQR(link: Link) {
     setLink(link)
-    setIsModalOpen("qr")
+    setIsModalOpen('qr')
   }
 
   function handleHideQR() {
-    setIsModalOpen("")
+    setIsModalOpen('')
     setLink({
-      id: "",
-      link: "",
-      description: "",
+      id: '',
+      link: '',
+      description: '',
       isLink: false,
     })
   }

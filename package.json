@@ -16,17 +16,11 @@
     "@radix-ui/react-label": "^2.0.2",
     "@radix-ui/react-radio-group": "^1.1.3",
     "@tailwindcss/postcss": "^4.1.17",
-    "@types/bcrypt": "^5.0.0",
-    "@types/node": "20.5.9",
-    "@types/react": "18.2.21",
-    "@types/react-dom": "18.2.7",
     "axios": "^1.5.0",
     "bcrypt": "^5.1.1",
     "class-variance-authority": "^0.7.0",
     "classnames": "^2.3.2",
     "clsx": "^2.1.1",
-    "eslint": "8.48.0",
-    "eslint-config-next": "13.4.19",
     "html5-qrcode": "^2.3.8",
     "joi": "^17.10.1",
     "next": "13.4.19",
@@ -34,14 +28,20 @@
     "react": "18.2.0",
     "react-dom": "18.2.0",
     "react-qr-code": "^2.0.12",
+    "supports-color": "^10.2.2",
     "tailwind-merge": "^2.3.0",
     "tailwindcss": "^4.1.17",
     "tailwindcss-animate": "^1.0.7",
-    "typescript": "5.2.2",
     "valid-url": "^1.0.9"
   },
   "devDependencies": {
-    "prisma": "^5.13.0"
+    "@biomejs/biome": "2.3.8",
+    "@types/bcrypt": "^6.0.0",
+    "@types/node": "^24.10.1",
+    "@types/react": "^19.2.7",
+    "@types/react-dom": "^19.2.3",
+    "prisma": "^5.13.0",
+    "typescript": "^5.9.3"
   },
   "packageManager": "yarn@4.12.0"
 }

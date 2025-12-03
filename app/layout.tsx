@@ -3,7 +3,7 @@ import type { Metadata } from 'next'
 import { Ubuntu } from 'next/font/google'
 
 const ubuntu = Ubuntu({
-  weight: ["300", "400", "500", "700"],
+  weight: ['300', '400', '500', '700'],
   subsets: ['latin', 'cyrillic'],
   preload: true,
 })

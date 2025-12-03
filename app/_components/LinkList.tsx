@@ -1,8 +1,7 @@
-"use client"
+'use client'
 
-import Link from "@/_types/Link"
-
-import LinkListItem from "@/_components/LinkListItem"
+import LinkListItem from '@/_components/LinkListItem'
+import type Link from '@/_types/Link'
 
 export default function LinkList({
   links,

@@ -1,15 +1,14 @@
 import classNames from 'classnames'
 
 import {
-  gitHub,
-  unfavorite,
-  favorite,
   copy,
   edit,
+  favorite,
+  gitHub,
+  qrCodeBox,
   remove,
   success,
-  qrCodeBox,
-  eraser,
+  unfavorite,
 } from '@/_share/SVG'
 
 export default function LinkIconButton({
@@ -33,7 +32,7 @@ export default function LinkIconButton({
         'dark:bg-sinbad-700 dark:hover:bg-sinbad-600 dark:active:bg-sinbad-500',
         'shadow-xs dark:shadow-none shadow-shark-500',
         'dark:border dark:border-sinbad-600 dark:hover:border-sinbad-500',
-        classes
+        classes,
       )}
       onClick={onClick}
       disabled={disabled}

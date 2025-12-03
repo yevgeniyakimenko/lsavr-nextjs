@@ -1,11 +1,11 @@
-import { useState, useEffect, useRef, useMemo } from 'react'
+import classNames from 'classnames'
 import { Html5Qrcode } from 'html5-qrcode'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import FormIconButton from '@/_components/LinkFormIconButton'
 import { Label } from '@/_components/ui/label'
 import { RadioGroup, RadioGroupItem } from '@/_components/ui/radio-group'
-import FormIconButton from '@/_components/FormIconButton'
-import { loader, barcode, eraser, broom } from '@/_share/SVG'
 import isUrl from '@/_lib/utils/isUrl'
-import classNames from 'classnames'
+import { barcode, broom, eraser, loader } from '@/_share/SVG'
 
 export default function LinkForm({
   link,
@@ -34,7 +34,7 @@ export default function LinkForm({
   } | null>(null)
   const [scannedText, setScannedText] = useState('')
 
-  const codeScanRef = useRef<Html5Qrcode>()
+  const codeScanRef = useRef<Html5Qrcode>(null)
 
   const scanOptions = useMemo(
     () => ({
@@ -244,7 +244,7 @@ export default function LinkForm({
             <div
               id='scanner'
               className={classNames(
-                'h-auto w-full min-h-[calc(100vw*0.66)] flex justify-center items-center border-8 rounded-lg',
+                'h-auto w-full sm:min-h-[40dvh] min-h-[50dvh] flex justify-center items-center border-8 rounded-lg',
                 scannedText
                   ? 'border-sinbad-400'
                   : 'border-shark-400 dark:border-shark-600'

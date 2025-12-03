@@ -1,40 +1,37 @@
-import { NextRequest, NextResponse } from 'next/server'
 import { PrismaClient } from '@prisma/client'
 import Joi from 'joi'
-import isUrl from '@/_lib/utils/isUrl'
+import { type NextRequest, NextResponse } from 'next/server'
 import getHash from '@/_lib/utils/getHash'
+import isUrl from '@/_lib/utils/isUrl'
 
 const prisma = new PrismaClient()
 const saltRounds = 10
 const linkSchema = Joi.object({
-  link: Joi.string()
-    .allow('')
-    .max(160),
-  description: Joi.string()
-    .allow('')
-    .max(512),
-  ipHash: Joi.string()
-    .required(),
-  isLink: Joi.boolean()
-    .required(),
+  link: Joi.string().allow('').max(160),
+  description: Joi.string().allow('').max(512),
+  ipHash: Joi.string().required(),
+  isLink: Joi.boolean().required(),
 }).max(6)
 
 export const fetchCache = 'default-no-store'
 
 export async function POST(req: NextRequest) {
-  const ip: string = process.env.NODE_ENV === 'development' ? '127.0.0.1' : req.headers.get('x-real-ip') as string
+  const ip: string =
+    process.env.NODE_ENV === 'development'
+      ? '127.0.0.1'
+      : (req.headers.get('x-real-ip') as string)
   const ipHash = getHash(ip)
 
   const numOfLinks = await prisma.link.count({
     where: {
       ipHash,
-    }
+    },
   })
 
   if (numOfLinks >= 50) {
     return NextResponse.json(
       { error: 'You have reached the maximum number of links.' },
-      { status: 406 }
+      { status: 406 },
     )
   }
 
@@ -49,15 +46,15 @@ export async function POST(req: NextRequest) {
 
   const { error } = linkSchema.validate(newLink)
   if (error) {
-    console.log("add link validation error:", error)
+    console.log('add link validation error:', error)
     return NextResponse.json(
-      { error: "Please check the link and description contents" },
-      { status: 400 }
+      { error: 'Please check the link and description contents' },
+      { status: 400 },
     )
   }
 
   const createdLink = await prisma.link.create({
-    data: newLink
+    data: newLink,
   })
 
   return NextResponse.json({
@@ -65,12 +62,15 @@ export async function POST(req: NextRequest) {
     link,
     description,
     isLink,
-    date: createdLink.date
+    date: createdLink.date,
   })
 }
 
 export async function PUT(req: NextRequest) {
-  const ip: string = process.env.NODE_ENV === 'development' ? '127.0.0.1' : req.headers.get('x-real-ip') as string
+  const ip: string =
+    process.env.NODE_ENV === 'development'
+      ? '127.0.0.1'
+      : (req.headers.get('x-real-ip') as string)
   const ipHash = getHash(ip)
 
   const { id, link, description } = await req.json()
@@ -79,15 +79,12 @@ export async function PUT(req: NextRequest) {
     where: {
       id,
       ipHash,
-    }
+    },
   })
 
   if (!existingLink) {
     console.log('edit link error:', 'Original link not found:', id)
-    return NextResponse.json(
-      { error: 'Link not found' },
-      { status: 404 }
-    )
+    return NextResponse.json({ error: 'Link not found' }, { status: 404 })
   }
 
   const isLink = isUrl(link)
@@ -103,22 +100,25 @@ export async function PUT(req: NextRequest) {
     console.log('edit link validation error:', error)
     return NextResponse.json(
       { error: 'Please check the link and description contents' },
-      { status: 400 }
+      { status: 400 },
     )
   }
 
   const updated = await prisma.link.update({
     where: {
-      id
+      id,
     },
-    data: updatedLink
+    data: updatedLink,
   })
 
   return NextResponse.json(updatedLink)
 }
 
 export async function DELETE(req: NextRequest) {
-  const ip: string = process.env.NODE_ENV === 'development' ? '127.0.0.1' : req.headers.get('x-real-ip') as string
+  const ip: string =
+    process.env.NODE_ENV === 'development'
+      ? '127.0.0.1'
+      : (req.headers.get('x-real-ip') as string)
   const ipHash = getHash(ip)
 
   const link = await req.json()
@@ -131,7 +131,7 @@ export async function DELETE(req: NextRequest) {
     where: {
       id,
       ipHash,
-    }
+    },
   })
 
   // console.log('existing link:', existingLink)
@@ -144,7 +144,7 @@ export async function DELETE(req: NextRequest) {
   const deleted = await prisma.link.delete({
     where: {
       id,
-    }
+    },
   })
 
   // console.log('deleted:', deleted)
