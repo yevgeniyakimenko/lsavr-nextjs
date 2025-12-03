@@ -26,18 +26,18 @@ export default function LinkListItem({
     <li
       className={classNames(
         'linkListItem block rounded-lg overflow-hidden',
-        'shadow-sm shadow-shark-400 dark:shadow-none'
+        'shadow-xs shadow-shark-400 dark:shadow-none'
       )}
     >
       <div
         className={classNames(
           'link flex flex-col gap-y-4 p-4',
-          'bg-gradient-to-b dark:bg-sinbad-800',
+          'bg-linear-to-b dark:bg-sinbad-800',
           'from-sinbad-200 from-50% to-sinbad-300',
-          'dark:bg-gradient-to-b dark:from-sinbad-800 dark:from-50% dark:to-sinbad-900'
+          'dark:bg-linear-to-b dark:from-sinbad-800 dark:from-50% dark:to-sinbad-900'
         )}
       >
-        <div className='flex items-center justify-between min-h-16 '>
+        <div className='flex items-center justify-between'>
           <div>
             {/* <IconButton
               icon={item.favorite ? "favorite" : "unfavorite"}
@@ -51,7 +51,7 @@ export default function LinkListItem({
             <div
               className={classNames(
                 'mx-4 pt-0.5 hidden sm:block font-light',
-                item.isLink ? 'hover:text-black hover:dark:text-white' : ''
+                item.isLink ? 'hover:text-black dark:hover:text-white' : ''
               )}
             >
               <div
@@ -159,8 +159,8 @@ export default function LinkListItem({
         <div
           className={classNames(
             'description px-4 py-3 min-h-14 font-light',
-            'bg-gradient-to-b from-shark-100 from-50% to-shark-200',
-            'dark:bg-gradient-to-b dark:from-shark-800 dark:from-50% dark:to-shark-900'
+            'bg-linear-to-b from-shark-100 from-50% to-shark-200',
+            'dark:bg-linear-to-b dark:from-shark-800 dark:from-50% dark:to-shark-900'
           )}
         >
           {item.description}

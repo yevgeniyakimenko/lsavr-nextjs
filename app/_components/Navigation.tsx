@@ -20,8 +20,8 @@ export default function Navigation({
         "lg:w-[1000px] lg:rounded-b-lg lg:px-6 lg:pb-[22px] lg:pt-5",
         "shadow-md dark:shadow-none shadow-shark-400 dark:shadow-neutral-500",
         "dark:border-b dark:border-b-shark-900",
-        "bg-gradient-to-b from-white from-50% to-shark-200",
-        "dark:bg-gradient-to-b dark:from-shark-700 dark:from-50% dark:to-shark-800"
+        "bg-linear-to-b from-white from-50% to-shark-200",
+        "dark:bg-linear-to-b dark:from-shark-700 dark:from-50% dark:to-shark-800"
       )}
     >
       <div className="w-fit self-center place-self-start">

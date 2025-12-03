@@ -16,8 +16,8 @@ export default function FormIconButton({
   return (
     <button
       className={classNames(
-        'opacity-60 flex items-center justify-center  rounded min-w-[34px] p-2 cursor-pointer',
-        'shadow-sm shadow-shark-600 dark:shadow-none',
+        'opacity-60 flex items-center justify-center  rounded-sm min-w-[34px] p-2 cursor-pointer',
+        'shadow-xs shadow-shark-600 dark:shadow-none',
         'bg-white dark:bg-shark-900 dark:border dark:border-shark-900',
         classes,
         isLoading

@@ -20,7 +20,7 @@ export default function DeleteDialog({
       className={classNames(
         'grow flex flex-col gap-y-6 max-w-3xl rounded-lg px-4 lg:px-8 pt-8 pb-6',
         'bg-white dark:bg-shark-950',
-        'shadow-sm shadow-shark-400 dark:shadow-none'
+        'shadow-xs shadow-shark-400 dark:shadow-none'
       )}
       onClick={(e) => e.stopPropagation()}
     >
@@ -31,7 +31,7 @@ export default function DeleteDialog({
       <div
         className={classNames(
           'linkListItem block text-sm rounded-lg overflow-hiddenfont-light',
-          'shadow-sm  shadow-shark-400 dark:shadow-none'
+          'shadow-xs  shadow-shark-400 dark:shadow-none'
         )}
       >
         <div
@@ -73,13 +73,13 @@ export default function DeleteDialog({
           className={classNames(
             'px-6 py-2 text-white rounded-md',
             // "bg-red-500 hover:bg-red-600 active:bg-red-700",
-            'bg-gradient-to-b',
+            'bg-linear-to-b',
             'from-red-500 from-50% to-red-600',
             'hover:from-red-600 hover:to-red-700',
             'active:from-red-700 active:to-red-800',
             'dark:from-red-800 dark:from-50% dark:to-red-900',
-            'hover:dark:from-red-700 hover:dark:to-red-800',
-            'active:dark:from-red-600 active:dark:to-red-700'
+            'dark:hover:from-red-700 dark:hover:to-red-800',
+            'dark:active:from-red-600 dark:active:to-red-700'
             // "dark:bg-red-800 dark:hover:bg-red-700 dark:active:bg-red-600"
           )}
           onClick={(e) => {

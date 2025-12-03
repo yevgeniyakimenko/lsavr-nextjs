@@ -1,6 +1,109 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import 'tailwindcss';
+
+@utility container {
+  margin-inline: auto;
+  padding-inline: 2rem;
+  @media (width >= --theme(--breakpoint-sm)) {
+    max-width: none;
+  }
+  @media (width >= 1400px) {
+    max-width: 1400px;
+  }
+}
+
+@theme {
+  --animate-accordion-down: accordion-down 0.2s ease-out;
+  --animate-accordion-up: accordion-up 0.2s ease-out;
+
+  --background-image-gradient-radial: radial-gradient(var(--tw-gradient-stops));
+  --background-image-gradient-conic: conic-gradient(
+    from 180deg at 50% 50%,
+    var(--tw-gradient-stops)
+  );
+
+  --color-shark-50: #f7f7f8;
+  --color-shark-100: #eeeef0;
+  --color-shark-200: #dadadd;
+  --color-shark-300: #b9bac0;
+  --color-shark-400: #93949d;
+  --color-shark-500: #767781;
+  --color-shark-600: #5f5f6a;
+  --color-shark-700: #4e4e56;
+  --color-shark-800: #434349;
+  --color-shark-900: #3a3a40;
+  --color-shark-950: #232326;
+
+  --color-sinbad-50: #f3faf8;
+  --color-sinbad-100: #d7f0e9;
+  --color-sinbad-200: #afe0d5;
+  --color-sinbad-300: #94d1c6;
+  --color-sinbad-400: #55ac9f;
+  --color-sinbad-500: #3b9185;
+  --color-sinbad-600: #2e736b;
+  --color-sinbad-700: #285d58;
+  --color-sinbad-800: #244b48;
+  --color-sinbad-900: #21403d;
+  --color-sinbad-950: #0e2523;
+
+  --color-jaffa-50: #fef4ee;
+  --color-jaffa-100: #fde5d7;
+  --color-jaffa-200: #fac7ae;
+  --color-jaffa-300: #f6a07b;
+  --color-jaffa-400: #f27249;
+  --color-jaffa-500: #ee4a21;
+  --color-jaffa-600: #df3117;
+  --color-jaffa-700: #b92315;
+  --color-jaffa-800: #931e19;
+  --color-jaffa-900: #771c17;
+  --color-jaffa-950: #400b0a;
+
+  --color-shakespeare-50: #f3f8fc;
+  --color-shakespeare-100: #e6f1f8;
+  --color-shakespeare-200: #c8e2ef;
+  --color-shakespeare-300: #97cae2;
+  --color-shakespeare-400: #52a6cc;
+  --color-shakespeare-500: #3c93bb;
+  --color-shakespeare-600: #2b779e;
+  --color-shakespeare-700: #245f80;
+  --color-shakespeare-800: #21516b;
+  --color-shakespeare-900: #20455a;
+  --color-shakespeare-950: #162c3b;
+
+  @keyframes accordion-down {
+    from {
+      height: 0;
+    }
+    to {
+      height: var(--radix-accordion-content-height);
+    }
+  }
+  @keyframes accordion-up {
+    from {
+      height: var(--radix-accordion-content-height);
+    }
+    to {
+      height: 0;
+    }
+  }
+}
+
+/*
+  The default border color has changed to `currentcolor` in Tailwind CSS v4,
+  so we've added these compatibility styles to make sure everything still
+  looks the same as it did with Tailwind CSS v3.
+
+  If we ever want to remove these styles, we need to add an explicit border
+  color utility to any element that depends on these defaults.
+*/
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentcolor);
+  }
+}
 
 :root {
   --foreground-rgb: 0, 0, 0;

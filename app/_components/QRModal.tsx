@@ -19,7 +19,7 @@ export default function QRModal({
       className={classNames(
         'relative max-w-full lg:max-w-3xl rounded-lg p-8 flex gap-x-4',
         'bg-shark-50',
-        'shadow-sm dark:shadow-none shadow-shark-400'
+        'shadow-xs dark:shadow-none shadow-shark-400'
       )}
       onClick={(e) => {
         e.stopPropagation()
