@@ -348,33 +348,37 @@ export default function LinkForm({
             onClick={(e) => e.stopPropagation()}
           >
             <div className='flex flex-col gap-y-4 items-center'>
-              {scannedText && (
-                <>
-                  <p className='text-center text-sm text-gray-500'>
-                    Scanned text: {scannedText}
-                  </p>
-                  <button
-                    type='button'
-                    className={classNames(
-                      'flex mb-2 items-center w-fit gap-x-2 px-6 py-2 text-white rounded-md',
-                      'bg-linear-to-b',
-                      'from-sinbad-400 from-50% to-sinbad-500',
-                      'hover:from-sinbad-500 hover:to-sinbad-600',
-                      'dark:from-sinbad-800 dark:from-50% dark:to-sinbad-900',
-                      'dark:hover:from-sinbad-700 dark:hover:to-sinbad-800',
-                      isLoading
-                        ? 'cursor-default'
-                        : 'hover:bg-sinbad-500 active:bg-shark-700' +
-                            ' dark:hover:bg-sinbad-700 dark:active:bg-shark-600'
-                    )}
-                    onClick={() => {
-                      onLinkChange(scannedText)
-                      setStartCamera(false)
-                    }}
-                  >
-                    Use this link
-                  </button>
-                </>
+              <p className='text-center text-sm text-gray-500'>
+                {scannedText ? (
+                  `Scanned text: ${scannedText}`
+                ) : (
+                  <span>&nbsp;</span>
+                )}
+              </p>
+              {scannedText ? (
+                <button
+                  type='button'
+                  className={classNames(
+                    'flex mb-2 items-center w-fit gap-x-2 px-6 py-2 text-white rounded-md',
+                    'bg-linear-to-b',
+                    'from-sinbad-400 from-50% to-sinbad-500',
+                    'hover:from-sinbad-500 hover:to-sinbad-600',
+                    'dark:from-sinbad-800 dark:from-50% dark:to-sinbad-900',
+                    'dark:hover:from-sinbad-700 dark:hover:to-sinbad-800',
+                    isLoading
+                      ? 'cursor-default'
+                      : 'hover:bg-sinbad-500 active:bg-shark-700' +
+                          ' dark:hover:bg-sinbad-700 dark:active:bg-shark-600'
+                  )}
+                  onClick={() => {
+                    onLinkChange(scannedText)
+                    setStartCamera(false)
+                  }}
+                >
+                  Use this link
+                </button>
+              ) : (
+                <div className='h-10' />
               )}
 
               {cameraToUse && cameraList.length ? (
