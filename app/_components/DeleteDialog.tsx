@@ -1,8 +1,8 @@
-import classNames from "classnames"
+import classNames from 'classnames'
 
-import Link from "@/_types/Link"
+import Link from '@/_types/Link'
 
-import { loader } from "@/_share/SVG"
+import { loader } from '@/_share/SVG'
 
 export default function DeleteDialog({
   item,
@@ -18,37 +18,37 @@ export default function DeleteDialog({
   return (
     <div
       className={classNames(
-        "grow flex flex-col gap-y-6 max-w-3xl rounded-lg px-4 lg:px-8 pt-8 pb-6",
-        "bg-white dark:bg-shark-950",
-        "shadow-sm shadow-shark-400 dark:shadow-none"
+        'grow flex flex-col gap-y-6 max-w-3xl rounded-lg px-4 lg:px-8 pt-8 pb-6',
+        'bg-white dark:bg-shark-950',
+        'shadow-sm shadow-shark-400 dark:shadow-none'
       )}
       onClick={(e) => e.stopPropagation()}
     >
-      <h1 className="text-xl font-semibold text-center">
+      <h1 className='text-xl font-semibold text-center'>
         Are you sure you want to delete this link?
       </h1>
 
       <div
         className={classNames(
-          "linkListItem block text-sm rounded-lg overflow-hiddenfont-light",
-          "shadow-sm  shadow-shark-400 dark:shadow-none"
+          'linkListItem block text-sm rounded-lg overflow-hiddenfont-light',
+          'shadow-sm  shadow-shark-400 dark:shadow-none'
         )}
       >
         <div
           className={classNames(
-            "link flex flex-col gap-y-4 p-4 rounded-t-md",
-            "bg-sinbad-300 dark:bg-sinbad-800"
+            'link flex flex-col gap-y-4 p-4 rounded-t-md',
+            'bg-sinbad-300 dark:bg-sinbad-800'
           )}
         >
-          <div className="flex items-center justify-center min-h-16 ">
+          <div className='flex items-center justify-center min-h-16 '>
             {item.link && (
-              <div className="pt-0.5 ">
+              <div className='pt-0.5 '>
                 {item.isLink ? (
                   <a
                     href={item.link}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="cursor-pointer underline break-all"
+                    target='_blank'
+                    rel='noreferrer'
+                    className='cursor-pointer underline break-all'
                   >
                     <p>{item.link}</p>
                   </a>
@@ -61,25 +61,25 @@ export default function DeleteDialog({
         </div>
 
         {item.description && (
-          <div className="description p-4 bg-shark-50 dark:bg-shark-900 rounded-b-md">
+          <div className='description p-4 bg-shark-50 dark:bg-shark-900 rounded-b-md'>
             {item.description}
           </div>
         )}
       </div>
 
-      <div className="flex flex-col justify-center sm:flex-row gap-y-4 sm:gap-x-8">
+      <div className='flex flex-col justify-center sm:flex-row gap-y-4 sm:gap-x-8'>
         <button
-          type="button"
+          type='button'
           className={classNames(
-            "px-6 py-2 text-white rounded-md",
+            'px-6 py-2 text-white rounded-md',
             // "bg-red-500 hover:bg-red-600 active:bg-red-700",
-            "bg-gradient-to-b",
-            "from-red-500 from-50% to-red-600",
-            "hover:from-red-600 hover:to-red-700",
-            "active:from-red-700 active:to-red-800",
-            "dark:from-red-800 dark:from-50% dark:to-red-900",
-            "hover:dark:from-red-700 hover:dark:to-red-800",
-            "active:dark:from-red-600 active:dark:to-red-700"
+            'bg-gradient-to-b',
+            'from-red-500 from-50% to-red-600',
+            'hover:from-red-600 hover:to-red-700',
+            'active:from-red-700 active:to-red-800',
+            'dark:from-red-800 dark:from-50% dark:to-red-900',
+            'hover:dark:from-red-700 hover:dark:to-red-800',
+            'active:dark:from-red-600 active:dark:to-red-700'
             // "dark:bg-red-800 dark:hover:bg-red-700 dark:active:bg-red-600"
           )}
           onClick={(e) => {
@@ -91,18 +91,18 @@ export default function DeleteDialog({
         </button>
 
         <button
-          type="button"
+          type='button'
           className={classNames(
-            "px-6 py-2 rounded-md border",
-            "border-shark-200 hover:border-shark-400 active:border-shark-500",
-            "dark:border-shark-800 dark:hover:border-shark-600 dark:active:border-shark-500"
+            'px-6 py-2 rounded-md border',
+            'border-shark-200 hover:border-shark-400 active:border-shark-500',
+            'dark:border-shark-800 dark:hover:border-shark-600 dark:active:border-shark-500'
           )}
           onClick={(e) => {
             e.preventDefault()
             onCancel()
           }}
         >
-          {isLoading && <div className="-ml-0.5">{loader}</div>}
+          {isLoading && <div className='-ml-0.5'>{loader}</div>}
           Cancel
         </button>
       </div>

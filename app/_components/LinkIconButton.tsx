@@ -1,4 +1,4 @@
-import classNames from "classnames"
+import classNames from 'classnames'
 
 import {
   gitHub,
@@ -10,14 +10,14 @@ import {
   success,
   qrCodeBox,
   eraser,
-} from "@/_share/SVG"
+} from '@/_share/SVG'
 
 export default function LinkIconButton({
   icon,
   onClick,
-  classes = "",
+  classes = '',
   disabled = false,
-  title = "",
+  title = '',
 }: {
   icon: LinkIconButtonType
   onClick: () => void
@@ -28,35 +28,35 @@ export default function LinkIconButton({
   return (
     <button
       className={classNames(
-        "iconButton flex items-center justify-center rounded min-w-[34px] p-2",
-        "bg-sinbad-100 hover:bg-sinbad-50 active:bg-sinbad-100",
-        "dark:bg-sinbad-700 dark:hover:bg-sinbad-600 dark:active:bg-sinbad-500",
-        "shadow-sm dark:shadow-none shadow-shark-500",
-        "dark:border dark:border-sinbad-600 hover:dark:border-sinbad-500",
+        'iconButton flex items-center justify-center rounded min-w-[34px] p-2',
+        'bg-sinbad-100 hover:bg-sinbad-50 active:bg-sinbad-100',
+        'dark:bg-sinbad-700 dark:hover:bg-sinbad-600 dark:active:bg-sinbad-500',
+        'shadow-sm dark:shadow-none shadow-shark-500',
+        'dark:border dark:border-sinbad-600 hover:dark:border-sinbad-500',
         classes
       )}
       onClick={onClick}
       disabled={disabled}
       title={title}
     >
-      {icon === "github" && gitHub}
-      {icon === "unfavorite" && unfavorite}
-      {icon === "favorite" && favorite}
-      {icon === "copy" && copy}
-      {icon === "edit" && edit}
-      {icon === "delete" && remove}
-      {icon === "success" && success}
-      {icon === "qr" && qrCodeBox}
+      {icon === 'github' && gitHub}
+      {icon === 'unfavorite' && unfavorite}
+      {icon === 'favorite' && favorite}
+      {icon === 'copy' && copy}
+      {icon === 'edit' && edit}
+      {icon === 'delete' && remove}
+      {icon === 'success' && success}
+      {icon === 'qr' && qrCodeBox}
     </button>
   )
 }
 
 type LinkIconButtonType =
-  | "unfavorite"
-  | "favorite"
-  | "copy"
-  | "success"
-  | "edit"
-  | "delete"
-  | "github"
-  | "qr"
+  | 'unfavorite'
+  | 'favorite'
+  | 'copy'
+  | 'success'
+  | 'edit'
+  | 'delete'
+  | 'github'
+  | 'qr'
