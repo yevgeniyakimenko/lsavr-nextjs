@@ -41,13 +41,13 @@ export default function Home() {
     <main
       className={classNames(
         'relative flex flex-col items-center gap-y-8 min-h-dvh',
-        'text-shark-900 dark:text-shark-100 dark:bg-shark-950',
+        'text-shark-900 dark:text-shark-100 dark:bg-shark-950'
       )}
     >
       <div
         className={classNames(
           'relative w-full h-screen pb-10 min-h-screen overflow-y-auto',
-          'flex flex-col items-center gap-y-8',
+          'flex flex-col items-center gap-y-8'
         )}
       >
         <Navigation
@@ -55,15 +55,18 @@ export default function Home() {
           onAddLinkClick={() => setIsModalOpen('add')}
         />
 
-        <div className="flex flex-col items-center gap-y-8 w-full px-4">
-          {isLoading && <Loading />}
-          <LinkList
-            links={links}
-            onEditClick={handleEditClick}
-            onDeleteClick={handleDeleteClick}
-            onShowQRClick={handleShowQR}
-          />
-        </div>
+        {isLoading ? (
+          <Loading />
+        ) : (
+          <div className='flex flex-col items-center gap-y-8 w-full px-4'>
+            <LinkList
+              links={links}
+              onEditClick={handleEditClick}
+              onDeleteClick={handleDeleteClick}
+              onShowQRClick={handleShowQR}
+            />
+          </div>
+        )}
       </div>
 
       {isModalOpen !== '' && (

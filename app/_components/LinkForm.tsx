@@ -5,7 +5,11 @@ import FormIconButton from '@/_components/LinkFormIconButton'
 import { Label } from '@/_components/ui/label'
 import { RadioGroup, RadioGroupItem } from '@/_components/ui/radio-group'
 import isUrl from '@/_lib/utils/isUrl'
-import { barcode, broom, eraser, loader } from '@/_share/SVG'
+import { barcode, broom, loader } from '@/_share/SVG'
+import { GiBroom } from 'react-icons/gi'
+import { FaBroom } from 'react-icons/fa6'
+import { HiQrCode } from 'react-icons/hi2'
+import { BsUpcScan } from 'react-icons/bs'
 
 export default function LinkForm({
   link,
@@ -149,7 +153,7 @@ export default function LinkForm({
             {isUrl(link) && (
               <button
                 className={classNames(
-                  'opacity-80 flex items-center justify-center rounded-sm w-[42px] p-2 cursor-pointer',
+                  'opacity-80 flex items-center justify-center rounded-sm w-[42px] shrink-0 cursor-pointer',
                   'shadow-xs shadow-shark-600 dark:shadow-none',
                   'bg-white dark:bg-shark-900 dark:border dark:border-shark-500',
                   isLoading
@@ -162,13 +166,13 @@ export default function LinkForm({
                 }}
                 title={'Clean up the link'}
               >
-                {broom}
+                <FaBroom size={18} className='text-black dark:text-shark-50' />
               </button>
             )}
 
             <button
               className={classNames(
-                'opacity-80 flex items-center justify-center rounded-sm w-[42px] p-2 cursor-pointer',
+                'opacity-80 flex items-center justify-center rounded-sm w-[42px] shrink-0 cursor-pointer',
                 'shadow-xs shadow-shark-600 dark:shadow-none',
                 'bg-white dark:bg-shark-900 dark:border dark:border-shark-500',
                 isLoading
@@ -182,7 +186,7 @@ export default function LinkForm({
               }}
               title={'Scan QR or barcode'}
             >
-              {barcode}
+              <BsUpcScan size={18} className='text-black dark:text-shark-50' />
             </button>
           </div>
         </div>
@@ -244,7 +248,7 @@ export default function LinkForm({
             <div
               id='scanner'
               className={classNames(
-                'h-auto w-full sm:min-h-[40dvh] min-h-[50dvh] flex justify-center items-center border-8 rounded-lg',
+                'h-auto w-full min-h-[35dvh] flex justify-center items-center border-8 rounded-lg',
                 scannedText
                   ? 'border-sinbad-400'
                   : 'border-shark-400 dark:border-shark-600'
@@ -276,7 +280,7 @@ export default function LinkForm({
           <button
             type='submit'
             className={classNames(
-              'flex items-center gap-x-2 px-6 py-2 text-white rounded-md',
+              'flex items-center gap-x-2 px-6 py-2 text-white rounded-md cursor-pointer',
               'bg-linear-to-b',
               'from-sinbad-400 from-50% to-sinbad-500',
               'hover:from-sinbad-500 hover:to-sinbad-600',

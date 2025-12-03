@@ -27,6 +27,7 @@
     "postcss": "8.4.29",
     "react": "18.2.0",
     "react-dom": "18.2.0",
+    "react-icons": "^5.5.0",
     "react-qr-code": "^2.0.12",
     "supports-color": "^10.2.2",
     "tailwind-merge": "^2.3.0",

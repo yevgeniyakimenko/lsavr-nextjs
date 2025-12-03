@@ -4,7 +4,8 @@ import classNames from 'classnames'
 import type Link from 'next/link'
 
 import NavigationIconButton from '@/_components/NavigationIconButton'
-import { add, saveAll } from '@/_share/SVG'
+import { FaRegSave } from 'react-icons/fa'
+import { FaPlus } from 'react-icons/fa6'
 
 export default function Navigation({
   links,
@@ -21,38 +22,32 @@ export default function Navigation({
         'shadow-md dark:shadow-none shadow-shark-400 dark:shadow-neutral-500',
         'dark:border-b dark:border-b-shark-900',
         'bg-linear-to-b from-white from-50% to-shark-200',
-        'dark:bg-linear-to-b dark:from-shark-700 dark:from-50% dark:to-shark-800',
+        'dark:bg-linear-to-b dark:from-shark-700 dark:from-50% dark:to-shark-800'
       )}
     >
-      <div className="w-fit self-center place-self-start">
-        <h1 className="font-semibold text-2xl">LSavr</h1>
+      <div className='w-fit self-center place-self-start'>
+        <h1 className='font-semibold text-2xl'>LSavr</h1>
       </div>
 
-      <div className="place-self-center">
+      <div className='place-self-center'>
         <NavigationIconButton
-          title="Add a new link"
-          classes="p-3"
+          title='Add a new link'
+          classes='p-3'
           onClick={onAddLinkClick}
         >
-          {add}
+          <FaPlus className='text-shark-950 dark:text-shark-50' size={18} />
         </NavigationIconButton>
       </div>
 
-      <div className="self-center place-self-end flex items-center gap-x-4">
-        <span className="text-xs text-neutral-500">{links.length}/50</span>
+      <div className='self-center place-self-end flex items-center gap-x-4'>
+        <span className='text-xs text-neutral-500'>{links.length}/50</span>
         <NavigationIconButton
-          title="Save all links as a tab-separated CSV table"
+          title='Save all links as a tab-separated CSV table'
+          classes='p-2'
           onClick={handleCopy}
         >
-          {saveAll}
+          <FaRegSave className='text-shark-950 dark:text-shark-50' size={16} />
         </NavigationIconButton>
-        {/* <NavigationIconButton title="Site info">{info}</NavigationIconButton> */}
-
-        {/* <Link href="https://github.com/yevgeniyakimenko/lsavr-nextjs">
-          <NavigationIconButton title="Go to project GitHub page">
-            {gitHub}
-          </NavigationIconButton>
-        </Link> */}
       </div>
     </nav>
   )
