@@ -43,8 +43,15 @@ export default function LinkForm({
 
   const scanOptions = useMemo(
     () => ({
-      fps: 8,
-      qrbox: { width: 180, height: 180 },
+      fps: 10,
+      qrbox: (viewfinderWidth: number, viewfinderHeight: number) => {
+        const minEdgePercentage = 0.7
+        const minEdgeSize = Math.min(viewfinderWidth, viewfinderHeight)
+        const qrboxSize = Math.floor(minEdgeSize * minEdgePercentage)
+        return { width: qrboxSize, height: qrboxSize }
+      },
+      aspectRatio: 1.0,
+      useBarCodeDetectorIfSupported: true,
     }),
     []
   )
@@ -101,7 +108,7 @@ export default function LinkForm({
     const startScanner = async () => {
       try {
         if (!codeScanRef.current) {
-          codeScanRef.current = new Html5Qrcode(scannerId)
+          codeScanRef.current = new Html5Qrcode(scannerId, { verbose: false })
         }
 
         if (codeScanRef.current.getState() === 2) {
