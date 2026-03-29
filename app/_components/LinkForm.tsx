@@ -28,7 +28,6 @@ export default function LinkForm({
   onCloseClick: () => void
   onSaveClick: () => void
 }) {
-  const [showScanner, setShowScanner] = useState(false)
   const [startCamera, setStartCamera] = useState(false)
   const [cameraList, setCameraList] = useState<{ id: string; label: string }[]>(
     []
@@ -38,6 +37,7 @@ export default function LinkForm({
     label: string
   } | null>(null)
   const [scannedText, setScannedText] = useState('')
+  const [cameraError, setCameraError] = useState<string | null>(null)
 
   const codeScanRef = useRef<Html5Qrcode>(null)
 
@@ -50,75 +50,91 @@ export default function LinkForm({
   )
 
   useEffect(() => {
+    let isMounted = true
+
     if (!startCamera) {
-      codeScanRef.current?.stop()
+      if (codeScanRef.current?.getState() === 2) {
+        codeScanRef.current.stop().catch(() => {})
+      }
       setCameraToUse(null)
       setCameraList([])
+      setCameraError(null)
       return
     }
 
-    codeScanRef.current = new Html5Qrcode('scanner')
-    Html5Qrcode.getCameras()
-      .then((cameras) => {
+    const initScanner = async () => {
+      try {
+        const cameras = await Html5Qrcode.getCameras()
+        if (!isMounted) return
+
         if (!cameras || !cameras.length) {
-          setStartCamera(false)
+          setCameraError('No cameras found.')
           return
         }
 
         setCameraList(cameras)
-        setCameraToUse(cameras[0])
 
         const cameraPreference = window.localStorage.getItem('camera')
         const preferredCamera = cameras.find((c) => c.id === cameraPreference)
 
-        if (preferredCamera) {
-          setCameraToUse(preferredCamera)
-        } else {
-          setCameraToUse(cameras[0])
-          window.localStorage.setItem('camera', cameras[0].id)
-        }
-      })
-      .catch((error) => {
-        console.log(error)
-      })
-  }, [startCamera, scanOptions])
+        setCameraToUse(preferredCamera || cameras[0])
+      } catch (error) {
+        if (!isMounted) return
+        setCameraError('Unable to access camera. Please check permissions.')
+        console.error('Camera access error:', error)
+      }
+    }
+
+    initScanner()
+
+    return () => {
+      isMounted = false
+    }
+  }, [startCamera])
 
   useEffect(() => {
-    if (!cameraToUse) return
+    if (!cameraToUse || !startCamera) return
 
-    if (codeScanRef.current?.getState() === 2) {
-      // console.log('Stopping scanner')
-      codeScanRef.current?.stop().then(() => {
-        // console.log('Starting scanner after closing')
-        codeScanRef.current?.start(
+    let isMounted = true
+    const scannerId = 'scanner'
+
+    const startScanner = async () => {
+      try {
+        if (!codeScanRef.current) {
+          codeScanRef.current = new Html5Qrcode(scannerId)
+        }
+
+        if (codeScanRef.current.getState() === 2) {
+          await codeScanRef.current.stop()
+        }
+
+        if (!isMounted) return
+
+        await codeScanRef.current.start(
           cameraToUse.id,
           scanOptions,
           (message: string) => {
-            // console.log('scanned message:', message)
-            setScannedText(message)
+            if (isMounted) setScannedText(message)
           },
-          (error: any) => {
-            // console.log(error)
+          () => {
+            // Error callback for individual frame failures, usually safe to ignore
           }
         )
-      })
-      return
+        setCameraError(null)
+      } catch (error) {
+        if (isMounted) {
+          setCameraError('Failed to start scanner with the selected camera.')
+        }
+        console.error('Scanner start error:', error)
+      }
     }
 
-    // console.log('Starting scanner')
+    startScanner()
 
-    codeScanRef.current?.start(
-      cameraToUse.id,
-      scanOptions,
-      (message: string) => {
-        // console.log('scanned message:', message)
-        setScannedText(message)
-      },
-      (error: any) => {
-        // console.log(error)
-      }
-    )
-  }, [cameraToUse, scanOptions])
+    return () => {
+      isMounted = false
+    }
+  }, [cameraToUse, scanOptions, startCamera])
 
   return (
     <>
@@ -201,75 +217,6 @@ export default function LinkForm({
             </div>
           </div>
 
-          {/* {startCamera && (
-            <div className='flex flex-col gap-y-4 items-center'>
-              {scannedText && (
-                <>
-                  <p className='text-center text-sm text-gray-500'>
-                    Scanned text: {scannedText}
-                  </p>
-                  <button
-                    type='button'
-                    className={classNames(
-                      'flex mb-2 items-center w-fit gap-x-2 px-6 py-2 text-white rounded-md',
-                      'bg-linear-to-b',
-                      'from-sinbad-400 from-50% to-sinbad-500',
-                      'hover:from-sinbad-500 hover:to-sinbad-600',
-                      'dark:from-sinbad-800 dark:from-50% dark:to-sinbad-900',
-                      'dark:hover:from-sinbad-700 dark:hover:to-sinbad-800',
-                      isLoading
-                        ? 'cursor-default'
-                        : 'hover:bg-sinbad-500 active:bg-shark-700' +
-                            ' dark:hover:bg-sinbad-700 dark:active:bg-shark-600'
-                    )}
-                    onClick={() => {
-                      onLinkChange(scannedText)
-                      setStartCamera(false)
-                    }}
-                  >
-                    Use this link
-                  </button>
-                </>
-              )}
-
-              {cameraToUse && cameraList.length ? (
-                <RadioGroup
-                  name='camera'
-                  defaultValue={cameraToUse?.id}
-                  onValueChange={(value) => {
-                    const camera =
-                      cameraList.find((camera) => camera.id === value) || null
-                    setCameraToUse(camera)
-                    window.localStorage.setItem('camera', camera?.id || '')
-                  }}
-                  className='space-y-2'
-                >
-                  {cameraList.map((camera) => (
-                    <div
-                      key={camera.id}
-                      className='flex items-center space-x-2'
-                    >
-                      <RadioGroupItem value={camera.id} id={camera.id} />
-                      <Label htmlFor={camera.id} className='font-thin'>
-                        {camera.label}
-                      </Label>
-                    </div>
-                  ))}
-                </RadioGroup>
-              ) : null}
-
-              <div
-                id='scanner'
-                className={classNames(
-                  'h-auto w-full min-h-[35dvh] flex justify-center items-center border-8 rounded-lg',
-                  scannedText
-                    ? 'border-sinbad-400'
-                    : 'border-shark-400 dark:border-shark-600'
-                )}
-              />
-            </div>
-          )} */}
-
           <div className='flex flex-col gap-y-2.5'>
             <label htmlFor='description' className='block font-medium'>
               Description
@@ -292,16 +239,17 @@ export default function LinkForm({
           <div className='flex justify-center'>
             <button
               type='submit'
+              disabled={isLoading || !link || !isUrl(link)}
               className={classNames(
-                'flex items-center gap-x-2 px-6 py-2 text-white rounded-md cursor-pointer',
+                'flex items-center gap-x-2 px-6 py-2 text-white rounded-md transition-all',
                 'bg-linear-to-b',
                 'from-sinbad-400 from-50% to-sinbad-500',
                 'hover:from-sinbad-500 hover:to-sinbad-600',
                 'dark:from-sinbad-800 dark:from-50% dark:to-sinbad-900',
                 'dark:hover:from-sinbad-700 dark:hover:to-sinbad-800',
-                isLoading
-                  ? 'cursor-default'
-                  : 'hover:bg-sinbad-500 active:bg-shark-700' +
+                isLoading || !link || !isUrl(link)
+                  ? 'opacity-50 cursor-not-allowed grayscale-[0.2]'
+                  : 'cursor-pointer hover:bg-sinbad-500 active:bg-shark-700' +
                       ' dark:hover:bg-sinbad-700 dark:active:bg-shark-600'
               )}
               onClick={(e) => {
@@ -353,10 +301,14 @@ export default function LinkForm({
           >
             <div className='flex flex-col gap-y-4 items-center'>
               <p className='text-center text-sm text-gray-500'>
-                {scannedText ? (
+                {cameraError ? (
+                  <span className='text-red-500 dark:text-red-400'>
+                    {cameraError}
+                  </span>
+                ) : scannedText ? (
                   `Scanned text: ${scannedText}`
                 ) : (
-                  <span>&nbsp;</span>
+                  <span>Wait for scan...</span>
                 )}
               </p>
               {scannedText ? (
@@ -369,11 +321,12 @@ export default function LinkForm({
                     'hover:from-sinbad-500 hover:to-sinbad-600',
                     'dark:from-sinbad-800 dark:from-50% dark:to-sinbad-900',
                     'dark:hover:from-sinbad-700 dark:hover:to-sinbad-800',
-                    isLoading
-                      ? 'cursor-default'
+                    isLoading || !!cameraError
+                      ? 'cursor-default opacity-50'
                       : 'hover:bg-sinbad-500 active:bg-shark-700' +
                           ' dark:hover:bg-sinbad-700 dark:active:bg-shark-600'
                   )}
+                  disabled={!!cameraError}
                   onClick={() => {
                     onLinkChange(scannedText)
                     setStartCamera(false)
