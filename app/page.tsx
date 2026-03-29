@@ -1,9 +1,7 @@
 'use client'
 
 import axios from 'axios'
-import { cn } from '@/_lib/utils'
 import { useEffect, useState } from 'react'
-
 import DeleteDialog from '@/_components/LinkDeleteDialog'
 import LinkForm from '@/_components/LinkForm'
 import LinkList from '@/_components/LinkList'
@@ -11,9 +9,10 @@ import Loading from '@/_components/Loading'
 import ModalBackground from '@/_components/ModalBackground'
 import ModalGeneratedQR from '@/_components/ModalGeneratedQR'
 import Navigation from '@/_components/Navigation'
+import { LSAVR_DEVICE_ID } from '@/_lib/constants'
+import { cn } from '@/_lib/utils'
+import { getApiConfig } from '@/_lib/utils/api'
 import type Link from '@/_types/Link'
-import { LSAVR_DEVICE_ID } from './_lib/constants'
-import { getApiConfig } from './_lib/utils/api'
 
 const INITIAL_LINK_STATE: Link = {
   id: '',
@@ -54,13 +53,13 @@ export default function Home() {
     <main
       className={cn(
         'relative flex flex-col items-center gap-y-8 min-h-dvh',
-        'text-shark-900 dark:text-shark-100 dark:bg-shark-950'
+        'text-shark-900 dark:text-shark-100 dark:bg-shark-950',
       )}
     >
       <div
         className={cn(
           'relative w-full h-screen pb-10 min-h-screen overflow-y-auto',
-          'flex flex-col items-center gap-y-8'
+          'flex flex-col items-center gap-y-8',
         )}
       >
         <Navigation
@@ -71,7 +70,7 @@ export default function Home() {
         {isLoading ? (
           <Loading />
         ) : (
-          <div className='flex flex-col items-center gap-y-8 w-full px-4'>
+          <div className="flex flex-col items-center gap-y-8 w-full px-4">
             <LinkList
               links={links}
               onEditClick={handleEditClick}

@@ -1,14 +1,14 @@
-import { cn } from '@/_lib/utils'
 import { Html5Qrcode } from 'html5-qrcode'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { BsUpcScan } from 'react-icons/bs'
 import { FaBroom } from 'react-icons/fa6'
+import { RiLoader4Line } from 'react-icons/ri'
 
 import FormIconButton from '@/_components/LinkFormIconButton'
 import { Label } from '@/_components/ui/label'
 import { RadioGroup, RadioGroupItem } from '@/_components/ui/radio-group'
+import { cn } from '@/_lib/utils'
 import isUrl from '@/_lib/utils/isUrl'
-import { RiLoader4Line } from 'react-icons/ri'
 import ModalBackground from './ModalBackground'
 
 export default function LinkForm({
@@ -30,7 +30,7 @@ export default function LinkForm({
 }) {
   const [startCamera, setStartCamera] = useState(false)
   const [cameraList, setCameraList] = useState<{ id: string; label: string }[]>(
-    []
+    [],
   )
   const [cameraToUse, setCameraToUse] = useState<{
     id: string
@@ -53,7 +53,7 @@ export default function LinkForm({
       aspectRatio: 1.0,
       useBarCodeDetectorIfSupported: true,
     }),
-    []
+    [],
   )
 
   useEffect(() => {
@@ -74,7 +74,7 @@ export default function LinkForm({
         const cameras = await Html5Qrcode.getCameras()
         if (!isMounted) return
 
-        if (!cameras || !cameras.length) {
+        if (!cameras?.length) {
           setCameraError('No cameras found.')
           return
         }
@@ -125,7 +125,7 @@ export default function LinkForm({
           },
           () => {
             // Error callback for individual frame failures, usually safe to ignore
-          }
+          },
         )
         setCameraError(null)
       } catch (error) {
@@ -149,45 +149,49 @@ export default function LinkForm({
         className={cn(
           'relative grow max-w-3xl rounded-lg px-4 lg:px-8 pt-10 pb-6',
           'bg-shark-50 dark:bg-shark-950',
-          'shadow-xs dark:shadow-none shadow-shark-400'
+          'shadow-xs dark:shadow-none shadow-shark-400',
         )}
         onClick={(e) => e.stopPropagation()}
+        onKeyDown={(e) => e.stopPropagation()}
+        role="dialog"
+        aria-modal="true"
       >
-        <form className='flex flex-col gap-y-5'>
-          <div className='flex flex-col gap-y-2.5'>
-            <label htmlFor='link' className='block font-medium'>
+        <form className="flex flex-col gap-y-5">
+          <div className="flex flex-col gap-y-2.5">
+            <label htmlFor="link" className="block font-medium">
               Link
             </label>
 
-            <div className='flex gap-x-4'>
+            <div className="flex gap-x-4">
               <input
-                type='url'
-                name='link'
-                id='link'
-                placeholder='Your link here'
+                type="url"
+                name="link"
+                id="link"
+                placeholder="Your link here"
                 value={link}
                 spellCheck={false}
+                // biome-ignore lint/a11y/noAutofocus: UX reasons
                 autoFocus
                 className={cn(
                   'w-full px-3 py-2 rounded-md outline-solid outline-0 font-light',
                   'bg-shark-50 dark:bg-shark-950 dark:focus:bg-shark-900',
                   'border border-shark-300 focus:border-shark-400',
-                  'dark:border-shark-800 dark:focus:border-shark-600'
+                  'dark:border-shark-800 dark:focus:border-shark-600',
                 )}
                 onChange={(e) => onLinkChange(e.target.value)}
               />
 
               {isUrl(link) && (
                 <button
-                className={cn(
+                  className={cn(
                     'opacity-80 flex items-center justify-center rounded-sm w-[42px] shrink-0 cursor-pointer',
                     'shadow-xs shadow-shark-600 dark:shadow-none',
                     'bg-white dark:bg-shark-900 dark:border dark:border-shark-500',
                     isLoading
                       ? 'cursor-default'
-                      : 'hover:opacity-100 active:bg-shark-50 dark:hover:bg-shark-800 dark:active:bg-shark-400'
+                      : 'hover:opacity-100 active:bg-shark-50 dark:hover:bg-shark-800 dark:active:bg-shark-400',
                   )}
-                  type='button'
+                  type="button"
                   onClick={() => {
                     onLinkChange(removeQuery(link))
                   }}
@@ -195,7 +199,7 @@ export default function LinkForm({
                 >
                   <FaBroom
                     size={18}
-                    className='text-black dark:text-shark-50'
+                    className="text-black dark:text-shark-50"
                   />
                 </button>
               )}
@@ -207,9 +211,9 @@ export default function LinkForm({
                   'bg-white dark:bg-shark-900 dark:border dark:border-shark-500',
                   isLoading
                     ? 'cursor-default'
-                    : 'hover:opacity-100 active:bg-shark-50 dark:hover:bg-shark-800 dark:active:bg-shark-400'
+                    : 'hover:opacity-100 active:bg-shark-50 dark:hover:bg-shark-800 dark:active:bg-shark-400',
                 )}
-                type='button'
+                type="button"
                 onClick={() => {
                   setStartCamera(true)
                   setScannedText('')
@@ -218,34 +222,34 @@ export default function LinkForm({
               >
                 <BsUpcScan
                   size={18}
-                  className='text-black dark:text-shark-50'
+                  className="text-black dark:text-shark-50"
                 />
               </button>
             </div>
           </div>
 
-          <div className='flex flex-col gap-y-2.5'>
-            <label htmlFor='description' className='block font-medium'>
+          <div className="flex flex-col gap-y-2.5">
+            <label htmlFor="description" className="block font-medium">
               Description
             </label>
             <textarea
-              name='description'
-              id='description'
-              placeholder='Add your description for the link'
+              name="description"
+              id="description"
+              placeholder="Add your description for the link"
               value={description}
               className={cn(
                 'resize-none w-full h-24 px-3 py-2 rounded-md outline-solid outline-0 font-light',
                 'bg-shark-50 dark:bg-shark-950 dark:focus:bg-shark-900',
                 'border border-shark-300 focus:border-shark-400',
-                'dark:border-shark-800 dark:focus:border-shark-600'
+                'dark:border-shark-800 dark:focus:border-shark-600',
               )}
               onChange={(e) => onDescriptionChange(e.target.value)}
             />
           </div>
 
-          <div className='flex justify-center'>
+          <div className="flex justify-center">
             <button
-              type='submit'
+              type="submit"
               disabled={isLoading || !link || !isUrl(link)}
               className={cn(
                 'flex items-center gap-x-2 px-6 py-2 text-white rounded-md transition-all',
@@ -257,7 +261,7 @@ export default function LinkForm({
                 isLoading || !link || !isUrl(link)
                   ? 'opacity-50 cursor-not-allowed grayscale-[0.2]'
                   : 'cursor-pointer hover:bg-sinbad-500 active:bg-shark-700' +
-                      ' dark:hover:bg-sinbad-700 dark:active:bg-shark-600'
+                      ' dark:hover:bg-sinbad-700 dark:active:bg-shark-600',
               )}
               onClick={(e) => {
                 e.preventDefault()
@@ -265,8 +269,8 @@ export default function LinkForm({
               }}
             >
               {isLoading && (
-                <div className='-ml-0.5'>
-                  <RiLoader4Line className='animate-spin' size={20} />
+                <div className="-ml-0.5">
+                  <RiLoader4Line className="animate-spin" size={20} />
                 </div>
               )}
               Save link
@@ -274,9 +278,9 @@ export default function LinkForm({
           </div>
         </form>
 
-        <div className='absolute top-4 right-4 flex gap-x-4'>
+        <div className="absolute top-4 right-4 flex gap-x-4">
           <FormIconButton
-            icon='close'
+            icon="close"
             onClick={() => {
               if (startCamera) {
                 codeScanRef.current?.stop().then(() => {
@@ -292,7 +296,7 @@ export default function LinkForm({
 
       {startCamera && (
         <ModalBackground
-          className='z-10'
+          className="z-10"
           onClick={(e) => {
             e.stopPropagation()
             setStartCamera(false)
@@ -302,14 +306,17 @@ export default function LinkForm({
             className={cn(
               'relative grow max-w-3xl rounded-lg px-4 lg:px-8 pt-10 pb-6',
               'bg-shark-50 dark:bg-shark-950',
-              'shadow-xs dark:shadow-none shadow-shark-400'
+              'shadow-xs dark:shadow-none shadow-shark-400',
             )}
             onClick={(e) => e.stopPropagation()}
+            onKeyDown={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
           >
-            <div className='flex flex-col gap-y-4 items-center'>
-              <p className='text-center text-sm text-gray-500'>
+            <div className="flex flex-col gap-y-4 items-center">
+              <p className="text-center text-sm text-gray-500">
                 {cameraError ? (
-                  <span className='text-red-500 dark:text-red-400'>
+                  <span className="text-red-500 dark:text-red-400">
                     {cameraError}
                   </span>
                 ) : scannedText ? (
@@ -320,7 +327,7 @@ export default function LinkForm({
               </p>
               {scannedText ? (
                 <button
-                  type='button'
+                  type="button"
                   className={cn(
                     'flex mb-2 items-center w-fit gap-x-2 px-6 py-2 text-white rounded-md',
                     'bg-linear-to-b',
@@ -331,7 +338,7 @@ export default function LinkForm({
                     isLoading || !!cameraError
                       ? 'cursor-default opacity-50'
                       : 'hover:bg-sinbad-500 active:bg-shark-700' +
-                          ' dark:hover:bg-sinbad-700 dark:active:bg-shark-600'
+                          ' dark:hover:bg-sinbad-700 dark:active:bg-shark-600',
                   )}
                   disabled={!!cameraError}
                   onClick={() => {
@@ -342,12 +349,12 @@ export default function LinkForm({
                   Use this link
                 </button>
               ) : (
-                <div className='h-10' />
+                <div className="h-10" />
               )}
 
               {cameraToUse && cameraList.length ? (
                 <RadioGroup
-                  name='camera'
+                  name="camera"
                   defaultValue={cameraToUse?.id}
                   onValueChange={(value) => {
                     const camera =
@@ -355,15 +362,15 @@ export default function LinkForm({
                     setCameraToUse(camera)
                     window.localStorage.setItem('camera', camera?.id || '')
                   }}
-                  className='space-y-2'
+                  className="space-y-2"
                 >
                   {cameraList.map((camera) => (
                     <div
                       key={camera.id}
-                      className='flex items-center space-x-2'
+                      className="flex items-center space-x-2"
                     >
                       <RadioGroupItem value={camera.id} id={camera.id} />
-                      <Label htmlFor={camera.id} className='font-thin'>
+                      <Label htmlFor={camera.id} className="font-thin">
                         {camera.label}
                       </Label>
                     </div>
@@ -372,19 +379,19 @@ export default function LinkForm({
               ) : null}
 
               <div
-                id='scanner'
+                id="scanner"
                 className={cn(
                   'h-auto w-full min-h-[35dvh] flex justify-center items-center border-8 rounded-lg',
                   scannedText
                     ? 'border-sinbad-400'
-                    : 'border-shark-400 dark:border-shark-600'
+                    : 'border-shark-400 dark:border-shark-600',
                 )}
               />
             </div>
 
-            <div className='absolute top-4 right-4 flex gap-x-4'>
+            <div className="absolute top-4 right-4 flex gap-x-4">
               <FormIconButton
-                icon='close'
+                icon="close"
                 onClick={() => {
                   setStartCamera(false)
                   // onCloseClick()

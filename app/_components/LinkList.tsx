@@ -16,9 +16,9 @@ export default function LinkList({
 }) {
   return (
     <ul className="linkList flex flex-col gap-y-6 w-full lg:w-[1000px] sm:px-4">
-      {links.map((link, index) => (
+      {links.map((link) => (
         <LinkListItem
-          key={index}
+          key={link.id}
           item={link}
           onEdit={() => onEditClick(link)}
           onDelete={() => onDeleteClick(link)}

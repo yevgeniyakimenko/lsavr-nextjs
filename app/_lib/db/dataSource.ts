@@ -1,11 +1,11 @@
 import 'reflect-metadata'
 import { DataSource } from 'typeorm'
-import { Link } from '../entities/Link'
+import { Link } from '@/_lib/entities/Link'
 
 let dataSource: DataSource
 
 export const getDataSource = async () => {
-  if (dataSource && dataSource.isInitialized) {
+  if (dataSource?.isInitialized) {
     return dataSource
   }
 

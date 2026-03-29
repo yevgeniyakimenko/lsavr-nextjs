@@ -1,5 +1,5 @@
-import { cn } from '@/_lib/utils'
 import { IoClose } from 'react-icons/io5'
+import { cn } from '@/_lib/utils'
 
 export default function LinkFormIconButton({
   icon,
@@ -14,6 +14,7 @@ export default function LinkFormIconButton({
 }) {
   return (
     <button
+      type="button"
       className={cn(
         'opacity-60 flex items-center justify-center rounded-sm min-w-[34px] p-2 cursor-pointer',
         'shadow-xs shadow-shark-600 dark:shadow-none',
@@ -21,7 +22,7 @@ export default function LinkFormIconButton({
         classes,
         isLoading
           ? ' cursor-default'
-          : ' hover:opacity-100 active:bg-shark-50 dark:hover:bg-shark-800 dark:active:bg-shark-400 '
+          : ' hover:opacity-100 active:bg-shark-50 dark:hover:bg-shark-800 dark:active:bg-shark-400 ',
       )}
       onClick={onClick}
       title={icon}

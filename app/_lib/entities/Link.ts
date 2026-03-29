@@ -1,25 +1,25 @@
-import { Entity, ObjectIdColumn, ObjectId, Column } from "typeorm";
+import { Column, Entity, type ObjectId, ObjectIdColumn } from 'typeorm'
 
-@Entity("link")
+@Entity('link')
 export class Link {
   @ObjectIdColumn()
-  _id!: ObjectId;
+  _id!: ObjectId
 
-  @Column({ type: "date" })
-  date: Date = new Date();
+  @Column({ type: 'date' })
+  date: Date = new Date()
 
   @Column({ nullable: true })
-  description?: string;
+  description?: string
 
   @Column()
-  ipHash!: string;
+  ipHash!: string
 
   @Column({ nullable: true })
-  deviceId?: string;
+  deviceId?: string
 
   @Column({ default: false })
-  isLink!: boolean;
+  isLink!: boolean
 
   @Column({ nullable: true })
-  link?: string;
+  link?: string
 }
