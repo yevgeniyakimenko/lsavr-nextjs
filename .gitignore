@@ -37,3 +37,6 @@ next-env.d.ts
 
 # docs for agents
 /docs
+
+# vscode config
+/.vscode
