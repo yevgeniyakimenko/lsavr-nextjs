@@ -12,6 +12,8 @@ import ModalBackground from '@/_components/ModalBackground'
 import ModalGeneratedQR from '@/_components/ModalGeneratedQR'
 import Navigation from '@/_components/Navigation'
 import type Link from '@/_types/Link'
+import { LSAVR_DEVICE_ID, X_DEVICE_ID } from './_lib/constants'
+
 
 export default function Home() {
   const [links, setLinks] = useState<Link[]>([])
@@ -27,13 +29,27 @@ export default function Home() {
   const [isLoading, setIsLoading] = useState(false)
 
   useEffect(() => {
-    // setLinks(getLinks())
     ;(async () => {
       setIsLoading(true)
-      const response = await axios.get('/api/link/all')
-      // console.log(response.data)
-      setLinks(response.data)
-      setIsLoading(false)
+      try {
+        const cachedDeviceId = localStorage.getItem(LSAVR_DEVICE_ID)
+        const response = await axios.get('/api/link/all', {
+          headers: {
+            [X_DEVICE_ID]: cachedDeviceId || '',
+          },
+        })
+        const { links: fetchedLinks, deviceId: assignedDeviceId } =
+          response.data
+        setLinks(fetchedLinks)
+        if (assignedDeviceId) {
+          localStorage.setItem(LSAVR_DEVICE_ID, assignedDeviceId)
+        }
+      } catch (error) {
+        console.error('Failed to fetch links:', error)
+        alert('Failed to fetch links. Please refresh the page.')
+      } finally {
+        setIsLoading(false)
+      }
     })()
   }, [])
 
@@ -121,19 +137,24 @@ export default function Home() {
   async function handleSaveClick(link: Link) {
     if (isLoading) return
     setIsLoading(true)
+    const deviceId = localStorage.getItem(LSAVR_DEVICE_ID)
+    const config = {
+      headers: {
+        [X_DEVICE_ID]: deviceId || '',
+      },
+    }
+
     if (link.id) {
-      const response = await axios.put('/api/link', link)
+      const response = await axios.put('/api/link', link, config)
       const newLinks = links.map((item) => {
         if (item.id === link.id) {
           return response.data
         }
         return item
       })
-      // console.log(response.data)
       setLinks(newLinks)
     } else {
-      const response = await axios.post('/api/link', link)
-      // console.log(response.data)
+      const response = await axios.post('/api/link', link, config)
       setLinks([response.data, ...links])
     }
     setLink({
@@ -154,8 +175,15 @@ export default function Home() {
   function handleDeleteConfirm(link: Link) {
     if (isLoading) return
     setIsLoading(true)
+    const deviceId = localStorage.getItem(LSAVR_DEVICE_ID)
+
     if (link.id) {
-      axios.delete('/api/link', { data: link })
+      axios.delete('/api/link', {
+        headers: {
+          [X_DEVICE_ID]: deviceId || '',
+        },
+        data: link,
+      })
     }
     setLink({
       id: '',
