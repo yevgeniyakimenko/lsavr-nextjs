@@ -8,7 +8,7 @@ import FormIconButton from '@/_components/LinkFormIconButton'
 import { Label } from '@/_components/ui/label'
 import { RadioGroup, RadioGroupItem } from '@/_components/ui/radio-group'
 import isUrl from '@/_lib/utils/isUrl'
-import { loader } from '@/_share/SVG'
+import { RiLoader4Line } from 'react-icons/ri'
 import ModalBackground from './ModalBackground'
 
 export default function LinkForm({
@@ -309,7 +309,11 @@ export default function LinkForm({
                 onSaveClick()
               }}
             >
-              {isLoading && <div className='-ml-0.5'>{loader}</div>}
+              {isLoading && (
+                <div className='-ml-0.5'>
+                  <RiLoader4Line className='animate-spin' size={20} />
+                </div>
+              )}
               Save link
             </button>
           </div>

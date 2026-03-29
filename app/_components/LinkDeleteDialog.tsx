@@ -1,5 +1,5 @@
 import classNames from 'classnames'
-import { loader } from '@/_share/SVG'
+import { RiLoader4Line } from 'react-icons/ri'
 import type Link from '@/_types/Link'
 
 export default function DeleteDialog({
@@ -85,6 +85,11 @@ export default function DeleteDialog({
             onConfirm()
           }}
         >
+          {isLoading && (
+            <div className='-ml-0.5'>
+              <RiLoader4Line className='animate-spin' size={20} />
+            </div>
+          )}
           Confirm
         </button>
 
@@ -100,7 +105,6 @@ export default function DeleteDialog({
             onCancel()
           }}
         >
-          {isLoading && <div className='-ml-0.5'>{loader}</div>}
           Cancel
         </button>
       </div>
