@@ -1,16 +1,17 @@
-import { PrismaClient } from '@prisma/client'
+import { getDataSource } from '@/_lib/db/dataSource'
+import { Link } from '@/_lib/entities/Link'
 import Joi from 'joi'
 import { type NextRequest, NextResponse } from 'next/server'
 import getHash from '@/_lib/utils/getHash'
 import isUrl from '@/_lib/utils/isUrl'
+import { ObjectId } from 'mongodb'
 
-const prisma = new PrismaClient()
-const saltRounds = 10
 const linkSchema = Joi.object({
   link: Joi.string().allow('').max(160),
   description: Joi.string().allow('').max(512),
   ipHash: Joi.string().required(),
   isLink: Joi.boolean().required(),
+  date: Joi.date(),
 }).max(6)
 
 export const fetchCache = 'default-no-store'
@@ -22,10 +23,11 @@ export async function POST(req: NextRequest) {
       : (req.headers.get('x-real-ip') as string)
   const ipHash = getHash(ip)
 
-  const numOfLinks = await prisma.link.count({
-    where: {
-      ipHash,
-    },
+  const dataSource = await getDataSource()
+  const linkRepo = dataSource.getMongoRepository(Link)
+
+  const numOfLinks = await linkRepo.countBy({
+    ipHash,
   })
 
   if (numOfLinks >= 50) {
@@ -37,14 +39,15 @@ export async function POST(req: NextRequest) {
 
   const { link, description } = await req.json()
   const isLink = isUrl(link)
-  const newLink = {
+  const newLinkData = {
     link,
     description,
     ipHash,
     isLink,
+    date: new Date(),
   }
 
-  const { error } = linkSchema.validate(newLink)
+  const { error } = linkSchema.validate(newLinkData)
   if (error) {
     console.log('add link validation error:', error)
     return NextResponse.json(
@@ -53,12 +56,10 @@ export async function POST(req: NextRequest) {
     )
   }
 
-  const createdLink = await prisma.link.create({
-    data: newLink,
-  })
+  const createdLink = await linkRepo.save(linkRepo.create(newLinkData))
 
   return NextResponse.json({
-    id: createdLink.id,
+    id: createdLink._id.toString(),
     link,
     description,
     isLink,
@@ -75,11 +76,19 @@ export async function PUT(req: NextRequest) {
 
   const { id, link, description } = await req.json()
 
-  const existingLink = await prisma.link.findUnique({
-    where: {
-      id,
-      ipHash,
-    },
+  const dataSource = await getDataSource()
+  const linkRepo = dataSource.getMongoRepository(Link)
+
+  let objectId: ObjectId
+  try {
+    objectId = new ObjectId(id)
+  } catch (e) {
+    return NextResponse.json({ error: 'Invalid ID format' }, { status: 400 })
+  }
+
+  const existingLink = await linkRepo.findOneBy({
+    _id: objectId,
+    ipHash,
   })
 
   if (!existingLink) {
@@ -88,14 +97,14 @@ export async function PUT(req: NextRequest) {
   }
 
   const isLink = isUrl(link)
-  const updatedLink = {
+  const updatedLinkData = {
     link,
     description,
     isLink,
     ipHash,
   }
 
-  const { error } = linkSchema.validate(updatedLink)
+  const { error } = linkSchema.validate(updatedLinkData)
   if (error) {
     console.log('edit link validation error:', error)
     return NextResponse.json(
@@ -104,14 +113,11 @@ export async function PUT(req: NextRequest) {
     )
   }
 
-  const updated = await prisma.link.update({
-    where: {
-      id,
-    },
-    data: updatedLink,
-  })
+  // Use save for updates to ensure proper handling of MongoDB entities
+  Object.assign(existingLink, updatedLinkData)
+  await linkRepo.save(existingLink)
 
-  return NextResponse.json(updatedLink)
+  return NextResponse.json(updatedLinkData)
 }
 
 export async function DELETE(req: NextRequest) {
@@ -121,33 +127,30 @@ export async function DELETE(req: NextRequest) {
       : (req.headers.get('x-real-ip') as string)
   const ipHash = getHash(ip)
 
-  const link = await req.json()
-  // console.log('delete link:', link)
-  const { id } = link
+  const body = await req.json()
+  const { id } = body
 
-  // const { id } = await req.json()
+  const dataSource = await getDataSource()
+  const linkRepo = dataSource.getMongoRepository(Link)
 
-  const existingLink = await prisma.link.findUnique({
-    where: {
-      id,
-      ipHash,
-    },
+  let objectId: ObjectId
+  try {
+    objectId = new ObjectId(id)
+  } catch (e) {
+    return NextResponse.json({ message: 'Link deleted' })
+  }
+
+  const existingLink = await linkRepo.findOneBy({
+    _id: objectId,
+    ipHash,
   })
-
-  // console.log('existing link:', existingLink)
 
   if (!existingLink) {
     console.log('delete link error:', 'Original link not found:', id)
     return NextResponse.json({ message: 'Link deleted' })
   }
 
-  const deleted = await prisma.link.delete({
-    where: {
-      id,
-    },
-  })
-
-  // console.log('deleted:', deleted)
+  await linkRepo.delete(id)
 
   return NextResponse.json({ message: 'Link deleted' })
 }

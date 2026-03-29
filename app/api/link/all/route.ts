@@ -1,8 +1,7 @@
-import { PrismaClient } from '@prisma/client'
+import { getDataSource } from '@/_lib/db/dataSource'
+import { Link } from '@/_lib/entities/Link'
 import { type NextRequest, NextResponse } from 'next/server'
 import getHash from '@/_lib/utils/getHash'
-
-const prisma = new PrismaClient()
 
 export const fetchCache = 'default-no-store'
 
@@ -13,18 +12,21 @@ export async function GET(req: NextRequest) {
       : (req.headers.get('x-real-ip') as string)
   const hash = getHash(ip)
 
-  const links = await prisma.link.findMany({
+  const dataSource = await getDataSource()
+  const linkRepo = dataSource.getMongoRepository(Link)
+
+  const links = await linkRepo.find({
     where: {
       ipHash: hash,
     },
-    orderBy: {
-      date: 'desc',
+    order: {
+      date: 'DESC',
     },
   })
 
   const data = links.map((link) => {
     return {
-      id: link.id,
+      id: link._id.toString(),
       link: link.link,
       description: link.description,
       isLink: link.isLink,
@@ -33,16 +35,3 @@ export async function GET(req: NextRequest) {
 
   return NextResponse.json(data)
 }
-
-/* export async function DELETE(req: NextRequest) {
-  const ip: string = process.env.NODE_ENV === 'development' ? '127.0.0.1' : req.headers.get('x-real-ip') as string
-  const hash = getHash(ip)
-
-  const deleted = await prisma.link.deleteMany({
-    where: {
-      ipHash: hash
-    }
-  })
-
-  return NextResponse.json({ message: 'All links deleted'})
-} */
