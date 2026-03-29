@@ -1,4 +1,4 @@
-import classNames from 'classnames'
+import { cn } from '@/_lib/utils'
 import QRCode from 'react-qr-code'
 
 export default function ModalGeneratedQR({
@@ -15,7 +15,7 @@ export default function ModalGeneratedQR({
 
   return (
     <div
-      className={classNames(
+      className={cn(
         'relative max-w-full lg:max-w-3xl rounded-lg p-8 flex gap-x-4',
         'bg-shark-50',
         'shadow-xs dark:shadow-none shadow-shark-400'

@@ -1,4 +1,4 @@
-import classNames from 'classnames'
+import { cn } from '@/_lib/utils'
 import { Html5Qrcode } from 'html5-qrcode'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { BsUpcScan } from 'react-icons/bs'
@@ -146,7 +146,7 @@ export default function LinkForm({
   return (
     <>
       <div
-        className={classNames(
+        className={cn(
           'relative grow max-w-3xl rounded-lg px-4 lg:px-8 pt-10 pb-6',
           'bg-shark-50 dark:bg-shark-950',
           'shadow-xs dark:shadow-none shadow-shark-400'
@@ -168,7 +168,7 @@ export default function LinkForm({
                 value={link}
                 spellCheck={false}
                 autoFocus
-                className={classNames(
+                className={cn(
                   'w-full px-3 py-2 rounded-md outline-solid outline-0 font-light',
                   'bg-shark-50 dark:bg-shark-950 dark:focus:bg-shark-900',
                   'border border-shark-300 focus:border-shark-400',
@@ -179,7 +179,7 @@ export default function LinkForm({
 
               {isUrl(link) && (
                 <button
-                  className={classNames(
+                className={cn(
                     'opacity-80 flex items-center justify-center rounded-sm w-[42px] shrink-0 cursor-pointer',
                     'shadow-xs shadow-shark-600 dark:shadow-none',
                     'bg-white dark:bg-shark-900 dark:border dark:border-shark-500',
@@ -201,7 +201,7 @@ export default function LinkForm({
               )}
 
               <button
-                className={classNames(
+                className={cn(
                   'opacity-80 flex items-center justify-center rounded-sm w-[42px] shrink-0 cursor-pointer',
                   'shadow-xs shadow-shark-600 dark:shadow-none',
                   'bg-white dark:bg-shark-900 dark:border dark:border-shark-500',
@@ -233,7 +233,7 @@ export default function LinkForm({
               id='description'
               placeholder='Add your description for the link'
               value={description}
-              className={classNames(
+              className={cn(
                 'resize-none w-full h-24 px-3 py-2 rounded-md outline-solid outline-0 font-light',
                 'bg-shark-50 dark:bg-shark-950 dark:focus:bg-shark-900',
                 'border border-shark-300 focus:border-shark-400',
@@ -247,7 +247,7 @@ export default function LinkForm({
             <button
               type='submit'
               disabled={isLoading || !link || !isUrl(link)}
-              className={classNames(
+              className={cn(
                 'flex items-center gap-x-2 px-6 py-2 text-white rounded-md transition-all',
                 'bg-linear-to-b',
                 'from-sinbad-400 from-50% to-sinbad-500',
@@ -299,7 +299,7 @@ export default function LinkForm({
           }}
         >
           <div
-            className={classNames(
+            className={cn(
               'relative grow max-w-3xl rounded-lg px-4 lg:px-8 pt-10 pb-6',
               'bg-shark-50 dark:bg-shark-950',
               'shadow-xs dark:shadow-none shadow-shark-400'
@@ -321,7 +321,7 @@ export default function LinkForm({
               {scannedText ? (
                 <button
                   type='button'
-                  className={classNames(
+                  className={cn(
                     'flex mb-2 items-center w-fit gap-x-2 px-6 py-2 text-white rounded-md',
                     'bg-linear-to-b',
                     'from-sinbad-400 from-50% to-sinbad-500',
@@ -373,7 +373,7 @@ export default function LinkForm({
 
               <div
                 id='scanner'
-                className={classNames(
+                className={cn(
                   'h-auto w-full min-h-[35dvh] flex justify-center items-center border-8 rounded-lg',
                   scannedText
                     ? 'border-sinbad-400'

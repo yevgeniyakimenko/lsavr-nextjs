@@ -1,4 +1,4 @@
-import classNames from 'classnames'
+import { cn } from '@/_lib/utils'
 import { IoClose } from 'react-icons/io5'
 
 export default function LinkFormIconButton({
@@ -14,7 +14,7 @@ export default function LinkFormIconButton({
 }) {
   return (
     <button
-      className={classNames(
+      className={cn(
         'opacity-60 flex items-center justify-center rounded-sm min-w-[34px] p-2 cursor-pointer',
         'shadow-xs shadow-shark-600 dark:shadow-none',
         'bg-white dark:bg-shark-900 dark:border dark:border-shark-900',

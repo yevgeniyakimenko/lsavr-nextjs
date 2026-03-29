@@ -1,7 +1,7 @@
 'use client'
 
 import axios from 'axios'
-import classNames from 'classnames'
+import { cn } from '@/_lib/utils'
 import { useEffect, useState } from 'react'
 
 import DeleteDialog from '@/_components/LinkDeleteDialog'
@@ -52,13 +52,13 @@ export default function Home() {
 
   return (
     <main
-      className={classNames(
+      className={cn(
         'relative flex flex-col items-center gap-y-8 min-h-dvh',
         'text-shark-900 dark:text-shark-100 dark:bg-shark-950'
       )}
     >
       <div
-        className={classNames(
+        className={cn(
           'relative w-full h-screen pb-10 min-h-screen overflow-y-auto',
           'flex flex-col items-center gap-y-8'
         )}

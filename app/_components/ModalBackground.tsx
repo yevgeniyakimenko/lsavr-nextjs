@@ -1,4 +1,4 @@
-import classNames from 'classnames'
+import { cn } from '@/_lib/utils'
 
 export default function ModalBackground({
   children,
@@ -11,7 +11,7 @@ export default function ModalBackground({
 }) {
   return (
     <div
-      className={classNames(
+      className={cn(
         'absolute top-0 left-0 flex items-center justify-center px-3 w-full h-dvh bg-neutral-900/80 z-50',
         className
       )}

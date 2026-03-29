@@ -1,4 +1,4 @@
-import classNames from 'classnames'
+import { cn } from '@/_lib/utils'
 import Link from 'next/link'
 import { useState } from 'react'
 import { FiExternalLink } from 'react-icons/fi'
@@ -23,13 +23,13 @@ export default function LinkListItem({
 
   return (
     <li
-      className={classNames(
+      className={cn(
         'linkListItem block rounded-lg overflow-hidden',
         'shadow-xs shadow-shark-400 dark:shadow-none'
       )}
     >
       <div
-        className={classNames(
+        className={cn(
           'link flex flex-col gap-y-4 p-4',
           'bg-linear-to-b dark:bg-sinbad-800',
           'from-sinbad-200 from-50% to-sinbad-300',
@@ -48,14 +48,14 @@ export default function LinkListItem({
 
           {item.link && (
             <div
-              className={classNames(
+              className={cn(
                 'mx-4 pt-0.5 hidden sm:block font-light',
                 item.isLink ? 'hover:text-black dark:hover:text-white' : ''
               )}
             >
               <div
                 title={`Open new tab for ${item.link}`}
-                className={classNames(
+                className={cn(
                   'flex items-center gap-x-1.5',
                   isHovered && item.isLink ? ' cursor-pointer' : ''
                 )}
@@ -69,7 +69,7 @@ export default function LinkListItem({
                   <Link
                     href={item.link}
                     target='_blank'
-                    className={classNames(
+                    className={cn(
                       'break-all',
                       isHovered && item.isLink ? 'underline' : ''
                     )}
@@ -78,7 +78,7 @@ export default function LinkListItem({
                   </Link>
                 ) : (
                   <span
-                    className={classNames(
+                    className={cn(
                       'break-all',
                       isHovered && item.isLink ? 'underline' : ''
                     )}
@@ -162,7 +162,7 @@ export default function LinkListItem({
 
       {item.description && (
         <div
-          className={classNames(
+          className={cn(
             'description px-4 py-3 min-h-14 font-light',
             'bg-linear-to-b from-shark-100 from-50% to-shark-200',
             'dark:bg-linear-to-b dark:from-shark-800 dark:from-50% dark:to-shark-900'

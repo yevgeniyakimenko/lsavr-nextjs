@@ -1,4 +1,4 @@
-import classNames from 'classnames'
+import { cn } from '@/_lib/utils'
 
 export default function NavigationIconButton({
   onClick = () => {},
@@ -15,7 +15,7 @@ export default function NavigationIconButton({
 }) {
   return (
     <button
-      className={classNames(
+      className={cn(
         'flex items-center justify-center rounded-sm cursor-pointer',
         'opacity-70 hover:opacity-100',
         'bg-white active:bg-shark-50',

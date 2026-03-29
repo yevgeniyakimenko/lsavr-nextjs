@@ -1,4 +1,4 @@
-import classNames from 'classnames'
+import { cn } from '@/_lib/utils'
 import { RiLoader4Line } from 'react-icons/ri'
 import type Link from '@/_types/Link'
 
@@ -15,7 +15,7 @@ export default function DeleteDialog({
 }) {
   return (
     <div
-      className={classNames(
+      className={cn(
         'grow flex flex-col gap-y-6 max-w-3xl rounded-lg px-4 lg:px-8 pt-8 pb-6',
         'bg-white dark:bg-shark-950',
         'shadow-xs shadow-shark-400 dark:shadow-none'
@@ -27,13 +27,13 @@ export default function DeleteDialog({
       </h1>
 
       <div
-        className={classNames(
+        className={cn(
           'linkListItem block text-sm rounded-lg overflow-hiddenfont-light',
           'shadow-xs  shadow-shark-400 dark:shadow-none'
         )}
       >
         <div
-          className={classNames(
+          className={cn(
             'link flex flex-col gap-y-4 p-4 rounded-t-md',
             'bg-sinbad-300 dark:bg-sinbad-800'
           )}
@@ -68,7 +68,7 @@ export default function DeleteDialog({
       <div className='flex flex-col justify-center sm:flex-row gap-y-4 sm:gap-x-8'>
         <button
           type='button'
-          className={classNames(
+          className={cn(
             'px-6 py-2 text-white rounded-md',
             // "bg-red-500 hover:bg-red-600 active:bg-red-700",
             'bg-linear-to-b',
@@ -95,7 +95,7 @@ export default function DeleteDialog({
 
         <button
           type='button'
-          className={classNames(
+          className={cn(
             'px-6 py-2 rounded-md border',
             'border-shark-200 hover:border-shark-400 active:border-shark-500',
             'dark:border-shark-800 dark:hover:border-shark-600 dark:active:border-shark-500'
