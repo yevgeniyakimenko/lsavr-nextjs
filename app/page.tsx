@@ -12,17 +12,19 @@ import ModalBackground from '@/_components/ModalBackground'
 import ModalGeneratedQR from '@/_components/ModalGeneratedQR'
 import Navigation from '@/_components/Navigation'
 import type Link from '@/_types/Link'
-import { LSAVR_DEVICE_ID, X_DEVICE_ID } from './_lib/constants'
+import { LSAVR_DEVICE_ID } from './_lib/constants'
+import { getApiConfig } from './_lib/utils/api'
 
+const INITIAL_LINK_STATE: Link = {
+  id: '',
+  link: '',
+  description: '',
+  isLink: false,
+}
 
 export default function Home() {
   const [links, setLinks] = useState<Link[]>([])
-  const [link, setLink] = useState<Link>({
-    id: '',
-    link: '',
-    description: '',
-    isLink: false,
-  })
+  const [link, setLink] = useState<Link>(INITIAL_LINK_STATE)
   const [isModalOpen, setIsModalOpen] = useState<
     'add' | 'edit' | 'delete' | 'qr' | ''
   >('')
@@ -32,12 +34,7 @@ export default function Home() {
     ;(async () => {
       setIsLoading(true)
       try {
-        const cachedDeviceId = localStorage.getItem(LSAVR_DEVICE_ID)
-        const response = await axios.get('/api/link/all', {
-          headers: {
-            [X_DEVICE_ID]: cachedDeviceId || '',
-          },
-        })
+        const response = await axios.get('/api/link/all', getApiConfig())
         const { links: fetchedLinks, deviceId: assignedDeviceId } =
           response.data
         setLinks(fetchedLinks)
@@ -126,45 +123,36 @@ export default function Home() {
   function handleCloseClick() {
     if (isLoading) return
     setIsModalOpen('')
-    setLink({
-      id: '',
-      link: '',
-      description: '',
-      isLink: false,
-    })
+    setLink(INITIAL_LINK_STATE)
   }
 
   async function handleSaveClick(link: Link) {
     if (isLoading) return
     setIsLoading(true)
-    const deviceId = localStorage.getItem(LSAVR_DEVICE_ID)
-    const config = {
-      headers: {
-        [X_DEVICE_ID]: deviceId || '',
-      },
-    }
+    const config = getApiConfig()
 
-    if (link.id) {
-      const response = await axios.put('/api/link', link, config)
-      const newLinks = links.map((item) => {
-        if (item.id === link.id) {
-          return response.data
-        }
-        return item
-      })
-      setLinks(newLinks)
-    } else {
-      const response = await axios.post('/api/link', link, config)
-      setLinks([response.data, ...links])
+    try {
+      if (link.id) {
+        const response = await axios.put('/api/link', link, config)
+        const newLinks = links.map((item) => {
+          if (item.id === link.id) {
+            return response.data
+          }
+          return item
+        })
+        setLinks(newLinks)
+      } else {
+        const response = await axios.post('/api/link', link, config)
+        setLinks([response.data, ...links])
+      }
+      setLink(INITIAL_LINK_STATE)
+      setIsModalOpen('')
+    } catch (error) {
+      console.error('Failed to save link:', error)
+      alert('Failed to save link. Please try again.')
+    } finally {
+      setIsLoading(false)
     }
-    setLink({
-      id: '',
-      link: '',
-      description: '',
-      isLink: false,
-    })
-    setIsModalOpen('')
-    setIsLoading(false)
   }
 
   function handleDeleteClick(link: Link) {
@@ -172,28 +160,26 @@ export default function Home() {
     setLink(link)
   }
 
-  function handleDeleteConfirm(link: Link) {
+  async function handleDeleteConfirm(link: Link) {
     if (isLoading) return
     setIsLoading(true)
-    const deviceId = localStorage.getItem(LSAVR_DEVICE_ID)
 
-    if (link.id) {
-      axios.delete('/api/link', {
-        headers: {
-          [X_DEVICE_ID]: deviceId || '',
-        },
-        data: link,
-      })
+    try {
+      if (link.id) {
+        await axios.delete('/api/link', {
+          ...getApiConfig(),
+          data: link,
+        })
+      }
+      setLinks(links.filter((item) => item.id !== link.id))
+      setLink(INITIAL_LINK_STATE)
+      setIsModalOpen('')
+    } catch (error) {
+      console.error('Failed to delete link:', error)
+      alert('Failed to delete link. Please try again.')
+    } finally {
+      setIsLoading(false)
     }
-    setLink({
-      id: '',
-      link: '',
-      description: '',
-      isLink: false,
-    })
-    setLinks(links.filter((item) => item.id !== link.id))
-    setIsModalOpen('')
-    setIsLoading(false)
   }
 
   function handleShowQR(link: Link) {
@@ -203,11 +189,6 @@ export default function Home() {
 
   function handleHideQR() {
     setIsModalOpen('')
-    setLink({
-      id: '',
-      link: '',
-      description: '',
-      isLink: false,
-    })
+    setLink(INITIAL_LINK_STATE)
   }
 }
