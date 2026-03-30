@@ -72,7 +72,7 @@ export default function DeleteDialog({
         <button
           type="button"
           className={cn(
-            'px-6 py-2 text-white rounded-md sm:min-w-32 flex flex-row gap-1.5 items-center justify-center',
+            'px-6 py-2 text-white rounded-md sm:min-w-36 flex flex-row gap-1.5 items-center justify-center',
             // "bg-red-500 hover:bg-red-600 active:bg-red-700",
             'bg-linear-to-b',
             'from-red-500 from-50% to-red-600',
@@ -99,7 +99,7 @@ export default function DeleteDialog({
         <button
           type="button"
           className={cn(
-            'px-6 py-2 rounded-md border sm:min-w-32',
+            'px-6 py-2 rounded-md border sm:min-w-36',
             'border-shark-200 hover:border-shark-400 active:border-shark-500',
             'dark:border-shark-800 dark:hover:border-shark-600 dark:active:border-shark-500',
           )}
