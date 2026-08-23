@@ -27,11 +27,11 @@ export default function Home() {
   const [isModalOpen, setIsModalOpen] = useState<
     'add' | 'edit' | 'delete' | 'qr' | ''
   >('')
-  const [isLoading, setIsLoading] = useState(false)
+  const [isInitialLoading, setIsInitialLoading] = useState(true)
+  const [isActionLoading, setIsActionLoading] = useState(false)
 
   useEffect(() => {
     ;(async () => {
-      setIsLoading(true)
       try {
         const response = await axios.get('/api/link/all', getApiConfig())
         const { links: fetchedLinks, deviceId: assignedDeviceId } =
@@ -44,7 +44,7 @@ export default function Home() {
         console.error('Failed to fetch links:', error)
         alert('Failed to fetch links. Please refresh the page.')
       } finally {
-        setIsLoading(false)
+        setIsInitialLoading(false)
       }
     })()
   }, [])
@@ -70,7 +70,7 @@ export default function Home() {
           }}
         />
 
-        {isLoading ? (
+        {isInitialLoading ? (
           <Loading />
         ) : (
           <div className="flex flex-col items-center gap-y-8 w-full px-4">
@@ -90,7 +90,7 @@ export default function Home() {
             <LinkForm
               link={link.link}
               description={link.description}
-              isLoading={isLoading}
+              isLoading={isActionLoading}
               onLinkChange={(value) => setLink({ ...link, link: value })}
               onDescriptionChange={(value) =>
                 setLink({ ...link, description: value })
@@ -103,14 +103,14 @@ export default function Home() {
           {isModalOpen === 'delete' && (
             <DeleteDialog
               item={link}
-              isLoading={isLoading}
+              isLoading={isActionLoading}
               onConfirm={() => handleDeleteConfirm(link)}
               onCancel={handleCloseClick}
             />
           )}
 
           {isModalOpen === 'qr' && (
-            <ModalGeneratedQR text={link.link} onClose={handleHideQR} />
+            <ModalGeneratedQR text={link.link} onClose={handleCloseClick} />
           )}
         </ModalBackground>
       )}
@@ -123,14 +123,14 @@ export default function Home() {
   }
 
   function handleCloseClick() {
-    if (isLoading) return
+    if (isActionLoading) return
     setIsModalOpen('')
     setLink(INITIAL_LINK_STATE)
   }
 
   async function handleSaveClick(linkToSave: Link) {
-    if (isLoading) return
-    setIsLoading(true)
+    if (isActionLoading) return
+    setIsActionLoading(true)
     const config = getApiConfig()
 
     const payload = {
@@ -166,7 +166,7 @@ export default function Home() {
       }
       alert(errorMessage)
     } finally {
-      setIsLoading(false)
+      setIsActionLoading(false)
     }
   }
 
@@ -176,8 +176,8 @@ export default function Home() {
   }
 
   async function handleDeleteConfirm(link: Link) {
-    if (isLoading) return
-    setIsLoading(true)
+    if (isActionLoading) return
+    setIsActionLoading(true)
 
     try {
       if (link.id) {
@@ -193,17 +193,12 @@ export default function Home() {
       console.error('Failed to delete link:', error)
       alert('Failed to delete link. Please try again.')
     } finally {
-      setIsLoading(false)
+      setIsActionLoading(false)
     }
   }
 
   function handleShowQR(link: Link) {
     setLink(link)
     setIsModalOpen('qr')
-  }
-
-  function handleHideQR() {
-    setIsModalOpen('')
-    setLink(INITIAL_LINK_STATE)
   }
 }

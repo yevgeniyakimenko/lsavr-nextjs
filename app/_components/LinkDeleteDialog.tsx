@@ -71,9 +71,9 @@ export default function DeleteDialog({
       <div className="flex flex-col justify-center sm:flex-row gap-y-4 sm:gap-x-8">
         <button
           type="button"
+          disabled={isLoading}
           className={cn(
             'px-6 py-2 text-white rounded-md sm:min-w-36 flex flex-row gap-1.5 items-center justify-center',
-            // "bg-red-500 hover:bg-red-600 active:bg-red-700",
             'bg-linear-to-b',
             'from-red-500 from-50% to-red-600',
             'hover:from-red-600 hover:to-red-700',
@@ -81,7 +81,7 @@ export default function DeleteDialog({
             'dark:from-red-800 dark:from-50% dark:to-red-900',
             'dark:hover:from-red-700 dark:hover:to-red-800',
             'dark:active:from-red-600 dark:active:to-red-700',
-            // "dark:bg-red-800 dark:hover:bg-red-700 dark:active:bg-red-600"
+            isLoading ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer',
           )}
           onClick={(e) => {
             e.preventDefault()
@@ -98,10 +98,12 @@ export default function DeleteDialog({
 
         <button
           type="button"
+          disabled={isLoading}
           className={cn(
             'px-6 py-2 rounded-md border sm:min-w-36',
             'border-shark-200 hover:border-shark-400 active:border-shark-500',
             'dark:border-shark-800 dark:hover:border-shark-600 dark:active:border-shark-500',
+            isLoading ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer',
           )}
           onClick={(e) => {
             e.preventDefault()
