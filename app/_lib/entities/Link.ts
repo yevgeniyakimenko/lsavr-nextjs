@@ -1,3 +1,4 @@
+import 'reflect-metadata'
 import type { ObjectId } from 'mongodb'
 import { Column, Entity, ObjectIdColumn } from 'typeorm'
 

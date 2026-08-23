@@ -3,14 +3,21 @@ import * as mongodb from 'mongodb'
 import { DataSource } from 'typeorm'
 import { Link } from '@/_lib/entities/Link'
 
-let dataSource: DataSource
+const globalForTypeOrm = globalThis as unknown as {
+  typeormDataSource?: DataSource
+  typeormInitPromise?: Promise<DataSource>
+}
 
-export const getDataSource = async () => {
-  if (dataSource?.isInitialized) {
-    return dataSource
+export const getDataSource = async (): Promise<DataSource> => {
+  if (globalForTypeOrm.typeormDataSource?.isInitialized) {
+    return globalForTypeOrm.typeormDataSource
   }
 
-  dataSource = new DataSource({
+  if (globalForTypeOrm.typeormInitPromise) {
+    return globalForTypeOrm.typeormInitPromise
+  }
+
+  const dataSource = new DataSource({
     type: 'mongodb',
     url: process.env.DATABASE_URL as string,
     synchronize: true, // TypeORM will handle collection creation
@@ -18,6 +25,17 @@ export const getDataSource = async () => {
     driver: mongodb,
   })
 
-  await dataSource.initialize()
-  return dataSource
+  globalForTypeOrm.typeormInitPromise = (async () => {
+    try {
+      await dataSource.initialize()
+      globalForTypeOrm.typeormDataSource = dataSource
+      return dataSource
+    } catch (error) {
+      globalForTypeOrm.typeormInitPromise = undefined
+      throw error
+    }
+  })()
+
+  return globalForTypeOrm.typeormInitPromise
 }
+
