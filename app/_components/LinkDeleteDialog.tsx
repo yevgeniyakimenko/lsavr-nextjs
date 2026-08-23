@@ -9,7 +9,7 @@ export default function DeleteDialog({
   onCancel,
 }: {
   item: Link
-  isLoading: boolean
+  isLoading?: boolean
   onConfirm: () => void
   onCancel: () => void
 }) {
@@ -24,15 +24,19 @@ export default function DeleteDialog({
       onKeyDown={(e) => e.stopPropagation()}
       role="dialog"
       aria-modal="true"
+      aria-labelledby="delete-dialog-title"
     >
-      <h1 className="text-xl font-semibold text-center">
+      <h2
+        id="delete-dialog-title"
+        className="text-xl font-semibold text-center"
+      >
         Are you sure you want to delete this link?
-      </h1>
+      </h2>
 
       <div
         className={cn(
-          'linkListItem block text-sm rounded-lg overflow-hiddenfont-light',
-          'shadow-xs  shadow-shark-400 dark:shadow-none',
+          'linkListItem block text-sm rounded-lg overflow-hidden font-light',
+          'shadow-xs shadow-shark-400 dark:shadow-none',
         )}
       >
         <div

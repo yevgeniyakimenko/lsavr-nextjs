@@ -51,7 +51,14 @@ export async function POST(req: NextRequest) {
       )
     }
 
-    const body = await req.json()
+    const body = await req.json().catch(() => null)
+    if (!body || typeof body !== 'object') {
+      return NextResponse.json(
+        { error: 'Invalid request body' },
+        { status: 400 },
+      )
+    }
+
     const rawLink = typeof body.link === 'string' ? body.link.trim() : ''
     const rawDescription =
       typeof body.description === 'string' ? body.description.trim() : ''
@@ -101,8 +108,19 @@ export async function PUT(req: NextRequest) {
       return NextResponse.json({ error: 'Invalid Device ID' }, { status: 400 })
     }
 
-    const body = await req.json()
+    const body = await req.json().catch(() => null)
+    if (!body || typeof body !== 'object') {
+      return NextResponse.json(
+        { error: 'Invalid request body' },
+        { status: 400 },
+      )
+    }
+
     const { id } = body
+    if (!id || typeof id !== 'string') {
+      return NextResponse.json({ error: 'Invalid ID format' }, { status: 400 })
+    }
+
     const rawLink = typeof body.link === 'string' ? body.link.trim() : ''
     const rawDescription =
       typeof body.description === 'string' ? body.description.trim() : ''
@@ -174,8 +192,18 @@ export async function DELETE(req: NextRequest) {
       return NextResponse.json({ error: 'Invalid Device ID' }, { status: 400 })
     }
 
-    const body = await req.json()
+    const body = await req.json().catch(() => null)
+    if (!body || typeof body !== 'object') {
+      return NextResponse.json(
+        { error: 'Invalid request body' },
+        { status: 400 },
+      )
+    }
+
     const { id } = body
+    if (!id || typeof id !== 'string') {
+      return NextResponse.json({ error: 'Invalid ID format' }, { status: 400 })
+    }
 
     const dataSource = await getDataSource()
     const linkRepo = dataSource.getMongoRepository(Link)
