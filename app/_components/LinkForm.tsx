@@ -96,6 +96,9 @@ export default function LinkForm({
 
     return () => {
       isMounted = false
+      if (codeScanRef.current?.getState() === 2) {
+        codeScanRef.current.stop().catch(() => {})
+      }
     }
   }, [startCamera])
 
@@ -140,6 +143,9 @@ export default function LinkForm({
 
     return () => {
       isMounted = false
+      if (codeScanRef.current?.getState() === 2) {
+        codeScanRef.current.stop().catch(() => {})
+      }
     }
   }, [cameraToUse, scanOptions, startCamera])
 
@@ -168,6 +174,7 @@ export default function LinkForm({
                 name="link"
                 id="link"
                 placeholder="Your link here"
+                maxLength={2048}
                 value={link}
                 spellCheck={false}
                 // biome-ignore lint/a11y/noAutofocus: UX reasons
@@ -236,6 +243,7 @@ export default function LinkForm({
               name="description"
               id="description"
               placeholder="Add your description for the link"
+              maxLength={512}
               value={description}
               className={cn(
                 'resize-none w-full h-24 px-3 py-2 rounded-md outline-solid outline-0 font-light',
@@ -281,14 +289,7 @@ export default function LinkForm({
         <div className="absolute top-4 right-4 flex gap-x-4">
           <FormIconButton
             icon="close"
-            onClick={() => {
-              if (startCamera) {
-                codeScanRef.current?.stop().then(() => {
-                  onCloseClick()
-                })
-              }
-              onCloseClick()
-            }}
+            onClick={onCloseClick}
             isLoading={isLoading}
           />
         </div>
@@ -335,12 +336,12 @@ export default function LinkForm({
                     'hover:from-sinbad-500 hover:to-sinbad-600',
                     'dark:from-sinbad-800 dark:from-50% dark:to-sinbad-900',
                     'dark:hover:from-sinbad-700 dark:hover:to-sinbad-800',
-                    isLoading || !!cameraError
+                    isLoading || Boolean(cameraError)
                       ? 'cursor-default opacity-50'
                       : 'hover:bg-sinbad-500 active:bg-shark-700' +
                           ' dark:hover:bg-sinbad-700 dark:active:bg-shark-600',
                   )}
-                  disabled={!!cameraError}
+                  disabled={Boolean(cameraError)}
                   onClick={() => {
                     onLinkChange(scannedText)
                     setStartCamera(false)
@@ -394,7 +395,6 @@ export default function LinkForm({
                 icon="close"
                 onClick={() => {
                   setStartCamera(false)
-                  // onCloseClick()
                 }}
                 isLoading={isLoading}
               />
@@ -407,9 +407,53 @@ export default function LinkForm({
 }
 
 function removeQuery(url: string) {
-  const cleanedURL = url.split('?')[0]
-  if (cleanedURL.includes('/ref=')) {
-    return cleanedURL.split('/ref=')[0]
+  try {
+    const parsed = new URL(url)
+    const trackingParams = [
+      'utm_source',
+      'utm_medium',
+      'utm_campaign',
+      'utm_term',
+      'utm_content',
+      'fbclid',
+      'gclid',
+      'dclid',
+      'msclkid',
+      'mc_eid',
+      'igshid',
+      'ref',
+      'ref_src',
+      'ref_url',
+      'si',
+    ]
+    for (const param of trackingParams) {
+      parsed.searchParams.delete(param)
+    }
+
+    const keysToDelete: string[] = []
+    parsed.searchParams.forEach((_, key) => {
+      if (key.startsWith('utm_') || key.startsWith('ref_')) {
+        keysToDelete.push(key)
+      }
+    })
+    for (const key of keysToDelete) {
+      parsed.searchParams.delete(key)
+    }
+
+    if (parsed.pathname.includes('/ref=')) {
+      parsed.pathname = parsed.pathname.split('/ref=')[0]
+    }
+
+    let result = parsed.toString()
+    if (result.endsWith('?')) {
+      result = result.slice(0, -1)
+    }
+    return result
+  } catch (_e) {
+    const cleanedURL = url.split('?')[0]
+    if (cleanedURL.includes('/ref=')) {
+      return cleanedURL.split('/ref=')[0]
+    }
+    return cleanedURL
   }
-  return cleanedURL
 }

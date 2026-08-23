@@ -64,7 +64,10 @@ export default function Home() {
       >
         <Navigation
           links={links}
-          onAddLinkClick={() => setIsModalOpen('add')}
+          onAddLinkClick={() => {
+            setLink(INITIAL_LINK_STATE)
+            setIsModalOpen('add')
+          }}
         />
 
         {isLoading ? (
@@ -82,7 +85,7 @@ export default function Home() {
       </div>
 
       {isModalOpen !== '' && (
-        <ModalBackground onClick={() => setIsModalOpen('')}>
+        <ModalBackground onClick={handleCloseClick}>
           {(isModalOpen === 'add' || isModalOpen === 'edit') && (
             <LinkForm
               link={link.link}
@@ -125,30 +128,43 @@ export default function Home() {
     setLink(INITIAL_LINK_STATE)
   }
 
-  async function handleSaveClick(link: Link) {
+  async function handleSaveClick(linkToSave: Link) {
     if (isLoading) return
     setIsLoading(true)
     const config = getApiConfig()
 
+    const payload = {
+      ...linkToSave,
+      link: linkToSave.link?.trim() ?? '',
+      description: linkToSave.description?.trim() ?? '',
+    }
+
     try {
-      if (link.id) {
-        const response = await axios.put('/api/link', link, config)
+      if (payload.id) {
+        const response = await axios.put('/api/link', payload, config)
+        const updatedLink = response.data
         const newLinks = links.map((item) => {
-          if (item.id === link.id) {
-            return response.data
+          if (item.id === payload.id) {
+            return updatedLink
           }
           return item
         })
         setLinks(newLinks)
       } else {
-        const response = await axios.post('/api/link', link, config)
+        const response = await axios.post('/api/link', payload, config)
         setLinks([response.data, ...links])
       }
       setLink(INITIAL_LINK_STATE)
       setIsModalOpen('')
     } catch (error) {
       console.error('Failed to save link:', error)
-      alert('Failed to save link. Please try again.')
+      let errorMessage = 'Failed to save link. Please try again.'
+      if (axios.isAxiosError(error) && error.response?.data?.error) {
+        errorMessage = error.response.data.error
+      } else if (error instanceof Error && error.message) {
+        errorMessage = error.message
+      }
+      alert(errorMessage)
     } finally {
       setIsLoading(false)
     }

@@ -8,7 +8,7 @@ import getHash from '@/_lib/utils/getHash'
 import isUrl from '@/_lib/utils/isUrl'
 
 const linkSchema = Joi.object({
-  link: Joi.string().allow('').max(160),
+  link: Joi.string().allow('').max(2048),
   description: Joi.string().allow('').max(512),
   ipHash: Joi.string().required(),
   deviceId: Joi.string().required(),
@@ -51,11 +51,14 @@ export async function POST(req: NextRequest) {
       )
     }
 
-    const { link, description } = await req.json()
-    const isLink = isUrl(link)
+    const body = await req.json()
+    const rawLink = typeof body.link === 'string' ? body.link.trim() : ''
+    const rawDescription =
+      typeof body.description === 'string' ? body.description.trim() : ''
+    const isLink = isUrl(rawLink)
     const newLinkData = {
-      link,
-      description,
+      link: rawLink,
+      description: rawDescription,
       ipHash,
       deviceId: deviceId as string,
       isLink,
@@ -75,9 +78,9 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({
       id: createdLink._id.toString(),
-      link,
-      description,
-      isLink,
+      link: createdLink.link,
+      description: createdLink.description,
+      isLink: createdLink.isLink,
       date: createdLink.date,
     })
   } catch (error) {
@@ -98,7 +101,11 @@ export async function PUT(req: NextRequest) {
       return NextResponse.json({ error: 'Invalid Device ID' }, { status: 400 })
     }
 
-    const { id, link, description } = await req.json()
+    const body = await req.json()
+    const { id } = body
+    const rawLink = typeof body.link === 'string' ? body.link.trim() : ''
+    const rawDescription =
+      typeof body.description === 'string' ? body.description.trim() : ''
 
     const dataSource = await getDataSource()
     const linkRepo = dataSource.getMongoRepository(Link)
@@ -120,10 +127,10 @@ export async function PUT(req: NextRequest) {
       return NextResponse.json({ error: 'Link not found' }, { status: 404 })
     }
 
-    const isLink = isUrl(link)
+    const isLink = isUrl(rawLink)
     const updatedLinkData = {
-      link,
-      description,
+      link: rawLink,
+      description: rawDescription,
       isLink,
       ipHash: existingLink.ipHash,
       deviceId: deviceId as string,
@@ -140,9 +147,15 @@ export async function PUT(req: NextRequest) {
 
     // Use save for updates to ensure proper handling of MongoDB entities
     Object.assign(existingLink, updatedLinkData)
-    await linkRepo.save(existingLink)
+    const savedLink = await linkRepo.save(existingLink)
 
-    return NextResponse.json(updatedLinkData)
+    return NextResponse.json({
+      id: savedLink._id.toString(),
+      link: savedLink.link,
+      description: savedLink.description,
+      isLink: savedLink.isLink,
+      date: savedLink.date,
+    })
   } catch (error) {
     console.error('Error in PUT /api/link:', error)
     return NextResponse.json(
@@ -184,7 +197,7 @@ export async function DELETE(req: NextRequest) {
       return NextResponse.json({ message: 'Link deleted' })
     }
 
-    await linkRepo.delete(id)
+    await linkRepo.remove(existingLink)
 
     return NextResponse.json({ message: 'Link deleted' })
   } catch (error) {
