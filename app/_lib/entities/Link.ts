@@ -1,4 +1,5 @@
-import { Column, Entity, type ObjectId, ObjectIdColumn } from 'typeorm'
+import type { ObjectId } from 'mongodb'
+import { Column, Entity, ObjectIdColumn } from 'typeorm'
 
 @Entity('link')
 export class Link {
