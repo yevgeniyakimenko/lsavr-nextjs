@@ -1,4 +1,5 @@
 import 'reflect-metadata'
+import * as mongodb from 'mongodb'
 import { DataSource } from 'typeorm'
 import { Link } from '@/_lib/entities/Link'
 
@@ -14,6 +15,7 @@ export const getDataSource = async () => {
     url: process.env.DATABASE_URL as string,
     synchronize: true, // TypeORM will handle collection creation
     entities: [Link],
+    driver: mongodb,
   })
 
   await dataSource.initialize()

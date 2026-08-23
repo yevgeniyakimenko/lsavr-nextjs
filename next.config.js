@@ -1,4 +1,6 @@
 /** @type {import('next').NextConfig} */
-const nextConfig = {}
+const nextConfig = {
+  serverExternalPackages: ['typeorm', 'mongodb'],
+}
 
 module.exports = nextConfig
