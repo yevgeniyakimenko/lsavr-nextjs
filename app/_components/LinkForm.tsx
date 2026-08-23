@@ -157,55 +157,54 @@ export default function LinkForm({
         role="dialog"
         aria-modal="true"
       >
-        <form className="flex flex-col gap-y-5">
-          <div className="flex flex-col gap-y-2.5">
-            <label htmlFor="link" className="block font-medium">
-              Link
-            </label>
+        <form className="grid grid-cols-[1fr_auto] gap-x-4">
+          <label htmlFor="link" className="col-span-2 font-medium mb-2.5">
+            Link
+          </label>
 
-            <div className="flex gap-x-4">
-              <input
-                type="url"
-                name="link"
-                id="link"
-                placeholder="Your link here"
-                maxLength={2048}
-                value={link}
-                spellCheck={false}
-                // biome-ignore lint/a11y/noAutofocus: UX reasons
-                autoFocus
-                className={cn(
-                  'w-full px-3 py-2 rounded-md outline-solid outline-0 font-light',
-                  'bg-shark-50 dark:bg-shark-950 dark:focus:bg-shark-900',
-                  'border border-shark-300 focus:border-shark-400',
-                  'dark:border-shark-800 dark:focus:border-shark-600',
-                )}
-                onChange={(e) => onLinkChange(e.target.value)}
-              />
+          <input
+            type="url"
+            name="link"
+            id="link"
+            placeholder="Your link here"
+            maxLength={2048}
+            value={link}
+            spellCheck={false}
+            // biome-ignore lint/a11y/noAutofocus: UX reasons
+            autoFocus
+            className={cn(
+              'col-start-1 col-end-2 w-full px-3 py-2 rounded-md outline-solid outline-0 font-light',
+              'bg-shark-50 dark:bg-shark-950 dark:focus:bg-shark-900',
+              'border border-shark-300 focus:border-shark-400',
+              'dark:border-shark-800 dark:focus:border-shark-600',
+            )}
+            onChange={(e) => onLinkChange(e.target.value)}
+          />
 
-              {isUrl(link) && (
-                <button
-                  className={cn(
-                    'opacity-80 flex items-center justify-center rounded-sm w-[42px] shrink-0 cursor-pointer',
-                    'shadow-xs shadow-shark-600 dark:shadow-none',
-                    'bg-white dark:bg-shark-900 dark:border dark:border-shark-500',
-                    isLoading
-                      ? 'cursor-default'
-                      : 'hover:opacity-100 active:bg-shark-50 dark:hover:bg-shark-800 dark:active:bg-shark-400',
-                  )}
-                  type="button"
-                  onClick={() => {
-                    onLinkChange(removeQuery(link))
-                  }}
-                  title={'Clean up the link'}
-                >
-                  <FaBroom
-                    size={18}
-                    className="text-black dark:text-shark-50"
-                  />
-                </button>
-              )}
+          <label
+            htmlFor="description"
+            className="col-span-2 font-medium mt-5 mb-2.5"
+          >
+            Description
+          </label>
 
+          <textarea
+            name="description"
+            id="description"
+            placeholder="Add your description for the link"
+            maxLength={512}
+            value={description}
+            className={cn(
+              'col-span-2 resize-none w-full h-24 px-3 py-2 rounded-md outline-solid outline-0 font-light',
+              'bg-shark-50 dark:bg-shark-950 dark:focus:bg-shark-900',
+              'border border-shark-300 focus:border-shark-400',
+              'dark:border-shark-800 dark:focus:border-shark-600',
+            )}
+            onChange={(e) => onDescriptionChange(e.target.value)}
+          />
+
+          <div className="col-start-2 row-start-2 flex gap-x-4">
+            {isUrl(link) && (
               <button
                 className={cn(
                   'opacity-80 flex items-center justify-center rounded-sm w-[42px] shrink-0 cursor-pointer',
@@ -217,40 +216,35 @@ export default function LinkForm({
                 )}
                 type="button"
                 onClick={() => {
-                  setStartCamera(true)
-                  setScannedText('')
+                  onLinkChange(removeQuery(link))
                 }}
-                title={'Scan QR or barcode'}
+                title={'Clean up the link'}
               >
-                <BsUpcScan
-                  size={18}
-                  className="text-black dark:text-shark-50"
-                />
+                <FaBroom size={18} className="text-black dark:text-shark-50" />
               </button>
-            </div>
-          </div>
+            )}
 
-          <div className="flex flex-col gap-y-2.5">
-            <label htmlFor="description" className="block font-medium">
-              Description
-            </label>
-            <textarea
-              name="description"
-              id="description"
-              placeholder="Add your description for the link"
-              maxLength={512}
-              value={description}
+            <button
               className={cn(
-                'resize-none w-full h-24 px-3 py-2 rounded-md outline-solid outline-0 font-light',
-                'bg-shark-50 dark:bg-shark-950 dark:focus:bg-shark-900',
-                'border border-shark-300 focus:border-shark-400',
-                'dark:border-shark-800 dark:focus:border-shark-600',
+                'opacity-80 flex items-center justify-center rounded-sm w-[42px] shrink-0 cursor-pointer',
+                'shadow-xs shadow-shark-600 dark:shadow-none',
+                'bg-white dark:bg-shark-900 dark:border dark:border-shark-500',
+                isLoading
+                  ? 'cursor-default'
+                  : 'hover:opacity-100 active:bg-shark-50 dark:hover:bg-shark-800 dark:active:bg-shark-400',
               )}
-              onChange={(e) => onDescriptionChange(e.target.value)}
-            />
+              type="button"
+              onClick={() => {
+                setStartCamera(true)
+                setScannedText('')
+              }}
+              title={'Scan QR or barcode'}
+            >
+              <BsUpcScan size={18} className="text-black dark:text-shark-50" />
+            </button>
           </div>
 
-          <div className="flex justify-center">
+          <div className="col-span-2 flex justify-center mt-5">
             <button
               type="submit"
               disabled={isLoading || !link || !isUrl(link)}
