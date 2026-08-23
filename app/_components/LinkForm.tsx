@@ -57,17 +57,9 @@ export default function LinkForm({
   )
 
   useEffect(() => {
-    let isMounted = true
+    if (!startCamera) return
 
-    if (!startCamera) {
-      if (codeScanRef.current?.getState() === 2) {
-        codeScanRef.current.stop().catch(() => {})
-      }
-      setCameraToUse(null)
-      setCameraList([])
-      setCameraError(null)
-      return
-    }
+    let isMounted = true
 
     const initScanner = async () => {
       try {
@@ -99,6 +91,9 @@ export default function LinkForm({
       if (codeScanRef.current?.getState() === 2) {
         codeScanRef.current.stop().catch(() => {})
       }
+      setCameraToUse(null)
+      setCameraList([])
+      setCameraError(null)
     }
   }, [startCamera])
 
@@ -336,12 +331,12 @@ export default function LinkForm({
                     'hover:from-sinbad-500 hover:to-sinbad-600',
                     'dark:from-sinbad-800 dark:from-50% dark:to-sinbad-900',
                     'dark:hover:from-sinbad-700 dark:hover:to-sinbad-800',
-                    isLoading || Boolean(cameraError)
+                    isLoading || cameraError
                       ? 'cursor-default opacity-50'
                       : 'hover:bg-sinbad-500 active:bg-shark-700' +
                           ' dark:hover:bg-sinbad-700 dark:active:bg-shark-600',
                   )}
-                  disabled={Boolean(cameraError)}
+                  disabled={!!cameraError}
                   onClick={() => {
                     onLinkChange(scannedText)
                     setStartCamera(false)

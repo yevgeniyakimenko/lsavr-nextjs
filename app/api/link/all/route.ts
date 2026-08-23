@@ -36,9 +36,7 @@ export async function GET(req: NextRequest) {
         where: { ipHash: hash },
       })
 
-      const availableDeviceId = existingLinks.find(
-        (l) => l.deviceId,
-      )?.deviceId
+      const availableDeviceId = existingLinks.find((l) => l.deviceId)?.deviceId
 
       if (availableDeviceId) {
         finalDeviceId = availableDeviceId

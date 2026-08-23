@@ -38,4 +38,3 @@ export const getDataSource = async (): Promise<DataSource> => {
 
   return globalForTypeOrm.typeormInitPromise
 }
-
