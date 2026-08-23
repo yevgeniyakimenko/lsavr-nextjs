@@ -4,6 +4,7 @@ import { type NextRequest, NextResponse } from 'next/server'
 import { X_DEVICE_ID } from '@/_lib/constants'
 import { getDataSource } from '@/_lib/db/dataSource'
 import { Link } from '@/_lib/entities/Link'
+import { getClientIp } from '@/_lib/utils/getClientIp'
 import getHash from '@/_lib/utils/getHash'
 import isUrl from '@/_lib/utils/isUrl'
 
@@ -24,10 +25,7 @@ export const fetchCache = 'default-no-store'
 
 export async function POST(req: NextRequest) {
   try {
-    const ip: string =
-      process.env.NODE_ENV === 'development'
-        ? '127.0.0.1'
-        : (req.headers.get('x-real-ip') as string)
+    const ip = getClientIp(req)
     const ipHash = getHash(ip)
     const rawDeviceId = req.headers.get(X_DEVICE_ID)
 

@@ -1,4 +1,3 @@
-import Link from 'next/link'
 import { useState } from 'react'
 import { FiExternalLink } from 'react-icons/fi'
 import IconButton from '@/_components/LinkIconButton'
@@ -60,19 +59,18 @@ export default function LinkListItem({
                 role="presentation"
               >
                 {item.isLink ? (
-                  <>
-                    <Link
-                      href={item.link}
-                      target="_blank"
-                      className="break-all group-hover:underline"
-                    >
-                      {item.link}
-                    </Link>
+                  <a
+                    href={item.link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-x-1.5 break-all group-hover:underline"
+                  >
+                    <span>{item.link}</span>
                     <FiExternalLink
-                      className="hidden group-hover:block text-shark-950 dark:text-shark-100"
+                      className="hidden group-hover:block text-shark-950 dark:text-shark-100 shrink-0"
                       size={14}
                     />
-                  </>
+                  </a>
                 ) : (
                   <>
                     <span className="break-all">{item.link}</span>
@@ -125,17 +123,15 @@ export default function LinkListItem({
                 <a
                   href={item.link}
                   target="_blank"
-                  rel="noreferrer"
+                  rel="noopener noreferrer"
                   className="cursor-pointer underline break-all inline mr-1.5"
                 >
                   {item.link}
-                </a>
-                {item.isLink && (
                   <FiExternalLink
-                    className="inline-block text-shark-800 dark:text-shark-100 mb-1"
+                    className="inline-block text-shark-800 dark:text-shark-100 mb-1 ml-1"
                     size={14}
                   />
-                )}
+                </a>
               </p>
             ) : (
               <span>{item.link}</span>

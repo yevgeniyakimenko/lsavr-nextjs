@@ -1,15 +1,12 @@
-import { Html5Qrcode } from 'html5-qrcode'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useState } from 'react'
 import { BsUpcScan } from 'react-icons/bs'
 import { FaBroom } from 'react-icons/fa6'
 import { RiLoader4Line } from 'react-icons/ri'
 
 import FormIconButton from '@/_components/LinkFormIconButton'
-import { Label } from '@/_components/ui/label'
-import { RadioGroup, RadioGroupItem } from '@/_components/ui/radio-group'
+import ModalScanQR from '@/_components/ModalScanQR'
 import { cn } from '@/_lib/utils'
 import isUrl from '@/_lib/utils/isUrl'
-import ModalBackground from './ModalBackground'
 
 export default function LinkForm({
   link,
@@ -29,120 +26,6 @@ export default function LinkForm({
   onSaveClick: () => void
 }) {
   const [startCamera, setStartCamera] = useState(false)
-  const [cameraList, setCameraList] = useState<{ id: string; label: string }[]>(
-    [],
-  )
-  const [cameraToUse, setCameraToUse] = useState<{
-    id: string
-    label: string
-  } | null>(null)
-  const [scannedText, setScannedText] = useState('')
-  const [cameraError, setCameraError] = useState<string | null>(null)
-
-  const codeScanRef = useRef<Html5Qrcode>(null)
-
-  const scanOptions = useMemo(
-    () => ({
-      fps: 10,
-      qrbox: (viewfinderWidth: number, viewfinderHeight: number) => {
-        const minEdgePercentage = 0.7
-        const minEdgeSize = Math.min(viewfinderWidth, viewfinderHeight)
-        const qrboxSize = Math.floor(minEdgeSize * minEdgePercentage)
-        return { width: qrboxSize, height: qrboxSize }
-      },
-      aspectRatio: 1.0,
-      useBarCodeDetectorIfSupported: true,
-    }),
-    [],
-  )
-
-  useEffect(() => {
-    if (!startCamera) return
-
-    let isMounted = true
-
-    const initScanner = async () => {
-      try {
-        const cameras = await Html5Qrcode.getCameras()
-        if (!isMounted) return
-
-        if (!cameras?.length) {
-          setCameraError('No cameras found.')
-          return
-        }
-
-        setCameraList(cameras)
-
-        const cameraPreference = window.localStorage.getItem('camera')
-        const preferredCamera = cameras.find((c) => c.id === cameraPreference)
-
-        setCameraToUse(preferredCamera || cameras[0])
-      } catch (error) {
-        if (!isMounted) return
-        setCameraError('Unable to access camera. Please check permissions.')
-        console.error('Camera access error:', error)
-      }
-    }
-
-    initScanner()
-
-    return () => {
-      isMounted = false
-      if (codeScanRef.current?.getState() === 2) {
-        codeScanRef.current.stop().catch(() => {})
-      }
-      setCameraToUse(null)
-      setCameraList([])
-      setCameraError(null)
-    }
-  }, [startCamera])
-
-  useEffect(() => {
-    if (!cameraToUse || !startCamera) return
-
-    let isMounted = true
-    const scannerId = 'scanner'
-
-    const startScanner = async () => {
-      try {
-        if (!codeScanRef.current) {
-          codeScanRef.current = new Html5Qrcode(scannerId, { verbose: false })
-        }
-
-        if (codeScanRef.current.getState() === 2) {
-          await codeScanRef.current.stop()
-        }
-
-        if (!isMounted) return
-
-        await codeScanRef.current.start(
-          cameraToUse.id,
-          scanOptions,
-          (message: string) => {
-            if (isMounted) setScannedText(message)
-          },
-          () => {
-            // Error callback for individual frame failures, usually safe to ignore
-          },
-        )
-        setCameraError(null)
-      } catch (error) {
-        if (isMounted) {
-          setCameraError('Failed to start scanner with the selected camera.')
-        }
-        console.error('Scanner start error:', error)
-      }
-    }
-
-    startScanner()
-
-    return () => {
-      isMounted = false
-      if (codeScanRef.current?.getState() === 2) {
-        codeScanRef.current.stop().catch(() => {})
-      }
-    }
-  }, [cameraToUse, scanOptions, startCamera])
 
   return (
     <>
@@ -236,7 +119,6 @@ export default function LinkForm({
               type="button"
               onClick={() => {
                 setStartCamera(true)
-                setScannedText('')
               }}
               title={'Scan QR or barcode'}
             >
@@ -285,111 +167,14 @@ export default function LinkForm({
       </div>
 
       {startCamera && (
-        <ModalBackground
-          className="z-10"
-          onClick={(e) => {
-            e.stopPropagation()
+        <ModalScanQR
+          isLoading={isLoading}
+          onClose={() => setStartCamera(false)}
+          onScanSuccess={(scannedText) => {
+            onLinkChange(scannedText)
             setStartCamera(false)
           }}
-        >
-          <div
-            className={cn(
-              'relative grow max-w-3xl rounded-lg px-4 lg:px-8 pt-10 pb-6',
-              'bg-shark-50 dark:bg-shark-950',
-              'shadow-xs dark:shadow-none shadow-shark-400',
-            )}
-            onClick={(e) => e.stopPropagation()}
-            onKeyDown={(e) => e.stopPropagation()}
-            role="dialog"
-            aria-modal="true"
-          >
-            <div className="flex flex-col gap-y-4 items-center">
-              <p className="text-center text-sm text-gray-500">
-                {cameraError ? (
-                  <span className="text-red-500 dark:text-red-400">
-                    {cameraError}
-                  </span>
-                ) : scannedText ? (
-                  `Scanned text: ${scannedText}`
-                ) : (
-                  <span>Wait for scan...</span>
-                )}
-              </p>
-              {scannedText ? (
-                <button
-                  type="button"
-                  className={cn(
-                    'flex mb-2 items-center w-fit gap-x-2 px-6 py-2 text-white rounded-md',
-                    'bg-linear-to-b',
-                    'from-sinbad-400 from-50% to-sinbad-500',
-                    'hover:from-sinbad-500 hover:to-sinbad-600',
-                    'dark:from-sinbad-800 dark:from-50% dark:to-sinbad-900',
-                    'dark:hover:from-sinbad-700 dark:hover:to-sinbad-800',
-                    isLoading || cameraError
-                      ? 'cursor-default opacity-50'
-                      : 'hover:bg-sinbad-500 active:bg-shark-700' +
-                          ' dark:hover:bg-sinbad-700 dark:active:bg-shark-600',
-                  )}
-                  disabled={!!cameraError}
-                  onClick={() => {
-                    onLinkChange(scannedText)
-                    setStartCamera(false)
-                  }}
-                >
-                  Use this link
-                </button>
-              ) : (
-                <div className="h-10" />
-              )}
-
-              {cameraToUse && cameraList.length ? (
-                <RadioGroup
-                  name="camera"
-                  defaultValue={cameraToUse?.id}
-                  onValueChange={(value) => {
-                    const camera =
-                      cameraList.find((camera) => camera.id === value) || null
-                    setCameraToUse(camera)
-                    window.localStorage.setItem('camera', camera?.id || '')
-                  }}
-                  className="space-y-2"
-                >
-                  {cameraList.map((camera) => (
-                    <div
-                      key={camera.id}
-                      className="flex items-center space-x-2"
-                    >
-                      <RadioGroupItem value={camera.id} id={camera.id} />
-                      <Label htmlFor={camera.id} className="font-thin">
-                        {camera.label}
-                      </Label>
-                    </div>
-                  ))}
-                </RadioGroup>
-              ) : null}
-
-              <div
-                id="scanner"
-                className={cn(
-                  'h-auto w-full min-h-[35dvh] flex justify-center items-center border-8 rounded-lg',
-                  scannedText
-                    ? 'border-sinbad-400'
-                    : 'border-shark-400 dark:border-shark-600',
-                )}
-              />
-            </div>
-
-            <div className="absolute top-4 right-4 flex gap-x-4">
-              <FormIconButton
-                icon="close"
-                onClick={() => {
-                  setStartCamera(false)
-                }}
-                isLoading={isLoading}
-              />
-            </div>
-          </div>
-        </ModalBackground>
+        />
       )}
     </>
   )

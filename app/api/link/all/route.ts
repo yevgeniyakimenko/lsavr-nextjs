@@ -3,18 +3,21 @@ import { type NextRequest, NextResponse } from 'next/server'
 import { X_DEVICE_ID } from '@/_lib/constants'
 import { getDataSource } from '@/_lib/db/dataSource'
 import { Link } from '@/_lib/entities/Link'
+import { getClientIp } from '@/_lib/utils/getClientIp'
 import getHash from '@/_lib/utils/getHash'
 
 export const fetchCache = 'default-no-store'
 
+const UUID_V4_REGEX =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
+
 export async function GET(req: NextRequest) {
   try {
-    const ip: string =
-      process.env.NODE_ENV === 'development'
-        ? '127.0.0.1'
-        : (req.headers.get('x-real-ip') as string)
+    const ip = getClientIp(req)
     const hash = getHash(ip)
-    const userDeviceId = req.headers.get(X_DEVICE_ID)
+    const rawDeviceId = req.headers.get(X_DEVICE_ID)
+    const userDeviceId =
+      rawDeviceId && UUID_V4_REGEX.test(rawDeviceId) ? rawDeviceId : null
 
     const dataSource = await getDataSource()
     const linkRepo = dataSource.getMongoRepository(Link)

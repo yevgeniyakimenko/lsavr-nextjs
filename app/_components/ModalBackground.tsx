@@ -1,4 +1,19 @@
+'use client'
+
+import { useEffect, useRef } from 'react'
 import { cn } from '@/_lib/utils'
+
+const modalEscapeHandlers: Array<() => void> = []
+let isListenerAttached = false
+
+function onGlobalKeyDown(e: KeyboardEvent) {
+  if (e.key === 'Escape' && modalEscapeHandlers.length > 0) {
+    e.preventDefault()
+    e.stopPropagation()
+    const topHandler = modalEscapeHandlers[modalEscapeHandlers.length - 1]
+    topHandler?.()
+  }
+}
 
 export default function ModalBackground({
   children,
@@ -9,25 +24,52 @@ export default function ModalBackground({
   className?: string
   onClick?: (e: React.MouseEvent<HTMLDivElement, MouseEvent>) => void
 }) {
+  const onClickRef = useRef(onClick)
+  onClickRef.current = onClick
+
+  useEffect(() => {
+    const handler = () => {
+      onClickRef.current?.(
+        new MouseEvent('click') as unknown as React.MouseEvent<
+          HTMLDivElement,
+          MouseEvent
+        >,
+      )
+    }
+
+    modalEscapeHandlers.push(handler)
+    if (!isListenerAttached && typeof window !== 'undefined') {
+      window.addEventListener('keydown', onGlobalKeyDown)
+      isListenerAttached = true
+    }
+
+    return () => {
+      const index = modalEscapeHandlers.lastIndexOf(handler)
+      if (index !== -1) {
+        modalEscapeHandlers.splice(index, 1)
+      }
+      if (modalEscapeHandlers.length === 0 && typeof window !== 'undefined') {
+        window.removeEventListener('keydown', onGlobalKeyDown)
+        isListenerAttached = false
+      }
+    }
+  }, [])
+
   return (
-    // biome-ignore lint/a11y/useSemanticElements: This backdrop contains interactive children and cannot be a semantic button.
     <div
       className={cn(
-        'absolute top-0 left-0 flex items-center justify-center px-3 w-full h-dvh bg-neutral-900/80 z-50',
+        'fixed inset-0 z-50 flex items-center justify-center px-3 w-full h-dvh pointer-events-none',
         className,
       )}
-      onClick={onClick}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          onClick?.(
-            e as unknown as React.MouseEvent<HTMLDivElement, MouseEvent>,
-          )
-        }
-      }}
-      role="button"
-      tabIndex={0}
     >
-      {children}
+      <div
+        aria-hidden="true"
+        className="fixed inset-0 bg-neutral-900/80 pointer-events-auto"
+        onClick={onClick}
+      />
+      <div className="relative z-10 w-full flex justify-center pointer-events-none [&>*]:pointer-events-auto">
+        {children}
+      </div>
     </div>
   )
 }
