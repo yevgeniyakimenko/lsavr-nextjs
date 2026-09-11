@@ -6,12 +6,15 @@ import DeleteDialog from '@/_components/LinkDeleteDialog'
 import LinkForm from '@/_components/LinkForm'
 import LinkList from '@/_components/LinkList'
 import Loading from '@/_components/Loading'
+import ModalAppleShortcutGuide from '@/_components/ModalAppleShortcutGuide'
 import ModalBackground from '@/_components/ModalBackground'
 import ModalGeneratedQR from '@/_components/ModalGeneratedQR'
 import Navigation from '@/_components/Navigation'
 import { LSAVR_DEVICE_ID } from '@/_lib/constants'
 import { cn } from '@/_lib/utils'
 import { getApiConfig } from '@/_lib/utils/api'
+import isUrl from '@/_lib/utils/isUrl'
+import { extractSharedLink } from '@/_lib/utils/share'
 import type Link from '@/_types/Link'
 
 const INITIAL_LINK_STATE: Link = {
@@ -25,12 +28,20 @@ export default function Home() {
   const [links, setLinks] = useState<Link[]>([])
   const [link, setLink] = useState<Link>(INITIAL_LINK_STATE)
   const [isModalOpen, setIsModalOpen] = useState<
-    'add' | 'edit' | 'delete' | 'qr' | ''
+    'add' | 'edit' | 'delete' | 'qr' | 'apple' | ''
   >('')
   const [isInitialLoading, setIsInitialLoading] = useState(true)
   const [isActionLoading, setIsActionLoading] = useState(false)
+  const [deviceId, setDeviceId] = useState<string>('')
 
   useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const storedId = localStorage.getItem(LSAVR_DEVICE_ID)
+      if (storedId) {
+        setDeviceId(storedId)
+      }
+    }
+
     ;(async () => {
       try {
         const response = await axios.get('/api/link/all', getApiConfig())
@@ -39,6 +50,7 @@ export default function Home() {
         setLinks(fetchedLinks)
         if (assignedDeviceId) {
           localStorage.setItem(LSAVR_DEVICE_ID, assignedDeviceId)
+          setDeviceId(assignedDeviceId)
         }
       } catch (error) {
         console.error('Failed to fetch links:', error)
@@ -47,6 +59,61 @@ export default function Home() {
         setIsInitialLoading(false)
       }
     })()
+  }, [])
+
+  // Handle incoming shared links from Web Share Target (Android/PWA) or iOS Shortcut (?url=...)
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+
+    const searchParams = new URLSearchParams(window.location.search)
+    let urlParam = searchParams.get('url')
+    const textParam = searchParams.get('text')
+    const titleParam = searchParams.get('title')
+    const linkParam = searchParams.get('link')
+
+    // Defensive fallback: if shared URL had query params but wasn't URL-encoded by a shortcut,
+    // reassemble any orphaned query params that aren't our known share params.
+    const effectiveUrl = urlParam || linkParam
+    if (
+      effectiveUrl &&
+      (effectiveUrl.startsWith('http://') ||
+        effectiveUrl.startsWith('https://'))
+    ) {
+      const orphanedParams = Array.from(searchParams.entries())
+        .filter(([k]) => !['url', 'text', 'title', 'link'].includes(k))
+        .map(([k, v]) =>
+          v
+            ? `${encodeURIComponent(k)}=${encodeURIComponent(v)}`
+            : encodeURIComponent(k),
+        )
+        .join('&')
+      if (orphanedParams) {
+        urlParam = `${effectiveUrl}${effectiveUrl.includes('?') ? '&' : '?'}${orphanedParams}`
+      }
+    }
+
+    if (urlParam || textParam || titleParam || linkParam) {
+      const { link: extractedLink, description: extractedDesc } =
+        extractSharedLink({
+          url: urlParam,
+          text: textParam,
+          title: titleParam,
+          link: linkParam,
+        })
+
+      if (extractedLink || extractedDesc) {
+        setLink({
+          id: '',
+          link: extractedLink,
+          description: extractedDesc,
+          isLink: isUrl(extractedLink),
+        })
+        setIsModalOpen('add')
+      }
+
+      // Clean query parameters from URL so refreshes don't re-trigger
+      window.history.replaceState({}, '', window.location.pathname)
+    }
   }, [])
 
   return (
@@ -68,6 +135,7 @@ export default function Home() {
             setLink(INITIAL_LINK_STATE)
             setIsModalOpen('add')
           }}
+          onAppleShortcutClick={() => setIsModalOpen('apple')}
         />
 
         {isInitialLoading ? (
@@ -111,6 +179,13 @@ export default function Home() {
 
           {isModalOpen === 'qr' && (
             <ModalGeneratedQR text={link.link} onClose={handleCloseClick} />
+          )}
+
+          {isModalOpen === 'apple' && (
+            <ModalAppleShortcutGuide
+              deviceId={deviceId}
+              onClose={handleCloseClick}
+            />
           )}
         </ModalBackground>
       )}
