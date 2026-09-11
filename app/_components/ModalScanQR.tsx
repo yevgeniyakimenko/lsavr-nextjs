@@ -156,7 +156,7 @@ export default function ModalScanQR({
     <ModalBackground
       className="z-60"
       onClick={(e) => {
-        e.stopPropagation()
+        e?.stopPropagation()
         onClose()
       }}
     >
@@ -167,9 +167,13 @@ export default function ModalScanQR({
           'shadow-xs dark:shadow-none shadow-shark-400',
         )}
         onClick={(e) => e.stopPropagation()}
-        onKeyDown={(e) => e.stopPropagation()}
+        onKeyDown={(e) => {
+          if (e.key === 'Escape') return
+          e.stopPropagation()
+        }}
         role="dialog"
         aria-modal="true"
+        aria-label="Scan QR or barcode"
       >
         <div className="flex flex-col gap-y-4 items-center">
           <p className="text-center text-sm text-gray-500">

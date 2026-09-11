@@ -94,7 +94,7 @@ export default function LinkListItem({
             {item.link && (
               <IconButton
                 icon={showCopySuccess ? 'success' : 'copy'}
-                onClick={() => handleCopy(item)}
+                onClick={async () => await handleCopy(item)}
                 classes=""
                 title="Copy this link"
               />
@@ -154,11 +154,19 @@ export default function LinkListItem({
     </li>
   )
 
-  function handleCopy(item: { link: string }) {
-    setShowCopySuccess(true)
-    navigator.clipboard.writeText(item.link)
-    setTimeout(() => {
-      setShowCopySuccess(false)
-    }, 2000)
+  async function handleCopy(item: { link: string }) {
+    if (!navigator.clipboard) {
+      console.warn('Clipboard API not available in this context')
+      return
+    }
+    try {
+      await navigator.clipboard.writeText(item.link)
+      setShowCopySuccess(true)
+      setTimeout(() => {
+        setShowCopySuccess(false)
+      }, 2000)
+    } catch (err) {
+      console.warn('Failed to copy link:', err)
+    }
   }
 }

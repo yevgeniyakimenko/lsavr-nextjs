@@ -28,6 +28,7 @@ export default function NavigationIconButton({
       onClick={onClick}
       disabled={disabled}
       title={title}
+      aria-label={title || undefined}
     >
       {children}
     </button>

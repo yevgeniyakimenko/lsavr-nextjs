@@ -21,7 +21,10 @@ export default function DeleteDialog({
         'shadow-xs shadow-shark-400 dark:shadow-none',
       )}
       onClick={(e) => e.stopPropagation()}
-      onKeyDown={(e) => e.stopPropagation()}
+      onKeyDown={(e) => {
+        if (e.key === 'Escape') return
+        e.stopPropagation()
+      }}
       role="dialog"
       aria-modal="true"
       aria-labelledby="delete-dialog-title"

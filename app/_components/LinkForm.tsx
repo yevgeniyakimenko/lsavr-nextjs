@@ -36,9 +36,13 @@ export default function LinkForm({
           'shadow-xs dark:shadow-none shadow-shark-400',
         )}
         onClick={(e) => e.stopPropagation()}
-        onKeyDown={(e) => e.stopPropagation()}
+        onKeyDown={(e) => {
+          if (e.key === 'Escape') return
+          e.stopPropagation()
+        }}
         role="dialog"
         aria-modal="true"
+        aria-label={link ? 'Edit link' : 'Add link'}
       >
         <form className="grid grid-cols-[1fr_auto] gap-x-4">
           <label htmlFor="link" className="col-span-2 font-medium mb-2.5">

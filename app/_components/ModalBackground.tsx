@@ -22,24 +22,19 @@ export default function ModalBackground({
 }: {
   children?: React.ReactNode
   className?: string
-  onClick?: (e: React.MouseEvent<HTMLDivElement, MouseEvent>) => void
+  onClick?: (e?: React.MouseEvent<HTMLDivElement, MouseEvent>) => void
 }) {
   const onClickRef = useRef(onClick)
   onClickRef.current = onClick
 
   useEffect(() => {
     const handler = () => {
-      onClickRef.current?.(
-        new MouseEvent('click') as unknown as React.MouseEvent<
-          HTMLDivElement,
-          MouseEvent
-        >,
-      )
+      onClickRef.current?.()
     }
 
     modalEscapeHandlers.push(handler)
     if (!isListenerAttached && typeof window !== 'undefined') {
-      window.addEventListener('keydown', onGlobalKeyDown)
+      window.addEventListener('keydown', onGlobalKeyDown, true)
       isListenerAttached = true
     }
 
@@ -49,7 +44,7 @@ export default function ModalBackground({
         modalEscapeHandlers.splice(index, 1)
       }
       if (modalEscapeHandlers.length === 0 && typeof window !== 'undefined') {
-        window.removeEventListener('keydown', onGlobalKeyDown)
+        window.removeEventListener('keydown', onGlobalKeyDown, true)
         isListenerAttached = false
       }
     }
