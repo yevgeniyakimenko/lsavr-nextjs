@@ -1,6 +1,6 @@
 'use client'
 
-import { FaRegSave } from 'react-icons/fa'
+import { FaApple, FaRegSave } from 'react-icons/fa'
 import { FaPlus } from 'react-icons/fa6'
 import NavigationIconButton from '@/_components/NavigationIconButton'
 import { cn } from '@/_lib/utils'
@@ -20,9 +20,11 @@ function escapeTsvField(value: string | undefined): string {
 export default function Navigation({
   links,
   onAddLinkClick,
+  onAppleShortcutClick,
 }: {
   links: Link[]
   onAddLinkClick: () => void
+  onAppleShortcutClick?: () => void
 }) {
   return (
     <nav
@@ -49,8 +51,17 @@ export default function Navigation({
         </NavigationIconButton>
       </div>
 
-      <div className="self-center place-self-end flex items-center gap-x-4">
+      <div className="self-center place-self-end flex items-center gap-x-3">
         <span className="text-xs text-neutral-500">{links.length}/50</span>
+        {onAppleShortcutClick && (
+          <NavigationIconButton
+            title="Setup iOS / Apple Shortcuts share"
+            classes="p-2"
+            onClick={onAppleShortcutClick}
+          >
+            <FaApple className="text-shark-950 dark:text-shark-50" size={16} />
+          </NavigationIconButton>
+        )}
         <NavigationIconButton
           title="Save all links as a tab-separated CSV table"
           classes="p-2"
