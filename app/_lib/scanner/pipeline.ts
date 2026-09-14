@@ -15,7 +15,7 @@ export interface ScanResult {
 }
 
 // Clean surrounding brackets, quotes, and punctuation without breaking balanced parentheses or brackets
-function cleanCandidateUrl(candidate: string): string {
+export function cleanCandidateUrl(candidate: string): string {
   let cleaned = candidate
     .trim()
     .replace(/^[<(["'`]+|[>"'`]+$/g, '')
@@ -43,7 +43,7 @@ function cleanCandidateUrl(candidate: string): string {
   return cleaned
 }
 
-function isSchemelessDomain(str: string): boolean {
+export function isSchemelessDomain(str: string): boolean {
   if (!str || str.includes(' ') || str.includes('@')) return false
   if (
     /^([a-zA-Z][a-zA-Z0-9+.-]*:\/\/|mailto:|tel:|javascript:|sms:|data:)/i.test(
