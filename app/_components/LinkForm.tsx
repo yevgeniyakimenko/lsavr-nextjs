@@ -124,7 +124,7 @@ export default function LinkForm({
               onClick={() => {
                 setStartCamera(true)
               }}
-              title={'Scan QR or barcode'}
+              title={'Scan link (camera / image)'}
             >
               <BsUpcScan size={18} className="text-black dark:text-shark-50" />
             </button>
