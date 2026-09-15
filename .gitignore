@@ -20,6 +20,7 @@ install-state.gz
 # misc
 .DS_Store
 *.pem
+/certificates/
 
 # debug
 npm-debug.log*
