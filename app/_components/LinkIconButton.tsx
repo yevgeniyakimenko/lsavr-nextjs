@@ -21,7 +21,7 @@ export default function LinkIconButton({
     <button
       type="button"
       className={cn(
-        'iconButton flex items-center justify-center rounded-sm h-[38px] w-[38px] cursor-pointer',
+        'iconButton flex items-center justify-center rounded-sm h-9.5 w-9.5 cursor-pointer',
         icon === 'delete'
           ? 'bg-jaffa-50 dark:bg-jaffa-50 active:bg-jaffa-100'
           : 'bg-sinbad-100 hover:bg-sinbad-50 active:bg-sinbad-100',
