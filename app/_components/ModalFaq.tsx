@@ -1,9 +1,8 @@
 'use client'
 
 import { BsUpcScan } from 'react-icons/bs'
-import { FaApple } from 'react-icons/fa'
 import { IoClose } from 'react-icons/io5'
-import { RiQuestionLine, RiWifiLine } from 'react-icons/ri'
+import { RiAppleFill, RiQuestionLine, RiWifiLine } from 'react-icons/ri'
 import { Tabs, TabsList, TabsTrigger } from '@/_components/ui/tabs'
 import { cn } from '@/_lib/utils'
 import { FaqAppleShare, FaqHowItWorks, FaqLinkScanning } from './faq'
@@ -71,7 +70,7 @@ export default function ModalFaq({
               value="apple-share"
               className="flex items-center gap-1.5 shrink-0"
             >
-              <FaApple className="text-sm" />
+              <RiAppleFill className="text-[16px] mb-0.5 -mr-0.5" />
               <span>Apple Share</span>
             </TabsTrigger>
           </TabsList>
