@@ -1,11 +1,12 @@
 'use client'
 
+import { BsUpcScan } from 'react-icons/bs'
 import { FaApple } from 'react-icons/fa'
 import { IoClose } from 'react-icons/io5'
 import { RiQuestionLine } from 'react-icons/ri'
 import { Tabs, TabsList, TabsTrigger } from '@/_components/ui/tabs'
 import { cn } from '@/_lib/utils'
-import { FaqAppleShare } from './faq'
+import { FaqAppleShare, FaqLinkScanning } from './faq'
 
 export default function ModalFaq({
   onClose,
@@ -49,9 +50,16 @@ export default function ModalFaq({
         </button>
       </div>
 
-      <Tabs defaultValue="apple-share" className="mt-4 w-full">
+      <Tabs defaultValue="link-scanning" className="mt-4 w-full">
         <div className="w-full overflow-x-auto pb-1 scrollbar-thin [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-shark-300 dark:[&::-webkit-scrollbar-thumb]:bg-shark-700">
           <TabsList className="inline-flex h-9 w-max min-w-full justify-start gap-1">
+            <TabsTrigger
+              value="link-scanning"
+              className="flex items-center gap-1.5 shrink-0"
+            >
+              <BsUpcScan className="text-sm" />
+              <span>Link Scanning</span>
+            </TabsTrigger>
             <TabsTrigger
               value="apple-share"
               className="flex items-center gap-1.5 shrink-0"
@@ -62,6 +70,7 @@ export default function ModalFaq({
           </TabsList>
         </div>
 
+        <FaqLinkScanning />
         <FaqAppleShare deviceId={deviceId} />
       </Tabs>
 
