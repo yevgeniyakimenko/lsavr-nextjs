@@ -1,4 +1,5 @@
 export * from './FaqAppleShare'
+export * from './FaqAuthor'
 export * from './FaqHowItWorks'
 export * from './FaqLinkScanning'
 export * from './FaqTechnologies'

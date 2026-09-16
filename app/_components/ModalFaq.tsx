@@ -6,12 +6,14 @@ import {
   RiAppleFill,
   RiQuestionLine,
   RiStackLine,
+  RiUserLine,
   RiWifiLine,
 } from 'react-icons/ri'
 import { Tabs, TabsList, TabsTrigger } from '@/_components/ui/tabs'
 import { cn } from '@/_lib/utils'
 import {
   FaqAppleShare,
+  FaqAuthor,
   FaqHowItWorks,
   FaqLinkScanning,
   FaqTechnologies,
@@ -27,7 +29,7 @@ export default function ModalFaq({
   return (
     <div
       className={cn(
-        'relative grow max-w-xl overflow-y-auto rounded-lg p-6 lg:p-8',
+        'relative grow max-w-3xl overflow-y-auto rounded-lg p-6 lg:p-8',
         'bg-shark-50 dark:bg-shark-950',
         'shadow-lg dark:shadow-none shadow-shark-950',
         'text-shark-900 dark:text-shark-100',
@@ -90,6 +92,13 @@ export default function ModalFaq({
               <RiStackLine className="text-sm" />
               <span>Technologies</span>
             </TabsTrigger>
+            <TabsTrigger
+              value="author"
+              className="flex items-center gap-1.5 shrink-0"
+            >
+              <RiUserLine className="text-sm" />
+              <span>Author</span>
+            </TabsTrigger>
           </TabsList>
         </div>
 
@@ -98,6 +107,7 @@ export default function ModalFaq({
           <FaqLinkScanning />
           <FaqAppleShare deviceId={deviceId} />
           <FaqTechnologies />
+          <FaqAuthor />
         </div>
       </Tabs>
     </div>
