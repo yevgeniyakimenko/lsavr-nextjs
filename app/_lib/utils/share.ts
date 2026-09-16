@@ -1,33 +1,9 @@
+import cleanCandidateUrl from './cleanCandidateUrl'
 import isUrl from './isUrl'
 
 export interface SharedLinkData {
   link: string
   description: string
-}
-
-// Clean surrounding brackets and trailing sentence punctuation, without breaking balanced parentheses or brackets
-const cleanCandidateUrl = (candidate: string) => {
-  let cleaned = candidate.trim().replace(/^[<(["'`]+|[>"'`]+$/g, '')
-  cleaned = cleaned.replace(/[.,;:!]+$/, '')
-  while (cleaned.endsWith(')')) {
-    const openCount = (cleaned.match(/\(/g) || []).length
-    const closeCount = (cleaned.match(/\)/g) || []).length
-    if (closeCount > openCount) {
-      cleaned = cleaned.slice(0, -1).replace(/[.,;:!]+$/, '')
-    } else {
-      break
-    }
-  }
-  while (cleaned.endsWith(']')) {
-    const openCount = (cleaned.match(/\[/g) || []).length
-    const closeCount = (cleaned.match(/\]/g) || []).length
-    if (closeCount > openCount) {
-      cleaned = cleaned.slice(0, -1).replace(/[.,;:!]+$/, '')
-    } else {
-      break
-    }
-  }
-  return cleaned
 }
 
 // Strip extracted URL and leftover markdown/bracket syntax from text
@@ -164,4 +140,70 @@ export function extractSharedLink(params: {
     link,
     description,
   }
+}
+
+export interface ParsedShareData {
+  extractedLink: string
+  extractedDesc: string
+}
+
+export function parseShareParams(
+  query: string | URLSearchParams,
+): ParsedShareData | null {
+  const queryString =
+    typeof query === 'string'
+      ? query.includes('?')
+        ? query.slice(query.indexOf('?') + 1)
+        : query
+      : query
+  const searchParams =
+    typeof queryString === 'string'
+      ? new URLSearchParams(queryString)
+      : queryString
+
+  const urlParam = searchParams.get('url')
+  const textParam = searchParams.get('text')
+  const titleParam = searchParams.get('title')
+  const linkParam = searchParams.get('link')
+
+  // Defensive fallback: if shared URL had query params but wasn't URL-encoded by a shortcut,
+  // reassemble any orphaned query params that aren't our known share params.
+  let effectiveUrl = urlParam || linkParam
+  if (
+    effectiveUrl &&
+    (effectiveUrl.startsWith('http://') || effectiveUrl.startsWith('https://'))
+  ) {
+    const orphaned = new URLSearchParams()
+    for (const [key, value] of searchParams.entries()) {
+      if (!['url', 'text', 'title', 'link'].includes(key)) {
+        orphaned.append(key, value)
+      }
+    }
+    const orphanedParams = orphaned.toString()
+    if (orphanedParams) {
+      const hashIndex = effectiveUrl.indexOf('#')
+      if (hashIndex !== -1) {
+        const base = effectiveUrl.slice(0, hashIndex)
+        const hash = effectiveUrl.slice(hashIndex)
+        effectiveUrl = `${base}${base.includes('?') ? '&' : '?'}${orphanedParams}${hash}`
+      } else {
+        effectiveUrl = `${effectiveUrl}${effectiveUrl.includes('?') ? '&' : '?'}${orphanedParams}`
+      }
+    }
+  }
+
+  if (effectiveUrl || textParam || titleParam) {
+    const { link: extractedLink, description: extractedDesc } =
+      extractSharedLink({
+        url: effectiveUrl,
+        text: textParam,
+        title: titleParam,
+      })
+
+    if (extractedLink || extractedDesc) {
+      return { extractedLink, extractedDesc }
+    }
+  }
+
+  return null
 }
