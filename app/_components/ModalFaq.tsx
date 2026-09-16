@@ -2,10 +2,20 @@
 
 import { BsUpcScan } from 'react-icons/bs'
 import { IoClose } from 'react-icons/io5'
-import { RiAppleFill, RiQuestionLine, RiWifiLine } from 'react-icons/ri'
+import {
+  RiAppleFill,
+  RiQuestionLine,
+  RiStackLine,
+  RiWifiLine,
+} from 'react-icons/ri'
 import { Tabs, TabsList, TabsTrigger } from '@/_components/ui/tabs'
 import { cn } from '@/_lib/utils'
-import { FaqAppleShare, FaqHowItWorks, FaqLinkScanning } from './faq'
+import {
+  FaqAppleShare,
+  FaqHowItWorks,
+  FaqLinkScanning,
+  FaqTechnologies,
+} from './faq'
 
 export default function ModalFaq({
   onClose,
@@ -73,6 +83,13 @@ export default function ModalFaq({
               <RiAppleFill className="text-[16px] mb-0.5 -mr-0.5" />
               <span>Apple Share</span>
             </TabsTrigger>
+            <TabsTrigger
+              value="technologies"
+              className="flex items-center gap-1.5 shrink-0"
+            >
+              <RiStackLine className="text-sm" />
+              <span>Technologies</span>
+            </TabsTrigger>
           </TabsList>
         </div>
 
@@ -80,6 +97,7 @@ export default function ModalFaq({
           <FaqHowItWorks />
           <FaqLinkScanning />
           <FaqAppleShare deviceId={deviceId} />
+          <FaqTechnologies />
         </div>
       </Tabs>
     </div>
