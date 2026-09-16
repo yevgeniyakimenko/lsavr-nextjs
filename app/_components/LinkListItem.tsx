@@ -63,11 +63,11 @@ export default function LinkListItem({
                     href={item.link}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-x-1.5 break-all group-hover:underline"
+                    className="gap-x-1.5 break-all"
                   >
-                    <span>{item.link}</span>
+                    <span className="group-hover:underline">{item.link}</span>
                     <FiExternalLink
-                      className="hidden group-hover:block text-shark-950 dark:text-shark-100 shrink-0"
+                      className="inline-block mb-0.75 ml-1 opacity-0 group-hover:opacity-100 text-shark-900 dark:text-shark-100"
                       size={14}
                     />
                   </a>
@@ -128,7 +128,7 @@ export default function LinkListItem({
                 >
                   {item.link}
                   <FiExternalLink
-                    className="inline-block text-shark-800 dark:text-shark-100 mb-1 ml-1"
+                    className="inline-block text-shark-900 dark:text-shark-100 mb-0.75 ml-1"
                     size={14}
                   />
                 </a>
