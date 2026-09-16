@@ -33,7 +33,7 @@ export default function Navigation({
     <nav
       className={cn(
         'sticky top-0 z-10 grid grid-cols-3 w-full px-4 py-4',
-        'lg:w-[1000px] lg:rounded-b-lg lg:px-6 lg:pb-[22px] lg:pt-5',
+        'lg:w-250 lg:rounded-b-lg lg:px-6 lg:pb-5.5 lg:pt-5',
         'shadow-md dark:shadow-none shadow-shark-400 dark:shadow-neutral-500',
         'dark:border-b dark:border-b-shark-900',
         'bg-linear-to-b from-white from-50% to-shark-200',
