@@ -4,6 +4,7 @@ import { FaApple, FaRegSave } from 'react-icons/fa'
 import { FaPlus } from 'react-icons/fa6'
 import NavigationIconButton from '@/_components/NavigationIconButton'
 import { cn } from '@/_lib/utils'
+import { useIsAppleDevice } from '@/_lib/utils/device'
 import type Link from '@/_types/Link'
 
 function escapeTsvField(value: string | undefined): string {
@@ -26,6 +27,8 @@ export default function Navigation({
   onAddLinkClick: () => void
   onAppleShortcutClick?: () => void
 }) {
+  const isApple = useIsAppleDevice()
+
   return (
     <nav
       className={cn(
@@ -53,9 +56,9 @@ export default function Navigation({
 
       <div className="self-center place-self-end flex items-center gap-x-3">
         <span className="text-xs text-neutral-500">{links.length}/50</span>
-        {onAppleShortcutClick && (
+        {isApple && onAppleShortcutClick && (
           <NavigationIconButton
-            title="Setup iOS / Apple Shortcuts share"
+            title="Setup Apple Shortcuts share"
             classes="p-2"
             onClick={onAppleShortcutClick}
           >
