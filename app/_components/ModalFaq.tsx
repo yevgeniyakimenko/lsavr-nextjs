@@ -50,7 +50,7 @@ export default function ModalFaq({
       </div>
 
       <Tabs defaultValue="apple-share" className="mt-4 w-full">
-        <div className="w-full overflow-x-auto pb-1 [scrollbar-width:thin] [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-shark-300 dark:[&::-webkit-scrollbar-thumb]:bg-shark-700">
+        <div className="w-full overflow-x-auto pb-1 scrollbar-thin [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-shark-300 dark:[&::-webkit-scrollbar-thumb]:bg-shark-700">
           <TabsList className="inline-flex h-9 w-max min-w-full justify-start gap-1">
             <TabsTrigger
               value="apple-share"
