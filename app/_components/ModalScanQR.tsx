@@ -15,6 +15,7 @@ import {
 import FormIconButton from '@/_components/LinkFormIconButton'
 import { Label } from '@/_components/ui/label'
 import { RadioGroup, RadioGroupItem } from '@/_components/ui/radio-group'
+import { preloadOcr } from '@/_lib/scanner/ocrStub'
 import { type ScanResult, scanImagePipeline } from '@/_lib/scanner/pipeline'
 import { cn } from '@/_lib/utils'
 import ModalBackground from './ModalBackground'
@@ -31,6 +32,8 @@ export default function ModalScanQR({
   isLoading?: boolean
 }) {
   const [scanState, setScanState] = useState<ScanState>('idle')
+  const [analyzingStatus, setAnalyzingStatus] =
+    useState<string>('Reading link...')
   const [scanResult, setScanResult] = useState<ScanResult | null>(null)
   const [frozenPreviewUrl, setFrozenPreviewUrl] = useState<string | null>(null)
   const [isShutterFlashing, setIsShutterFlashing] = useState(false)
@@ -51,6 +54,11 @@ export default function ModalScanQR({
   const startPromiseRef = useRef<Promise<unknown> | null>(null)
   const fileInputRef = useRef<HTMLInputElement | null>(null)
   const objectUrlRef = useRef<string | null>(null)
+  const scanIdRef = useRef(0)
+  const scanStateRef = useRef(scanState)
+  scanStateRef.current = scanState
+  const isLoadingRef = useRef(isLoading)
+  isLoadingRef.current = isLoading
 
   const stopScanner = useCallback(
     async (scanner: Html5Qrcode) => {
@@ -80,6 +88,13 @@ export default function ModalScanQR({
       URL.revokeObjectURL(objectUrlRef.current)
       objectUrlRef.current = null
     }
+  }, [])
+
+  // Pre-warm OCR in background on mount (respects saveData)
+  useEffect(() => {
+    preloadOcr().catch((err) => {
+      console.warn('OCR pre-warming deferred or failed:', err)
+    })
   }, [])
 
   // 1. Discover cameras
@@ -194,13 +209,25 @@ export default function ModalScanQR({
   // Process an image (from frame capture, file upload, or clipboard paste)
   const processImage = useCallback(
     async (image: Blob | File, previewUrl: string) => {
+      const currentScanId = ++scanIdRef.current
       setFrozenPreviewUrl(previewUrl)
       setScanState('analyzing')
+      setAnalyzingStatus('Reading link...')
       setScanResult(null)
 
+      if (scannerRef.current?.getState() === Html5QrcodeScannerState.SCANNING) {
+        scannerRef.current.pause(true)
+      }
+
       try {
-        const result = await scanImagePipeline(image)
-        if (!isMountedRef.current) return
+        const result = await scanImagePipeline(image, {
+          onStatusUpdate: (status) => {
+            if (isMountedRef.current && scanIdRef.current === currentScanId) {
+              setAnalyzingStatus(status)
+            }
+          },
+        })
+        if (!isMountedRef.current || scanIdRef.current !== currentScanId) return
 
         if (result.success && result.url) {
           setScanResult(result)
@@ -210,7 +237,7 @@ export default function ModalScanQR({
           setScanState('not_found')
         }
       } catch (err) {
-        if (!isMountedRef.current) return
+        if (!isMountedRef.current || scanIdRef.current !== currentScanId) return
         setScanResult({
           success: false,
           error:
@@ -241,14 +268,16 @@ export default function ModalScanQR({
 
     ctx.drawImage(video, 0, 0, canvas.width, canvas.height)
 
-    const previewUrl = canvas.toDataURL('image/jpeg', 0.92)
     const blob = await new Promise<Blob | null>((resolve) => {
       canvas.toBlob(resolve, 'image/jpeg', 0.92)
     })
 
     if (!blob) return null
+    clearObjectUrl()
+    const previewUrl = URL.createObjectURL(blob)
+    objectUrlRef.current = previewUrl
     return { blob, previewUrl }
-  }, [scannerContainerId])
+  }, [clearObjectUrl, scannerContainerId])
 
   // Handle Shutter Tap
   const handleSnap = useCallback(async () => {
@@ -284,15 +313,20 @@ export default function ModalScanQR({
 
   // Reset to live viewfinder
   const handleRetake = useCallback(() => {
+    scanIdRef.current++
     clearObjectUrl()
     setFrozenPreviewUrl(null)
     setScanResult(null)
     setScanState('idle')
+    if (scannerRef.current?.getState() === Html5QrcodeScannerState.PAUSED) {
+      scannerRef.current.resume()
+    }
   }, [clearObjectUrl])
 
   // Clipboard paste listener
   useEffect(() => {
     const handlePaste = (e: ClipboardEvent) => {
+      if (scanStateRef.current === 'analyzing' || isLoadingRef.current) return
       const target = e.target as HTMLElement | null
       if (
         target &&
@@ -339,6 +373,7 @@ export default function ModalScanQR({
     e.preventDefault()
     e.stopPropagation()
     setIsDraggingOver(false)
+    if (scanState === 'analyzing' || isLoading) return
 
     if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
       const file = e.dataTransfer.files[0]
@@ -379,7 +414,7 @@ export default function ModalScanQR({
             </h2>
             <p className="text-xs text-shark-500 dark:text-shark-400 mt-0.5">
               {scanState === 'analyzing'
-                ? 'Analyzing captured image...'
+                ? analyzingStatus
                 : scanState === 'success'
                   ? 'Link detected successfully'
                   : scanState === 'not_found'
@@ -394,7 +429,7 @@ export default function ModalScanQR({
           <section
             aria-label="Camera viewfinder and image drop target"
             className={cn(
-              'relative w-full h-[320px] sm:h-[360px] max-w-md mx-auto flex justify-center items-center overflow-hidden rounded-xl',
+              'relative w-full h-80 sm:h-90 max-w-md mx-auto flex justify-center items-center overflow-hidden rounded-xl',
               'border-2 bg-black transition-colors',
               scanState === 'success'
                 ? 'border-sinbad-400 dark:border-sinbad-500'
@@ -501,11 +536,18 @@ export default function ModalScanQR({
                   />
                 </div>
                 <p className="text-sm font-semibold text-white">
-                  Reading link...
+                  {analyzingStatus}
                 </p>
                 <p className="text-xs text-shark-300 mt-1 font-light">
                   Analyzing QR code, barcode, or text
                 </p>
+                <button
+                  type="button"
+                  onClick={handleRetake}
+                  className="cursor-pointer mt-4 px-3 py-1.5 text-xs text-shark-300 hover:text-white rounded border border-shark-700 bg-shark-900/60"
+                >
+                  Cancel
+                </button>
               </div>
             )}
 
@@ -519,6 +561,11 @@ export default function ModalScanQR({
                   <span className="text-[11px] px-2 py-0.5 rounded-full bg-sinbad-900/80 border border-sinbad-600 text-sinbad-200 font-medium uppercase tracking-wider">
                     {scanResult.source === 'ocr' ? 'OCR Text' : 'QR / Barcode'}
                   </span>
+                  {scanResult.source === 'ocr' && (
+                    <span className="text-[11px] text-sinbad-300 font-light">
+                      Detected link from text
+                    </span>
+                  )}
                 </div>
                 <p className="text-[11px] text-shark-300 mb-1">
                   Detected Link:
@@ -575,6 +622,13 @@ export default function ModalScanQR({
                 <div className="text-sm text-shark-300 max-w-xs mb-4 font-light">
                   {scanResult?.error ? (
                     <p>{scanResult.error}</p>
+                  ) : scanResult?.rawText ? (
+                    <>
+                      <p>Text was detected, but no web link was found.</p>
+                      <p className="mt-1.5 text-xs text-shark-400 font-mono truncate max-w-xs px-2 py-1 rounded bg-shark-900/60 border border-shark-800">
+                        {scanResult.rawText.slice(0, 100)}
+                      </p>
+                    </>
                   ) : (
                     <>
                       <p>
