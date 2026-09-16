@@ -159,6 +159,7 @@ export default function Home() {
               link={link.link}
               description={link.description}
               isLoading={isActionLoading}
+              isEdit={isModalOpen === 'edit'}
               onLinkChange={(value) => setLink({ ...link, link: value })}
               onDescriptionChange={(value) =>
                 setLink({ ...link, description: value })

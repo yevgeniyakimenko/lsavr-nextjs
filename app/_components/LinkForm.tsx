@@ -1,3 +1,4 @@
+import type React from 'react'
 import { useState } from 'react'
 import { BsUpcScan } from 'react-icons/bs'
 import { FaBroom } from 'react-icons/fa6'
@@ -6,12 +7,14 @@ import { RiLoader4Line } from 'react-icons/ri'
 import FormIconButton from '@/_components/LinkFormIconButton'
 import ModalScanQR from '@/_components/ModalScanQR'
 import { cn } from '@/_lib/utils'
+import cleanTrackingParams from '@/_lib/utils/cleanUrl'
 import isUrl from '@/_lib/utils/isUrl'
 
 export default function LinkForm({
   link,
   description,
   isLoading = false,
+  isEdit,
   onLinkChange,
   onDescriptionChange,
   onCloseClick,
@@ -19,13 +22,42 @@ export default function LinkForm({
 }: {
   link: string
   description: string
-  isLoading: boolean
+  isLoading?: boolean
+  isEdit?: boolean
   onLinkChange: (link: string) => void
   onDescriptionChange: (description: string) => void
   onCloseClick: () => void
   onSaveClick: () => void
 }) {
   const [startCamera, setStartCamera] = useState(false)
+
+  const isValidUrl = isUrl(link)
+  const canSave = !isLoading && isValidUrl
+
+  const dialogLabel =
+    isEdit !== undefined
+      ? isEdit
+        ? 'Edit link'
+        : 'Add link'
+      : link
+        ? 'Edit link'
+        : 'Add link'
+
+  const actionButtonClasses = cn(
+    'opacity-80 flex items-center justify-center rounded-sm w-[42px] shrink-0',
+    'shadow-xs shadow-shark-600 dark:shadow-none',
+    'bg-white dark:bg-shark-900 dark:border dark:border-shark-500',
+    isLoading
+      ? 'cursor-not-allowed opacity-40'
+      : 'cursor-pointer hover:opacity-100 active:bg-shark-50 dark:hover:bg-shark-800 dark:active:bg-shark-400',
+  )
+
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault()
+    if (canSave) {
+      onSaveClick()
+    }
+  }
 
   return (
     <>
@@ -42,9 +74,13 @@ export default function LinkForm({
         }}
         role="dialog"
         aria-modal="true"
-        aria-label={link ? 'Edit link' : 'Add link'}
+        aria-label={dialogLabel}
       >
-        <form className="grid grid-cols-[1fr_auto] gap-x-4">
+        <form
+          noValidate
+          className="grid grid-cols-[1fr_auto] gap-x-4"
+          onSubmit={handleSubmit}
+        >
           <label htmlFor="link" className="col-span-2 font-medium mb-2.5">
             Link
           </label>
@@ -56,6 +92,7 @@ export default function LinkForm({
             placeholder="Your link here"
             maxLength={2048}
             value={link}
+            disabled={isLoading}
             spellCheck={false}
             // biome-ignore lint/a11y/noAutofocus: UX reasons
             autoFocus
@@ -64,6 +101,7 @@ export default function LinkForm({
               'bg-shark-50 dark:bg-shark-950 dark:focus:bg-shark-900',
               'border border-shark-300 focus:border-shark-400',
               'dark:border-shark-800 dark:focus:border-shark-600',
+              isLoading && 'opacity-60 cursor-not-allowed',
             )}
             onChange={(e) => onLinkChange(e.target.value)}
           />
@@ -81,50 +119,42 @@ export default function LinkForm({
             placeholder="Add your description for the link"
             maxLength={512}
             value={description}
+            disabled={isLoading}
             className={cn(
               'col-span-2 resize-none w-full h-24 px-3 py-2 rounded-md outline-solid outline-0 font-light',
               'bg-shark-50 dark:bg-shark-950 dark:focus:bg-shark-900',
               'border border-shark-300 focus:border-shark-400',
               'dark:border-shark-800 dark:focus:border-shark-600',
+              isLoading && 'opacity-60 cursor-not-allowed',
             )}
             onChange={(e) => onDescriptionChange(e.target.value)}
           />
 
           <div className="col-start-2 row-start-2 flex gap-x-4">
-            {isUrl(link) && (
+            {isValidUrl && (
               <button
-                className={cn(
-                  'opacity-80 flex items-center justify-center rounded-sm w-[42px] shrink-0 cursor-pointer',
-                  'shadow-xs shadow-shark-600 dark:shadow-none',
-                  'bg-white dark:bg-shark-900 dark:border dark:border-shark-500',
-                  isLoading
-                    ? 'cursor-default'
-                    : 'hover:opacity-100 active:bg-shark-50 dark:hover:bg-shark-800 dark:active:bg-shark-400',
-                )}
+                className={actionButtonClasses}
                 type="button"
+                disabled={isLoading}
                 onClick={() => {
-                  onLinkChange(removeQuery(link))
+                  onLinkChange(cleanTrackingParams(link))
                 }}
-                title={'Clean up the link'}
+                title="Clean up the link"
+                aria-label="Clean up the link"
               >
                 <FaBroom size={18} className="text-black dark:text-shark-50" />
               </button>
             )}
 
             <button
-              className={cn(
-                'opacity-80 flex items-center justify-center rounded-sm w-[42px] shrink-0 cursor-pointer',
-                'shadow-xs shadow-shark-600 dark:shadow-none',
-                'bg-white dark:bg-shark-900 dark:border dark:border-shark-500',
-                isLoading
-                  ? 'cursor-default'
-                  : 'hover:opacity-100 active:bg-shark-50 dark:hover:bg-shark-800 dark:active:bg-shark-400',
-              )}
+              className={actionButtonClasses}
               type="button"
+              disabled={isLoading}
               onClick={() => {
                 setStartCamera(true)
               }}
-              title={'Scan link (camera / image)'}
+              title="Scan link (camera / image)"
+              aria-label="Scan link (camera / image)"
             >
               <BsUpcScan size={18} className="text-black dark:text-shark-50" />
             </button>
@@ -133,7 +163,7 @@ export default function LinkForm({
           <div className="col-span-2 flex justify-center mt-5">
             <button
               type="submit"
-              disabled={isLoading || !link || !isUrl(link)}
+              disabled={!canSave}
               className={cn(
                 'flex items-center gap-x-2 px-6 py-2 text-white rounded-md transition-all',
                 'bg-linear-to-b',
@@ -141,15 +171,11 @@ export default function LinkForm({
                 'hover:from-sinbad-500 hover:to-sinbad-600',
                 'dark:from-sinbad-800 dark:from-50% dark:to-sinbad-900',
                 'dark:hover:from-sinbad-700 dark:hover:to-sinbad-800',
-                isLoading || !link || !isUrl(link)
+                !canSave
                   ? 'opacity-50 cursor-not-allowed grayscale-[0.2]'
                   : 'cursor-pointer hover:bg-sinbad-500 active:bg-shark-700' +
                       ' dark:hover:bg-sinbad-700 dark:active:bg-shark-600',
               )}
-              onClick={(e) => {
-                e.preventDefault()
-                onSaveClick()
-              }}
             >
               {isLoading && (
                 <div className="-ml-0.5">
@@ -182,56 +208,4 @@ export default function LinkForm({
       )}
     </>
   )
-}
-
-function removeQuery(url: string) {
-  try {
-    const parsed = new URL(url)
-    const trackingParams = [
-      'utm_source',
-      'utm_medium',
-      'utm_campaign',
-      'utm_term',
-      'utm_content',
-      'fbclid',
-      'gclid',
-      'dclid',
-      'msclkid',
-      'mc_eid',
-      'igshid',
-      'ref',
-      'ref_src',
-      'ref_url',
-      'si',
-    ]
-    for (const param of trackingParams) {
-      parsed.searchParams.delete(param)
-    }
-
-    const keysToDelete: string[] = []
-    parsed.searchParams.forEach((_, key) => {
-      if (key.startsWith('utm_') || key.startsWith('ref_')) {
-        keysToDelete.push(key)
-      }
-    })
-    for (const key of keysToDelete) {
-      parsed.searchParams.delete(key)
-    }
-
-    if (parsed.pathname.includes('/ref=')) {
-      parsed.pathname = parsed.pathname.split('/ref=')[0]
-    }
-
-    let result = parsed.toString()
-    if (result.endsWith('?')) {
-      result = result.slice(0, -1)
-    }
-    return result
-  } catch (_e) {
-    const cleanedURL = url.split('?')[0]
-    if (cleanedURL.includes('/ref=')) {
-      return cleanedURL.split('/ref=')[0]
-    }
-    return cleanedURL
-  }
 }
