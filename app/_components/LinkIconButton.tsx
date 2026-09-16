@@ -21,13 +21,12 @@ export default function LinkIconButton({
     <button
       type="button"
       className={cn(
-        'iconButton flex items-center justify-center rounded-sm h-9.5 w-9.5 cursor-pointer',
-        icon === 'delete'
-          ? 'bg-jaffa-50 dark:bg-jaffa-50 active:bg-jaffa-100'
-          : 'bg-sinbad-100 hover:bg-sinbad-50 active:bg-sinbad-100',
-        'dark:bg-sinbad-700 dark:hover:bg-sinbad-600 dark:active:bg-sinbad-500',
+        'iconButton flex items-center justify-center rounded-sm h-9.5 w-9.5 cursor-pointer group',
         'shadow-xs dark:shadow-none shadow-shark-500',
-        'dark:border dark:border-sinbad-600 dark:hover:border-sinbad-500',
+        'dark:border',
+        icon === 'delete'
+          ? 'bg-jaffa-50 hover:bg-jaffa-100 active:bg-jaffa-200 dark:bg-red-600/20 dark:hover:bg-red-600/40 dark:active:bg-red-800/60 dark:border-red-300/40 dark:hover:border-red-300/50'
+          : 'bg-sinbad-100 hover:bg-sinbad-50 active:bg-sinbad-100 dark:bg-sinbad-700 dark:hover:bg-sinbad-600 dark:active:bg-sinbad-500 dark:border-sinbad-600 dark:hover:border-sinbad-500',
         classes,
       )}
       onClick={onClick}
@@ -45,7 +44,7 @@ export default function LinkIconButton({
       )}
       {icon === 'delete' && (
         <FaRegTrashCan
-          className="text-jaffa-700 dark:text-jaffa-500"
+          className="text-jaffa-700 dark:text-red-300/90"
           size={18}
         />
       )}
