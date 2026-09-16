@@ -5,8 +5,8 @@ import DeleteDialog from '@/_components/LinkDeleteDialog'
 import LinkFormModal from '@/_components/LinkFormModal'
 import LinkList from '@/_components/LinkList'
 import Loading from '@/_components/Loading'
-import ModalAppleShortcutGuide from '@/_components/ModalAppleShortcutGuide'
 import ModalBackground from '@/_components/ModalBackground'
+import ModalFaq from '@/_components/ModalFaq'
 import ModalGeneratedQR from '@/_components/ModalGeneratedQR'
 import Navigation from '@/_components/Navigation'
 import { useLinks } from '@/_hooks/useLinks'
@@ -23,6 +23,7 @@ type ModalState =
   | { type: 'edit'; link: Link }
   | { type: 'delete'; link: Link }
   | { type: 'qr'; link: Link }
+  | { type: 'faq' }
   | { type: 'apple' }
 
 export default function Home() {
@@ -86,7 +87,7 @@ export default function Home() {
         <Navigation
           links={links}
           onAddLinkClick={() => setModalState({ type: 'add' })}
-          onAppleShortcutClick={() => setModalState({ type: 'apple' })}
+          onFaqClick={() => setModalState({ type: 'faq' })}
         />
 
         {isInitialLoading ? (
@@ -143,11 +144,8 @@ export default function Home() {
             />
           )}
 
-          {modalState.type === 'apple' && (
-            <ModalAppleShortcutGuide
-              deviceId={deviceId}
-              onClose={handleCloseModal}
-            />
+          {(modalState.type === 'faq' || modalState.type === 'apple') && (
+            <ModalFaq deviceId={deviceId} onClose={handleCloseModal} />
           )}
         </ModalBackground>
       )}

@@ -1,24 +1,26 @@
 'use client'
 
-import { FaApple, FaRegSave } from 'react-icons/fa'
+import { FaRegSave } from 'react-icons/fa'
 import { FaPlus } from 'react-icons/fa6'
+import { RiQuestionLine } from 'react-icons/ri'
 import NavigationIconButton from '@/_components/NavigationIconButton'
 import { MAX_LINKS } from '@/_lib/constants'
 import { cn } from '@/_lib/utils'
-import { useIsAppleDevice } from '@/_lib/utils/device'
 import { exportLinksToTsv } from '@/_lib/utils/export'
 import type Link from '@/_types/Link'
 
 export default function Navigation({
   links,
   onAddLinkClick,
+  onFaqClick,
   onAppleShortcutClick,
 }: {
   links: Link[]
   onAddLinkClick: () => void
+  onFaqClick?: () => void
   onAppleShortcutClick?: () => void
 }) {
-  const isApple = useIsAppleDevice()
+  const handleFaqClick = onFaqClick ?? onAppleShortcutClick
 
   return (
     <nav
@@ -55,13 +57,13 @@ export default function Navigation({
         >
           {links.length}/{MAX_LINKS}
         </span>
-        {isApple && onAppleShortcutClick && (
+        {handleFaqClick && (
           <NavigationIconButton
-            title="Setup Apple Shortcuts share"
+            title="FAQ"
             classes="p-2"
-            onClick={onAppleShortcutClick}
+            onClick={handleFaqClick}
           >
-            <FaApple className="text-shark-950 dark:text-shark-50" size={16} />
+            <RiQuestionLine className="text-shark-950 dark:text-shark-50" />
           </NavigationIconButton>
         )}
         <NavigationIconButton
