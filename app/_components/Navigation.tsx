@@ -1,12 +1,10 @@
 'use client'
 
-import { FaRegSave } from 'react-icons/fa'
 import { FaPlus } from 'react-icons/fa6'
 import { RiQuestionLine } from 'react-icons/ri'
 import NavigationIconButton from '@/_components/NavigationIconButton'
 import { MAX_LINKS } from '@/_lib/constants'
 import { cn } from '@/_lib/utils'
-import { exportLinksToTsv } from '@/_lib/utils/export'
 import type Link from '@/_types/Link'
 
 export default function Navigation({
@@ -66,14 +64,6 @@ export default function Navigation({
             <RiQuestionLine className="text-shark-950 dark:text-shark-50" />
           </NavigationIconButton>
         )}
-        <NavigationIconButton
-          title="Save all links as a tab-separated CSV table"
-          classes="p-2"
-          disabled={links.length === 0}
-          onClick={() => exportLinksToTsv(links)}
-        >
-          <FaRegSave className="text-shark-950 dark:text-shark-50" size={16} />
-        </NavigationIconButton>
       </div>
     </nav>
   )

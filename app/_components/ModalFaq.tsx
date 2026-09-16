@@ -11,6 +11,7 @@ import {
 } from 'react-icons/ri'
 import { Tabs, TabsList, TabsTrigger } from '@/_components/ui/tabs'
 import { cn } from '@/_lib/utils'
+import type Link from '@/_types/Link'
 import {
   FaqAppleShare,
   FaqAuthor,
@@ -22,9 +23,11 @@ import {
 export default function ModalFaq({
   onClose,
   deviceId,
+  links = [],
 }: {
   onClose: () => void
   deviceId?: string
+  links?: Link[]
 }) {
   return (
     <div
@@ -103,7 +106,7 @@ export default function ModalFaq({
         </div>
 
         <div className="max-h-[min(60dvh,500px)] min-h-[min(60dvh,500px)] overflow-y-auto">
-          <FaqHowItWorks />
+          <FaqHowItWorks links={links} />
           <FaqLinkScanning />
           <FaqAppleShare deviceId={deviceId} />
           <FaqTechnologies />

@@ -1,12 +1,18 @@
 'use client'
 
 import { TabsContent } from '@/_components/ui/tabs'
+import { exportLinksToTsv } from '@/_lib/utils/export'
+import type Link from '@/_types/Link'
 
 export interface FaqHowItWorksProps {
   value?: string
+  links?: Link[]
 }
 
-export function FaqHowItWorks({ value = 'how-it-works' }: FaqHowItWorksProps) {
+export function FaqHowItWorks({
+  value = 'how-it-works',
+  links = [],
+}: FaqHowItWorksProps) {
   return (
     <TabsContent value={value}>
       <p>
@@ -35,6 +41,28 @@ export function FaqHowItWorks({ value = 'how-it-works' }: FaqHowItWorksProps) {
         our database. Instead, IP addresses are cryptographically hashed so that
         devices on the same Wi-Fi network can discover shared links without
         their real IP address ever being stored.
+      </p>
+      <p>
+        Because LSavr does not require user accounts, your links reside with
+        your local network session. If you ever want to preserve a personal copy
+        or import your collection into a spreadsheet like Excel or Google
+        Sheets, you can export them. To download your links as a tab-separated
+        table,{' '}
+        <button
+          type="button"
+          onClick={() => exportLinksToTsv(links)}
+          disabled={links.length === 0}
+          title={
+            links.length === 0
+              ? 'No links to export'
+              : 'Save all links as a tab-separated CSV table'
+          }
+          aria-label="Save all links as a tab-separated CSV table"
+          className="text-sinbad-600 dark:text-sinbad-400 underline hover:text-sinbad-700 dark:hover:text-sinbad-300 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          click here
+        </button>
+        .
       </p>
     </TabsContent>
   )

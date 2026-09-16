@@ -145,7 +145,11 @@ export default function Home() {
           )}
 
           {(modalState.type === 'faq' || modalState.type === 'apple') && (
-            <ModalFaq deviceId={deviceId} onClose={handleCloseModal} />
+            <ModalFaq
+              deviceId={deviceId}
+              links={links}
+              onClose={handleCloseModal}
+            />
           )}
         </ModalBackground>
       )}
