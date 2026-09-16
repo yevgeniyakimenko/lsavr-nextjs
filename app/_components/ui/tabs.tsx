@@ -14,7 +14,7 @@ const TabsList = React.forwardRef<
   <TabsPrimitive.List
     ref={ref}
     className={cn(
-      'inline-flex h-9 items-center justify-start rounded-lg bg-shark-100 p-1 text-shark-500 dark:bg-shark-900 dark:text-shark-400 border border-shark-200 dark:border-shark-800',
+      'inline-flex h-9 items-center justify-start rounded-lg bg-shark-100 p-1 text-shark-500 dark:bg-shark-900 dark:text-shark-400',
       className,
     )}
     {...props}
@@ -29,7 +29,7 @@ const TabsTrigger = React.forwardRef<
   <TabsPrimitive.Trigger
     ref={ref}
     className={cn(
-      'inline-flex items-center justify-center whitespace-nowrap rounded-md px-3 py-1 text-sm font-medium ring-offset-white transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-shark-950 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-white data-[state=active]:text-shark-950 data-[state=active]:shadow-xs dark:ring-offset-shark-950 dark:focus-visible:ring-shark-300 dark:data-[state=active]:bg-shark-800 dark:data-[state=active]:text-shark-50 shrink-0 cursor-pointer',
+      'inline-flex items-center justify-center whitespace-nowrap rounded-md px-3 py-1 text-sm ring-offset-white transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-shark-950 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-white data-[state=active]:text-sinbad-500 data-[state=active]:shadow-xs dark:ring-offset-shark-950 dark:focus-visible:ring-shark-300 dark:data-[state=active]:bg-shark-800 dark:data-[state=active]:text-sinbad-400 shrink-0 cursor-pointer',
       className,
     )}
     {...props}
