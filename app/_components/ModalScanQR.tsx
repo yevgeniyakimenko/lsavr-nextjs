@@ -1,10 +1,9 @@
 'use client'
 
-import type React from 'react'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { type DragEvent, useCallback, useEffect, useRef, useState } from 'react'
 import FormIconButton from '@/_components/LinkFormIconButton'
+import ModalBackground from '@/_components/ModalBackground'
 import { cn } from '@/_lib/utils'
-import ModalBackground from './ModalBackground'
 import { ScanControls } from './scan-qr/ScanControls'
 import { ScanHeader } from './scan-qr/ScanHeader'
 import { ScanViewfinder } from './scan-qr/ScanViewfinder'
@@ -125,20 +124,20 @@ export default function ModalScanQR({
   }, [handleImageFile])
 
   // Drag and Drop handlers
-  const handleDragOver = (e: React.DragEvent) => {
+  const handleDragOver = (e: DragEvent) => {
     e.preventDefault()
     e.stopPropagation()
     if (!isDraggingOver) setIsDraggingOver(true)
   }
 
-  const handleDragLeave = (e: React.DragEvent) => {
+  const handleDragLeave = (e: DragEvent) => {
     e.preventDefault()
     e.stopPropagation()
     if (e.currentTarget.contains(e.relatedTarget as Node)) return
     setIsDraggingOver(false)
   }
 
-  const handleDrop = (e: React.DragEvent) => {
+  const handleDrop = (e: DragEvent) => {
     e.preventDefault()
     e.stopPropagation()
     setIsDraggingOver(false)
