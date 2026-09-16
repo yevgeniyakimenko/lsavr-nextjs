@@ -11,7 +11,9 @@ export default function ModalAppleShortcutGuide({
   onClose: () => void
   deviceId?: string
 }) {
-  const [copiedField, setCopiedField] = useState<'url' | 'id' | 'json' | ''>('')
+  const [copiedField, setCopiedField] = useState<
+    'url' | 'apiUrl' | 'id' | 'json' | ''
+  >('')
   const [localDeviceId, setLocalDeviceId] = useState<string>('')
   const [currentOrigin, setCurrentOrigin] = useState<string>(
     'https://your-domain.com',
@@ -35,17 +37,41 @@ export default function ModalAppleShortcutGuide({
     2,
   )
 
-  const handleCopy = (text: string, field: 'url' | 'id' | 'json') => {
-    if (!text || !navigator.clipboard) return
-    navigator.clipboard
-      .writeText(text)
-      .then(() => {
-        setCopiedField(field)
-        setTimeout(() => setCopiedField(''), 2000)
-      })
-      .catch((err) => {
-        console.warn('Failed to copy text:', err)
-      })
+  const handleCopy = (
+    text: string,
+    field: 'url' | 'apiUrl' | 'id' | 'json',
+  ) => {
+    if (!text) return
+
+    const copySuccess = () => {
+      setCopiedField(field)
+      setTimeout(() => setCopiedField(''), 2000)
+    }
+
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard
+        .writeText(text)
+        .then(copySuccess)
+        .catch((err) => {
+          console.warn('Failed to copy text:', err)
+        })
+    } else {
+      // Fallback for non-secure contexts (plain HTTP on local LAN)
+      try {
+        const textarea = document.createElement('textarea')
+        textarea.value = text
+        textarea.style.position = 'fixed'
+        textarea.style.opacity = '0'
+        document.body.appendChild(textarea)
+        textarea.focus()
+        textarea.select()
+        const successful = document.execCommand('copy')
+        document.body.removeChild(textarea)
+        if (successful) copySuccess()
+      } catch (err) {
+        console.warn('Clipboard fallback failed:', err)
+      }
+    }
   }
 
   return (
@@ -70,7 +96,7 @@ export default function ModalAppleShortcutGuide({
         <div className="flex items-center gap-2">
           <FaApple className="text-2xl text-sinbad-500" />
           <h2 id="apple-shortcut-guide-title" className="text-xl font-semibold">
-            Share to LSavr on iOS
+            Share to LSavr on your iPhone, iPad, or Mac
           </h2>
         </div>
         <button
@@ -85,9 +111,10 @@ export default function ModalAppleShortcutGuide({
 
       <div className="mt-4 space-y-4 text-sm text-shark-700 dark:text-shark-300 leading-relaxed">
         <p>
-          Unlike Android, Apple iOS Safari does not support the Web Share Target
-          API for web apps. To share links directly from Safari, Twitter, or
-          YouTube into LSavr, use the free <strong>Apple Shortcuts</strong> app.
+          Unlike Android, Apple operating systems do not support the Web Share
+          Target API for web apps. To share links directly from Safari, Twitter,
+          or YouTube into LSavr, use the free <strong>Apple Shortcuts</strong>{' '}
+          app.
         </p>
 
         <div className="p-4 rounded-lg bg-shark-100 dark:bg-shark-900 border border-shark-200 dark:border-shark-800 space-y-3">
@@ -96,11 +123,12 @@ export default function ModalAppleShortcutGuide({
           </h3>
           <ol className="list-decimal list-inside space-y-2 text-xs">
             <li>
-              Open the <strong>Shortcuts</strong> app on your iPhone or iPad and
-              tap <strong>+</strong>.
+              Open the <strong>Shortcuts</strong> app on your iPhone, iPad, or
+              Mac and tap or click <strong>+</strong>.
             </li>
             <li>
-              Tap the (i) info button at the bottom and enable{' '}
+              Tap or click the (i) info button (at the bottom on iOS, or in the
+              right sidebar on Mac) and enable{' '}
               <strong>&ldquo;Show in Share Sheet&rdquo;</strong> (accept URLs,
               Web Pages, and Text).
             </li>
@@ -130,7 +158,7 @@ export default function ModalAppleShortcutGuide({
             </li>
           </ol>
           <p className="text-xs text-shark-500 italic">
-            Whenever you tap Share in any iOS app and select this shortcut,
+            Whenever you share from Safari or any app and select this shortcut,
             LSavr will open with the link pre-filled and ready to save!
           </p>
         </div>
@@ -146,7 +174,23 @@ export default function ModalAppleShortcutGuide({
           </p>
           <ul className="list-disc list-inside space-y-1.5 text-xs text-shark-600 dark:text-shark-400">
             <li>
-              <strong>URL:</strong> <code>{currentOrigin}/api/link</code>
+              <div className="inline-flex items-center gap-2 flex-wrap">
+                <span>
+                  <strong>URL:</strong> <code>{currentOrigin}/api/link</code>
+                </span>
+                <button
+                  type="button"
+                  onClick={() =>
+                    handleCopy(`${currentOrigin}/api/link`, 'apiUrl')
+                  }
+                  className="px-2 py-0.5 rounded bg-shark-200 dark:bg-shark-800 hover:bg-shark-300 dark:hover:bg-shark-700 text-shark-900 dark:text-shark-100 font-medium text-xs inline-flex items-center gap-1 shrink-0 cursor-pointer"
+                >
+                  {copiedField === 'apiUrl' ? <FaCheck /> : <FaCopy />}
+                  <span>
+                    {copiedField === 'apiUrl' ? 'Copied' : 'Copy URL'}
+                  </span>
+                </button>
+              </div>
             </li>
             <li>
               <strong>Method:</strong> <code>POST</code>
