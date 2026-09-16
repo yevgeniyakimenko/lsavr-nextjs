@@ -1,16 +1,13 @@
 'use client'
 
 import { TabsContent } from '@/_components/ui/tabs'
-import { cn } from '@/_lib/utils'
 
 export interface FaqLinkScanningProps {
   value?: string
-  className?: string
 }
 
 export function FaqLinkScanning({
   value = 'link-scanning',
-  className,
 }: FaqLinkScanningProps) {
   return (
     <TabsContent value={value}>

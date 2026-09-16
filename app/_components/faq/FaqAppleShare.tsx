@@ -9,13 +9,11 @@ import { cn } from '@/_lib/utils'
 export interface FaqAppleShareProps {
   deviceId?: string
   value?: string
-  className?: string
 }
 
 export function FaqAppleShare({
   deviceId: propDeviceId,
   value = 'apple-share',
-  className,
 }: FaqAppleShareProps) {
   const [copiedField, setCopiedField] = useState<
     'url' | 'apiUrl' | 'id' | 'json' | ''

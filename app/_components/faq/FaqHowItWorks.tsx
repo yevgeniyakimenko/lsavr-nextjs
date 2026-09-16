@@ -1,17 +1,12 @@
 'use client'
 
 import { TabsContent } from '@/_components/ui/tabs'
-import { cn } from '@/_lib/utils'
 
 export interface FaqHowItWorksProps {
   value?: string
-  className?: string
 }
 
-export function FaqHowItWorks({
-  value = 'how-it-works',
-  className,
-}: FaqHowItWorksProps) {
+export function FaqHowItWorks({ value = 'how-it-works' }: FaqHowItWorksProps) {
   return (
     <TabsContent value={value}>
       <p>

@@ -4,7 +4,7 @@ import { BsUpcScan } from 'react-icons/bs'
 import { FaApple } from 'react-icons/fa'
 import { IoClose } from 'react-icons/io5'
 import { RiQuestionLine, RiWifiLine } from 'react-icons/ri'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/_components/ui/tabs'
+import { Tabs, TabsList, TabsTrigger } from '@/_components/ui/tabs'
 import { cn } from '@/_lib/utils'
 import { FaqAppleShare, FaqHowItWorks, FaqLinkScanning } from './faq'
 
