@@ -81,13 +81,7 @@ export function FaqAppleShare({
   }
 
   return (
-    <TabsContent
-      value={value}
-      className={cn(
-        'mt-4 space-y-4 text-sm text-shark-700 dark:text-shark-300 leading-relaxed focus-visible:outline-none',
-        className,
-      )}
-    >
+    <TabsContent value={value}>
       <div>
         <h3 className="text-base font-semibold text-shark-900 dark:text-shark-100 mb-1">
           Share to LSavr on your iPhone, iPad, or Mac

@@ -45,6 +45,7 @@ const TabsContent = React.forwardRef<
     ref={ref}
     className={cn(
       'mt-2 ring-offset-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-shark-950 focus-visible:ring-offset-2 dark:ring-offset-shark-950 dark:focus-visible:ring-shark-300',
+      'mt-4 space-y-4 text-sm text-shark-700 dark:text-shark-300 leading-relaxed focus-visible:outline-none',
       className,
     )}
     {...props}

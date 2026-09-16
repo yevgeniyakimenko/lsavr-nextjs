@@ -13,13 +13,7 @@ export function FaqHowItWorks({
   className,
 }: FaqHowItWorksProps) {
   return (
-    <TabsContent
-      value={value}
-      className={cn(
-        'mt-4 space-y-4 text-sm text-shark-700 dark:text-shark-300 leading-relaxed focus-visible:outline-none',
-        className,
-      )}
-    >
+    <TabsContent value={value}>
       <p>
         LSavr allows you to effortlessly share links between devices connected
         to the same home Wi-Fi network. Anyone on your local network can open

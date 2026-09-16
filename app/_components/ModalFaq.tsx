@@ -4,7 +4,7 @@ import { BsUpcScan } from 'react-icons/bs'
 import { FaApple } from 'react-icons/fa'
 import { IoClose } from 'react-icons/io5'
 import { RiQuestionLine, RiWifiLine } from 'react-icons/ri'
-import { Tabs, TabsList, TabsTrigger } from '@/_components/ui/tabs'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/_components/ui/tabs'
 import { cn } from '@/_lib/utils'
 import { FaqAppleShare, FaqHowItWorks, FaqLinkScanning } from './faq'
 
@@ -18,7 +18,7 @@ export default function ModalFaq({
   return (
     <div
       className={cn(
-        'relative grow max-w-2xl max-h-[90vh] overflow-y-auto rounded-lg p-6 lg:p-8',
+        'relative grow max-w-xl overflow-y-auto rounded-lg p-6 lg:p-8',
         'bg-shark-50 dark:bg-shark-950',
         'shadow-lg dark:shadow-none shadow-shark-400',
         'text-shark-900 dark:text-shark-100',
@@ -33,7 +33,7 @@ export default function ModalFaq({
       aria-modal="true"
       aria-labelledby="faq-modal-title"
     >
-      <div className="flex items-center justify-between pb-4 border-b border-shark-200 dark:border-shark-800">
+      <div className="flex items-center justify-between border-shark-200 dark:border-shark-800">
         <div className="flex items-center gap-2">
           <RiQuestionLine className="text-2xl text-sinbad-500 shrink-0" />
           <h2 id="faq-modal-title" className="text-xl font-semibold">
@@ -77,20 +77,12 @@ export default function ModalFaq({
           </TabsList>
         </div>
 
-        <FaqHowItWorks />
-        <FaqLinkScanning />
-        <FaqAppleShare deviceId={deviceId} />
+        <div className="max-h-[min(60dvh,500px)] min-h-[min(60dvh,500px)] overflow-y-auto">
+          <FaqHowItWorks />
+          <FaqLinkScanning />
+          <FaqAppleShare deviceId={deviceId} />
+        </div>
       </Tabs>
-
-      <div className="mt-6 flex justify-end">
-        <button
-          type="button"
-          onClick={onClose}
-          className="px-4 py-2 rounded-md bg-sinbad-500 hover:bg-sinbad-600 text-white font-medium text-sm cursor-pointer transition-colors"
-        >
-          Got it
-        </button>
-      </div>
     </div>
   )
 }

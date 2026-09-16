@@ -13,13 +13,7 @@ export function FaqLinkScanning({
   className,
 }: FaqLinkScanningProps) {
   return (
-    <TabsContent
-      value={value}
-      className={cn(
-        'mt-4 space-y-4 text-sm text-shark-700 dark:text-shark-300 leading-relaxed focus-visible:outline-none',
-        className,
-      )}
-    >
+    <TabsContent value={value}>
       <p>
         LSavr allows you to quickly capture and save links by using your
         device&apos;s camera or uploading an image. Privacy is fundamental to
