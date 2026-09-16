@@ -89,7 +89,7 @@ export default function ModalScanQR({
   const handleRetake = useCallback(() => {
     clearCameraObjectUrl()
     resetScan(resumeCamera)
-  }, [resetScan, resumeCamera])
+  }, [resetScan, resumeCamera, clearCameraObjectUrl])
 
   // Clipboard paste listener
   useEffect(() => {
