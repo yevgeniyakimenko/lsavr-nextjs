@@ -3,20 +3,11 @@
 import { FaApple, FaRegSave } from 'react-icons/fa'
 import { FaPlus } from 'react-icons/fa6'
 import NavigationIconButton from '@/_components/NavigationIconButton'
+import { MAX_LINKS } from '@/_lib/constants'
 import { cn } from '@/_lib/utils'
 import { useIsAppleDevice } from '@/_lib/utils/device'
+import { exportLinksToTsv } from '@/_lib/utils/export'
 import type Link from '@/_types/Link'
-
-function escapeTsvField(value: string | undefined): string {
-  if (!value) return '""'
-  let sanitized = value
-  // Neutralize CSV/Spreadsheet formula injection (including leading whitespace/control chars)
-  if (/^[\s\t\r\n]*[=+@\-|%]/.test(sanitized)) {
-    sanitized = `'${sanitized}`
-  }
-  // Escape double quotes by doubling them
-  return `"${sanitized.replaceAll('"', '""')}"`
-}
 
 export default function Navigation({
   links,
@@ -31,6 +22,7 @@ export default function Navigation({
 
   return (
     <nav
+      aria-label="Main Navigation"
       className={cn(
         'sticky top-0 z-10 grid grid-cols-3 w-full px-4 py-4',
         'lg:w-250 lg:rounded-b-lg lg:px-6 lg:pb-5.5 lg:pt-5',
@@ -48,6 +40,7 @@ export default function Navigation({
         <NavigationIconButton
           title="Add a new link"
           classes="p-3"
+          disabled={links.length >= MAX_LINKS}
           onClick={onAddLinkClick}
         >
           <FaPlus className="text-shark-950 dark:text-shark-50" size={18} />
@@ -55,7 +48,13 @@ export default function Navigation({
       </div>
 
       <div className="self-center place-self-end flex items-center gap-x-3">
-        <span className="text-xs text-neutral-500">{links.length}/50</span>
+        <span
+          role="status"
+          aria-label={`Link count: ${links.length} of ${MAX_LINKS}`}
+          className="text-xs text-neutral-500"
+        >
+          {links.length}/{MAX_LINKS}
+        </span>
         {isApple && onAppleShortcutClick && (
           <NavigationIconButton
             title="Setup Apple Shortcuts share"
@@ -68,36 +67,12 @@ export default function Navigation({
         <NavigationIconButton
           title="Save all links as a tab-separated CSV table"
           classes="p-2"
-          onClick={handleCopy}
+          disabled={links.length === 0}
+          onClick={() => exportLinksToTsv(links)}
         >
           <FaRegSave className="text-shark-950 dark:text-shark-50" size={16} />
         </NavigationIconButton>
       </div>
     </nav>
   )
-
-  function handleCopy() {
-    const delimiter = '\t'
-    let csvData = `Link${delimiter}Description\n`
-    links.forEach((link) => {
-      csvData += `${escapeTsvField(link.link)}${delimiter}${escapeTsvField(link.description)}\n`
-    })
-
-    const blob = new Blob([csvData], {
-      type: 'text/tab-separated-values;charset=utf-8;',
-    })
-    const url = window.URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.style.display = 'none'
-    a.href = url
-    a.download = 'Lsavr-links.csv'
-    document.body.appendChild(a)
-    a.click()
-    setTimeout(() => {
-      if (document.body.contains(a)) {
-        document.body.removeChild(a)
-      }
-      window.URL.revokeObjectURL(url)
-    }, 100)
-  }
 }
