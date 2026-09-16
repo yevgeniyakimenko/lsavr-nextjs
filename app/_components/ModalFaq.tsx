@@ -20,7 +20,7 @@ export default function ModalFaq({
       className={cn(
         'relative grow max-w-xl overflow-y-auto rounded-lg p-6 lg:p-8',
         'bg-shark-50 dark:bg-shark-950',
-        'shadow-lg dark:shadow-none shadow-shark-400',
+        'shadow-lg dark:shadow-none shadow-shark-950',
         'text-shark-900 dark:text-shark-100',
         'border border-shark-200 dark:border-shark-800',
       )}
