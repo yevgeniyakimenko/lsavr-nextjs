@@ -60,8 +60,9 @@ export function FaqTechnologies({
           Tailwind CSS
         </a>
         , providing a responsive interface with comprehensive light and dark
-        theme support. Interactive dialogs and tabs are built upon headless,
-        accessible primitives from{' '}
+        theme support that automatically switches to match your device&apos;s
+        system preferences. Interactive dialogs and tabs are built upon
+        headless, accessible primitives from{' '}
         <a
           href="https://www.radix-ui.com/"
           target="_blank"
