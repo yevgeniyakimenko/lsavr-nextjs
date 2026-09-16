@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import isUrl from '@/_lib/utils/isUrl'
 import {
   cleanCandidateUrl,
+  isCommonNonDomainFile,
   isSchemelessDomain,
   normalizeScannedLink,
 } from './pipeline'
@@ -143,6 +144,48 @@ describe('pipeline link scanning helpers', () => {
       it('strips outer enclosing brackets while preserving balanced inner brackets', () => {
         expect(cleanCandidateUrl('[https://example.com/item[1]]')).toBe(
           'https://example.com/item[1]',
+        )
+      })
+
+      it('strips enclosing quotes inside parentheses and brackets', () => {
+        expect(cleanCandidateUrl('("https://example.com")')).toBe(
+          'https://example.com',
+        )
+        expect(cleanCandidateUrl("('https://example.com')")).toBe(
+          'https://example.com',
+        )
+        expect(cleanCandidateUrl('["https://example.com"]')).toBe(
+          'https://example.com',
+        )
+        expect(cleanCandidateUrl("['https://example.com']")).toBe(
+          'https://example.com',
+        )
+        expect(cleanCandidateUrl('("https://example.com/foo.")')).toBe(
+          'https://example.com/foo',
+        )
+        expect(cleanCandidateUrl('{https://example.com}')).toBe(
+          'https://example.com',
+        )
+        expect(cleanCandidateUrl('{"https://example.com"}')).toBe(
+          'https://example.com',
+        )
+      })
+
+      it('strips typographic quotes and guillemets', () => {
+        expect(cleanCandidateUrl('“https://example.com”')).toBe(
+          'https://example.com',
+        )
+        expect(cleanCandidateUrl('‘https://example.com’')).toBe(
+          'https://example.com',
+        )
+        expect(cleanCandidateUrl('«https://example.com»')).toBe(
+          'https://example.com',
+        )
+        expect(cleanCandidateUrl('‹https://example.com›')).toBe(
+          'https://example.com',
+        )
+        expect(cleanCandidateUrl('“https://example.com/foo.”')).toBe(
+          'https://example.com/foo',
         )
       })
 
@@ -548,6 +591,232 @@ describe('pipeline link scanning helpers', () => {
           normalizeScannedLink('Check out (www.example.com) for updates'),
         ).toBe('https://www.example.com')
       })
+
+      it('ignores common non-domain filenames without path in multi-word text', () => {
+        expect(
+          normalizeScannedLink('Run node main.js to start server'),
+        ).toBeNull()
+        expect(
+          normalizeScannedLink('Please review package.json before committing'),
+        ).toBeNull()
+        expect(
+          normalizeScannedLink('Edit style.css or README.md in the repo'),
+        ).toBeNull()
+        expect(
+          normalizeScannedLink('Please find attached invoice.pdf for details'),
+        ).toBeNull()
+        expect(
+          normalizeScannedLink('Review quarterly report.docx in the folder'),
+        ).toBeNull()
+        expect(
+          normalizeScannedLink('Execute script.py or setup.sh now'),
+        ).toBeNull()
+      })
+
+      it('ignores common non-domain filenames without path as isolated tokens', () => {
+        expect(normalizeScannedLink('main.js')).toBeNull()
+        expect(normalizeScannedLink('package.json')).toBeNull()
+        expect(normalizeScannedLink('README.md')).toBeNull()
+        expect(normalizeScannedLink('style.css')).toBeNull()
+        expect(normalizeScannedLink('index.html')).toBeNull()
+        expect(normalizeScannedLink('invoice.pdf')).toBeNull()
+        expect(normalizeScannedLink('report.docx')).toBeNull()
+        expect(normalizeScannedLink('data.xlsx')).toBeNull()
+        expect(normalizeScannedLink('script.py')).toBeNull()
+        expect(normalizeScannedLink('setup.sh')).toBeNull()
+        expect(normalizeScannedLink('main.go')).toBeNull()
+        expect(normalizeScannedLink('main.rs')).toBeNull()
+        expect(normalizeScannedLink('Cargo.lock')).toBeNull()
+        expect(normalizeScannedLink('Cargo.toml')).toBeNull()
+        expect(normalizeScannedLink('config.ini')).toBeNull()
+        expect(normalizeScannedLink('App.vue')).toBeNull()
+        expect(normalizeScannedLink('module.wasm')).toBeNull()
+        expect(normalizeScannedLink('main.js/foo')).toBeNull()
+        expect(normalizeScannedLink('script.py/run')).toBeNull()
+      })
+
+      it('correctly extracts schemeless domain when preceded by non-domain filenames', () => {
+        expect(
+          normalizeScannedLink(
+            'Check main.js or visit docs.example.com/start for setup',
+          ),
+        ).toBe('https://docs.example.com/start')
+        expect(
+          normalizeScannedLink(
+            'Inspect package.json and visit github.com/facebook/react',
+          ),
+        ).toBe('https://github.com/facebook/react')
+      })
+
+      it('preserves URLs containing filenames when a path is present', () => {
+        expect(
+          normalizeScannedLink('Download assets from example.com/style.css'),
+        ).toBe('https://example.com/style.css')
+        expect(
+          normalizeScannedLink(
+            'Check the schema at https://example.com/config.json',
+          ),
+        ).toBe('https://example.com/config.json')
+      })
+
+      it('recognizes developer .sh domains and multi-level ccSLD domains', () => {
+        expect(normalizeScannedLink('brew.sh')).toBe('https://brew.sh')
+        expect(normalizeScannedLink('Install from bun.sh today')).toBe(
+          'https://bun.sh',
+        )
+        expect(normalizeScannedLink('senado.gov.py')).toBe(
+          'https://senado.gov.py',
+        )
+        expect(
+          normalizeScannedLink('Visit senado.gov.py for legislation'),
+        ).toBe('https://senado.gov.py')
+        expect(normalizeScannedLink('campus.ac.py')).toBe(
+          'https://campus.ac.py',
+        )
+        expect(normalizeScannedLink('ox.ac.uk')).toBe('https://ox.ac.uk')
+      })
+
+      it('normalizes links enclosed in typographic quotes or guillemets', () => {
+        expect(normalizeScannedLink('“https://example.com”')).toBe(
+          'https://example.com',
+        )
+        expect(normalizeScannedLink('‘https://example.com’')).toBe(
+          'https://example.com',
+        )
+        expect(normalizeScannedLink('«https://example.com»')).toBe(
+          'https://example.com',
+        )
+        expect(normalizeScannedLink('“example.com”')).toBe(
+          'https://example.com',
+        )
+      })
+
+      it('strips trailing sentence question marks while preserving URL query parameters', () => {
+        expect(normalizeScannedLink('Have you seen (example.com)?')).toBe(
+          'https://example.com',
+        )
+        expect(normalizeScannedLink('Did you check https://example.com?')).toBe(
+          'https://example.com',
+        )
+        expect(
+          normalizeScannedLink('Have you visited https://example.com/faq?'),
+        ).toBe('https://example.com/faq')
+        expect(normalizeScannedLink('Visit https://example.com?foo=bar')).toBe(
+          'https://example.com?foo=bar',
+        )
+        expect(
+          normalizeScannedLink('Visit https://example.com/search?q=test?'),
+        ).toBe('https://example.com/search?q=test')
+      })
+
+      it('normalizes links enclosed in Spanish inverted punctuation', () => {
+        expect(normalizeScannedLink('¿example.com?')).toBe(
+          'https://example.com',
+        )
+        expect(normalizeScannedLink('¡example.com!')).toBe(
+          'https://example.com',
+        )
+        expect(normalizeScannedLink('¿https://example.com/start?')).toBe(
+          'https://example.com/start',
+        )
+        expect(normalizeScannedLink('¡https://example.com/promo!')).toBe(
+          'https://example.com/promo',
+        )
+      })
+
+      it('normalizes links enclosed in East Asian and fullwidth punctuation and brackets', () => {
+        expect(normalizeScannedLink('https://example.com。')).toBe(
+          'https://example.com',
+        )
+        expect(normalizeScannedLink('「https://example.com」')).toBe(
+          'https://example.com',
+        )
+        expect(normalizeScannedLink('【https://example.com】')).toBe(
+          'https://example.com',
+        )
+        expect(normalizeScannedLink('（https://example.com）')).toBe(
+          'https://example.com',
+        )
+        expect(normalizeScannedLink('「example.com」')).toBe(
+          'https://example.com',
+        )
+        expect(
+          normalizeScannedLink(
+            '詳しくは「https://example.com/help」をご覧ください。',
+          ),
+        ).toBe('https://example.com/help')
+      })
+
+      it('ignores sentence boundaries missing spaces in multi-word OCR text', () => {
+        expect(
+          normalizeScannedLink('Here is our review.Next we will discuss'),
+        ).toBeNull()
+        expect(
+          normalizeScannedLink('Hello John.Doe welcome to the team'),
+        ).toBeNull()
+        expect(
+          normalizeScannedLink('The deployment is done.Please verify in prod'),
+        ).toBeNull()
+      })
+
+      it('normalizes .cc domains and allows arduino.cc', () => {
+        expect(normalizeScannedLink('arduino.cc')).toBe('https://arduino.cc')
+        expect(
+          normalizeScannedLink('Visit arduino.cc for hardware documentation'),
+        ).toBe('https://arduino.cc')
+      })
+    })
+
+    describe('isCommonNonDomainFile', () => {
+      it('identifies common file extensions without paths as non-domains', () => {
+        expect(isCommonNonDomainFile('main.js')).toBe(true)
+        expect(isCommonNonDomainFile('package.json')).toBe(true)
+        expect(isCommonNonDomainFile('README.md')).toBe(true)
+        expect(isCommonNonDomainFile('style.css')).toBe(true)
+        expect(isCommonNonDomainFile('index.html')).toBe(true)
+        expect(isCommonNonDomainFile('invoice.pdf')).toBe(true)
+        expect(isCommonNonDomainFile('report.docx')).toBe(true)
+        expect(isCommonNonDomainFile('data.xlsx')).toBe(true)
+        expect(isCommonNonDomainFile('script.py')).toBe(true)
+        expect(isCommonNonDomainFile('install.sh')).toBe(true)
+        expect(isCommonNonDomainFile('query.sql')).toBe(true)
+        expect(isCommonNonDomainFile('installer.exe')).toBe(true)
+      })
+
+      it('returns false for developer .sh domains in allowlist', () => {
+        expect(isCommonNonDomainFile('brew.sh')).toBe(false)
+        expect(isCommonNonDomainFile('bun.sh')).toBe(false)
+        expect(isCommonNonDomainFile('ohmyz.sh')).toBe(false)
+      })
+
+      it('returns false for multi-level country-code domains', () => {
+        expect(isCommonNonDomainFile('senado.gov.py')).toBe(false)
+        expect(isCommonNonDomainFile('news.com.py')).toBe(false)
+        expect(isCommonNonDomainFile('campus.ac.py')).toBe(false)
+      })
+
+      it('handles tokens with paths correctly: files with subpaths return true, web domains with paths return false', () => {
+        expect(isCommonNonDomainFile('example.com/main.js')).toBe(false)
+        expect(isCommonNonDomainFile('site.org/assets/style.css')).toBe(false)
+        expect(isCommonNonDomainFile('main.js/subpath')).toBe(true)
+        expect(isCommonNonDomainFile('script.py/run')).toBe(true)
+      })
+
+      it('identifies new developer extensions as non-domains', () => {
+        expect(isCommonNonDomainFile('main.go')).toBe(true)
+        expect(isCommonNonDomainFile('main.rs')).toBe(true)
+        expect(isCommonNonDomainFile('Cargo.lock')).toBe(true)
+        expect(isCommonNonDomainFile('Cargo.toml')).toBe(true)
+        expect(isCommonNonDomainFile('config.ini')).toBe(true)
+        expect(isCommonNonDomainFile('App.vue')).toBe(true)
+        expect(isCommonNonDomainFile('module.wasm')).toBe(true)
+      })
+
+      it('returns false for standard web domains', () => {
+        expect(isCommonNonDomainFile('example.com')).toBe(false)
+        expect(isCommonNonDomainFile('docs.google.com')).toBe(false)
+        expect(isCommonNonDomainFile('github.io')).toBe(false)
+      })
     })
 
     describe('Invalid inputs and edge cases', () => {
@@ -673,11 +942,14 @@ describe('pipeline link scanning helpers', () => {
 
       it('normalizes schemeless domains by prepending https://', () => {
         fc.assert(
-          fc.property(fc.domain(), (domain) => {
-            const normalized = normalizeScannedLink(domain)
-            expect(normalized).toBe(`https://${domain}`)
-            expect(isUrl(normalized)).toBe(true)
-          }),
+          fc.property(
+            fc.domain().filter((domain) => !isCommonNonDomainFile(domain)),
+            (domain) => {
+              const normalized = normalizeScannedLink(domain)
+              expect(normalized).toBe(`https://${domain}`)
+              expect(isUrl(normalized)).toBe(true)
+            },
+          ),
           { numRuns: 200 },
         )
       })
