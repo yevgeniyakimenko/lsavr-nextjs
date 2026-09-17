@@ -112,10 +112,25 @@ export function useCameraStream() {
           {
             fps: 10,
             qrbox: (viewfinderWidth: number, viewfinderHeight: number) => {
-              const minEdgePercentage = 0.7
-              const minEdgeSize = Math.min(viewfinderWidth, viewfinderHeight)
-              const qrboxSize = Math.floor(minEdgeSize * minEdgePercentage)
-              return { width: qrboxSize, height: qrboxSize }
+              const isSm =
+                (typeof window !== 'undefined' && window.innerWidth >= 640) ||
+                viewfinderWidth >= 400
+              const edgeInset = isSm ? 32 : 24
+              const maxAllowedInsetX = Math.max(
+                12,
+                Math.floor((viewfinderWidth - 50) / 2),
+              )
+              const maxAllowedInsetY = Math.max(
+                12,
+                Math.floor((viewfinderHeight - 50) / 2),
+              )
+              const insetX = Math.min(edgeInset, maxAllowedInsetX)
+              const insetY = Math.min(edgeInset, maxAllowedInsetY)
+
+              return {
+                width: Math.max(50, viewfinderWidth - insetX * 2),
+                height: Math.max(50, viewfinderHeight - insetY * 2),
+              }
             },
             aspectRatio: 1.0,
           },

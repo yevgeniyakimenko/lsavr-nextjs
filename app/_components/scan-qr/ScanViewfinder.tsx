@@ -1,7 +1,6 @@
 import type React from 'react'
 import { cn } from '@/_lib/utils'
 import {
-  CameraCornerReticles,
   CameraErrorOverlay,
   CameraLoadingOverlay,
   DragDropOverlay,
@@ -78,11 +77,6 @@ export function ScanViewfinder({
       {/* Camera Loading Spinner */}
       {isCameraLoading && !cameraError && scanState === 'idle' && (
         <CameraLoadingOverlay />
-      )}
-
-      {/* Viewfinder Framing Corner Reticles (Idle state) */}
-      {scanState === 'idle' && !cameraError && !isCameraLoading && (
-        <CameraCornerReticles />
       )}
 
       {/* Frozen Frame Preview (Analyzing, Success, Not Found) */}

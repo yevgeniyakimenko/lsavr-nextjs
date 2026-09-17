@@ -19,21 +19,6 @@ export function CameraLoadingOverlay() {
   )
 }
 
-export function CameraCornerReticles() {
-  return (
-    <div className="pointer-events-none absolute inset-6 sm:inset-8 flex flex-col justify-between z-5">
-      <div className="flex justify-between">
-        <div className="w-6 h-6 border-t-2 border-l-2 border-white/80 rounded-tl-sm shadow-xs" />
-        <div className="w-6 h-6 border-t-2 border-r-2 border-white/80 rounded-tr-sm shadow-xs" />
-      </div>
-      <div className="flex justify-between">
-        <div className="w-6 h-6 border-b-2 border-l-2 border-white/80 rounded-bl-sm shadow-xs" />
-        <div className="w-6 h-6 border-b-2 border-r-2 border-white/80 rounded-br-sm shadow-xs" />
-      </div>
-    </div>
-  )
-}
-
 export function DragDropOverlay() {
   return (
     <div className="absolute inset-0 bg-sinbad-950/90 border-2 border-dashed border-sinbad-400 flex flex-col items-center justify-center text-white z-35 backdrop-blur-xs">
