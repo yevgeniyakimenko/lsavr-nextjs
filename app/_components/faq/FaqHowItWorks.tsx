@@ -30,6 +30,12 @@ export function FaqHowItWorks({
         setting up one-tap sharing.
       </p>
       <p>
+        Need to quickly beam a link to a phone, tablet, or guest device? Each
+        saved link features a QR code button. Clicking it instantly displays the
+        link as a scannable QR code on your screen, allowing anyone nearby to
+        open the URL with their camera without typing or pairing devices.
+      </p>
+      <p>
         Home routers are occasionally reassigned a new IP address by internet
         service providers. To prevent an occasional change of your home
         router&apos;s IP address from disrupting access to your links, LSavr
