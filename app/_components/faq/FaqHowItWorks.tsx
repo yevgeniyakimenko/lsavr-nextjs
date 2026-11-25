@@ -13,6 +13,8 @@ export function FaqHowItWorks({
   value = 'how-it-works',
   links = [],
 }: FaqHowItWorksProps) {
+  const hasLinks = links.length > 0
+
   return (
     <TabsContent value={value}>
       <p>
@@ -52,23 +54,16 @@ export function FaqHowItWorks({
         Because LSavr does not require user accounts, your links reside with
         your local network session. If you ever want to preserve a personal copy
         or import your collection into a spreadsheet like Excel or Google
-        Sheets, you can export them. To download your links as a tab-separated
-        table,{' '}
+        Sheets, you can export them:{' '}
         <button
           type="button"
           onClick={() => exportLinksToTsv(links)}
-          disabled={links.length === 0}
-          title={
-            links.length === 0
-              ? 'No links to export'
-              : 'Save all links as a tab-separated CSV table'
-          }
-          aria-label="Save all links as a tab-separated CSV table"
-          className="text-sinbad-600 dark:text-sinbad-400 underline hover:text-sinbad-700 dark:hover:text-sinbad-300 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+          disabled={!hasLinks}
+          className="text-sinbad-600 dark:text-sinbad-400 underline hover:text-sinbad-700 dark:hover:text-sinbad-300 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:text-sinbad-600 dark:disabled:hover:text-sinbad-400"
         >
-          click here
+          download your links as a tab-separated table
         </button>
-        .
+        {hasLinks ? '.' : ' (no links to export yet).'}
       </p>
     </TabsContent>
   )
