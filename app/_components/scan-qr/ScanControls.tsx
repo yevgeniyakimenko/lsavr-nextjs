@@ -112,7 +112,7 @@ export function ScanControls({
             name="camera"
             value={cameraToUse}
             onValueChange={onCameraChange}
-            className="flex flex-wrap gap-x-3 gap-y-1"
+            className="flex flex-wrap gap-x-3 gap-y-2"
           >
             {cameraList.map((camera) => (
               <div key={camera.id} className="flex items-center space-x-1.5">

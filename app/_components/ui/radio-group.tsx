@@ -28,13 +28,16 @@ const RadioGroupItem = React.forwardRef<
     <RadioGroupPrimitive.Item
       ref={ref}
       className={cn(
-        'aspect-square h-4 w-4 rounded-full border border-gray-900 text-gray-900 shadow-sm focus:outline-hidden focus-visible:ring-1 focus-visible:ring-gray-950 disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-50 dark:text-gray-50 dark:focus-visible:ring-gray-300',
+        // `peer` lets a following Label pick up the disabled state via peer-disabled:*
+        'peer relative aspect-square size-4 shrink-0 cursor-pointer rounded-full border border-shark-900 text-shark-900 shadow-sm transition-[border-color] hover:border-shark-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-shark-950 disabled:cursor-not-allowed disabled:opacity-50 dark:border-shark-50 dark:text-shark-50 dark:hover:border-shark-300 dark:focus-visible:outline-shark-300',
+        // Invisible hit area expands the control to a 24px target (WCAG 2.5.8) without changing its look: the 14px padding box (16px minus the 1px border) plus 5px on each side
+        'after:absolute after:-inset-[5px] after:rounded-full',
         className,
       )}
       {...props}
     >
       <RadioGroupPrimitive.Indicator className="flex items-center justify-center">
-        <CheckIcon className="h-3.5 w-3.5 fill-primary" />
+        <CheckIcon aria-hidden="true" className="size-3.5" />
       </RadioGroupPrimitive.Indicator>
     </RadioGroupPrimitive.Item>
   )
