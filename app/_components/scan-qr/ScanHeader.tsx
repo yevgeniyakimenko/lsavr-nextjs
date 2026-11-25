@@ -12,15 +12,20 @@ export function ScanHeader({
   cameraError,
 }: ScanHeaderProps) {
   let subtitle = 'Frame the QR code or link and tap Snap'
+  // Only outcomes are announced; interim "Reading…"/"Loading…" steps would be noise.
+  let announcement = ''
 
   if (scanState === 'analyzing') {
     subtitle = analyzingStatus
   } else if (scanState === 'success') {
     subtitle = 'Link detected successfully'
+    announcement = subtitle
   } else if (scanState === 'not_found') {
     subtitle = 'No link detected in image'
+    announcement = subtitle
   } else if (cameraError) {
     subtitle = cameraError
+    announcement = subtitle
   }
 
   return (
@@ -28,8 +33,12 @@ export function ScanHeader({
       <h2 className="text-base font-semibold text-shark-900 dark:text-shark-100">
         Scan link
       </h2>
-      <p className="text-xs text-shark-500 dark:text-shark-400 mt-0.5">
+      <p className="text-xs text-shark-600 dark:text-shark-400 mt-0.5">
         {subtitle}
+      </p>
+      {/* Always mounted so screen readers pick up changes to its content */}
+      <p role="status" className="sr-only">
+        {announcement}
       </p>
     </div>
   )

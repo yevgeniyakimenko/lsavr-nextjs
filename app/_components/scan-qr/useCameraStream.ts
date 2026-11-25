@@ -68,7 +68,12 @@ export function useCameraStream() {
         }
 
         setCameraList(cameras)
-        const savedCameraId = window.localStorage.getItem('camera')
+        let savedCameraId: string | null = null
+        try {
+          savedCameraId = window.localStorage.getItem('camera')
+        } catch {
+          // Storage can be unavailable (private mode, blocked site data).
+        }
         const preferredCamera =
           cameras.find((c) => c.id === savedCameraId)?.id || cameras[0].id
 
@@ -216,7 +221,11 @@ export function useCameraStream() {
 
   const selectCamera = useCallback((cameraId: string) => {
     setCameraToUse(cameraId)
-    window.localStorage.setItem('camera', cameraId)
+    try {
+      window.localStorage.setItem('camera', cameraId)
+    } catch {
+      // Storage can be unavailable; the choice still applies for this session.
+    }
   }, [])
 
   return {

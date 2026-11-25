@@ -50,8 +50,9 @@ export function ScanViewfinder({
   onRetake,
 }: ScanViewfinderProps) {
   return (
-    <section
-      aria-label="Camera viewfinder and image drop target"
+    // Plain container: a labeled <section> would add a region landmark inside the dialog.
+    // biome-ignore lint/a11y/noStaticElementInteractions: drop target only; "Select image" and paste are the keyboard equivalents
+    <div
       className={cn(
         'relative w-full h-80 sm:h-90 max-w-md mx-auto flex justify-center items-center overflow-hidden rounded-xl',
         'border-2 bg-black transition-colors',
@@ -84,7 +85,7 @@ export function ScanViewfinder({
         // biome-ignore lint/performance/noImgElement: In-memory dynamic blob preview
         <img
           src={frozenPreviewUrl}
-          alt="Captured frame"
+          alt="Scanned content"
           className="absolute inset-0 w-full h-full object-contain bg-black z-10"
         />
       )}
@@ -126,6 +127,6 @@ export function ScanViewfinder({
       {scanState === 'not_found' && (
         <ScanNotFoundOverlay scanResult={scanResult} onRetake={onRetake} />
       )}
-    </section>
+    </div>
   )
 }
