@@ -33,6 +33,14 @@ function createMockNavigator(options: MockNavigatorOptions = {}): Navigator {
   return options as unknown as Navigator
 }
 
+function AppleComponent() {
+  return useIsAppleDevice() ? 'apple' : 'non-apple'
+}
+
+function IosComponent() {
+  return useIsIos() ? 'ios' : 'non-ios'
+}
+
 describe('device hooks', () => {
   it('returns false in server/node environment without crashing', () => {
     // In node environment, window is undefined
@@ -41,12 +49,6 @@ describe('device hooks', () => {
   })
 
   it('renders false during server-side rendering snapshot', () => {
-    function AppleComponent() {
-      return useIsAppleDevice() ? 'apple' : 'non-apple'
-    }
-    function IosComponent() {
-      return useIsIos() ? 'ios' : 'non-ios'
-    }
     expect(
       ReactDOMServer.renderToString(React.createElement(AppleComponent)),
     ).toBe('non-apple')
