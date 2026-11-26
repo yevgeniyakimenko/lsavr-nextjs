@@ -3,45 +3,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { FaCheck, FaCopy, FaTimes } from 'react-icons/fa'
 import { TabsContent } from '@/_components/ui/tabs'
+import { copyText } from '@/_lib/clipboard'
 import { LSAVR_DEVICE_ID } from '@/_lib/constants'
 import { cn } from '@/_lib/utils'
 
 export interface FaqAppleShareProps {
   deviceId?: string
   value?: string
-}
-
-/**
- * Last-resort copy for non-secure contexts (plain HTTP on the local LAN),
- * where `navigator.clipboard` is unavailable. Must run synchronously inside
- * the click handler.
- */
-function legacyCopy(text: string): boolean {
-  const previousFocus = document.activeElement as HTMLElement | null
-  const field = Object.assign(document.createElement('textarea'), {
-    value: text,
-  })
-  field.setAttribute('readonly', '')
-  field.style.cssText = 'position:fixed;inset-block-start:0;opacity:0'
-  document.body.append(field)
-  field.select()
-  try {
-    return document.execCommand('copy')
-  } finally {
-    field.remove()
-    // Selecting the temporary field moves focus; restore it to the button.
-    previousFocus?.focus({ preventScroll: true })
-  }
-}
-
-async function copyText(text: string): Promise<boolean> {
-  if (!navigator.clipboard?.writeText) return legacyCopy(text)
-  try {
-    await navigator.clipboard.writeText(text)
-    return true
-  } catch {
-    return legacyCopy(text)
-  }
 }
 
 // VoiceOver skips a message identical to the previous one from the same
