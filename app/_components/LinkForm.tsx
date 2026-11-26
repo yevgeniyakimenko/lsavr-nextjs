@@ -156,20 +156,20 @@ export default function LinkForm({
         )}
       >
         {/* Names the surrounding <dialog> (see ModalBackground) */}
-        <h1 id={LINK_FORM_TITLE_ID} className='sr-only'>
+        <h1 id={LINK_FORM_TITLE_ID} className="sr-only">
           {title}
         </h1>
 
         <form
           noValidate
-          className='grid grid-cols-[1fr_auto] gap-x-4'
+          className="grid grid-cols-[1fr_auto] gap-x-4"
           onSubmit={handleSubmit}
         >
-          <label htmlFor='link' className='col-span-2 font-medium mb-2.5'>
+          <label htmlFor="link" className="col-span-2 font-medium mb-2.5">
             Link{' '}
             <span
-              aria-hidden='true'
-              className='font-normal text-shark-600 dark:text-shark-400'
+              aria-hidden="true"
+              className="font-normal text-shark-600 dark:text-shark-400"
             >
               (required)
             </span>
@@ -177,19 +177,19 @@ export default function LinkForm({
 
           <input
             ref={linkInputRef}
-            type='url'
-            name='link'
-            id='link'
-            placeholder='Your link here'
+            type="url"
+            name="link"
+            id="link"
+            placeholder="Your link here"
             maxLength={2048}
             required
             value={link}
             // Read-only rather than disabled keeps focus here if saving fails
             readOnly={isLoading}
             spellCheck={false}
-            autoCorrect='off'
-            autoCapitalize='none'
-            enterKeyHint='done'
+            autoCorrect="off"
+            autoCapitalize="none"
+            enterKeyHint="done"
             aria-invalid={showLinkError}
             aria-describedby={showLinkError ? errorId : undefined}
             data-autofocus
@@ -202,57 +202,57 @@ export default function LinkForm({
           />
 
           {/* Follows the link field in the DOM so the tab order matches the layout */}
-          <div className='col-start-2 flex gap-x-4'>
+          <div className="col-start-2 flex gap-x-4">
             {isValidUrl && (
               <button
                 className={actionButtonClasses}
-                type='button'
+                type="button"
                 disabled={isLoading}
                 onClick={() => {
                   onLinkChange(cleanTrackingParams(link))
                 }}
-                title='Clean up the link'
-                aria-label='Clean up the link'
+                title="Clean up the link"
+                aria-label="Clean up the link"
               >
                 <FaBroom
-                  aria-hidden='true'
+                  aria-hidden="true"
                   size={18}
-                  className='text-black dark:text-shark-50'
+                  className="text-black dark:text-shark-50"
                 />
               </button>
             )}
 
             <button
               className={actionButtonClasses}
-              type='button'
+              type="button"
               disabled={isLoading}
               onClick={() => {
                 setStartCamera(true)
               }}
-              title='Scan link (camera / image)'
-              aria-label='Scan link (camera / image)'
+              title="Scan link (camera / image)"
+              aria-label="Scan link (camera / image)"
             >
               <BsUpcScan
-                aria-hidden='true'
+                aria-hidden="true"
                 size={18}
-                className='text-black dark:text-shark-50'
+                className="text-black dark:text-shark-50"
               />
             </button>
           </div>
 
           {/* Space stays reserved so a blur-time error does not move the Save
               button between mousedown and mouseup and lose the click */}
-          <div className='col-span-2 min-h-11 pt-1 text-sm'>
+          <div className="col-span-2 min-h-11 pt-1 text-sm">
             {showLinkError && (
               <p
                 id={errorId}
-                className='flex items-start gap-x-1 text-red-700 dark:text-red-400'
+                className="flex items-start gap-x-1 text-red-700 dark:text-red-400"
               >
                 <RiErrorWarningFill
-                  role='img'
-                  aria-label='Error'
+                  role="img"
+                  aria-label="Error"
                   size={16}
-                  className='shrink-0 mt-0.5'
+                  className="shrink-0 mt-0.5"
                 />
                 {linkError}
               </p>
@@ -260,16 +260,16 @@ export default function LinkForm({
           </div>
 
           <label
-            htmlFor='description'
-            className='col-span-2 font-medium mt-1 mb-2.5'
+            htmlFor="description"
+            className="col-span-2 font-medium mt-1 mb-2.5"
           >
             Description
           </label>
 
           <textarea
-            name='description'
-            id='description'
-            placeholder='Add your description for the link'
+            name="description"
+            id="description"
+            placeholder="Add your description for the link"
             maxLength={512}
             value={description}
             readOnly={isLoading}
@@ -277,9 +277,9 @@ export default function LinkForm({
             onChange={(e) => onDescriptionChange(e.target.value)}
           />
 
-          <div className='col-span-2 flex justify-center mt-5'>
+          <div className="col-span-2 flex justify-center mt-5">
             <button
-              type='submit'
+              type="submit"
               // aria-disabled rather than disabled keeps focus on the button if
               // saving fails; handleSubmit ignores submissions while loading
               aria-disabled={isLoading || undefined}
@@ -301,7 +301,7 @@ export default function LinkForm({
             >
               {isLoading && (
                 <RiLoader4Line
-                  aria-hidden='true'
+                  aria-hidden="true"
                   className={cn(spinner, '-ml-0.5 shrink-0')}
                   size={20}
                 />
@@ -312,18 +312,18 @@ export default function LinkForm({
 
           {/* Indeterminate progress exposes the busy state without a noisy live region */}
           {isLoading && (
-            <progress aria-label='Saving link' className='sr-only' />
+            <progress aria-label="Saving link" className="sr-only" />
           )}
 
           {/* Announces an error that appears when the user leaves the link field */}
-          <div aria-live='polite' className='sr-only'>
+          <div aria-live="polite" className="sr-only">
             {announcement}
           </div>
         </form>
 
-        <div className='absolute top-4 right-4 flex gap-x-4'>
+        <div className="absolute top-4 right-4 flex gap-x-4">
           <FormIconButton
-            icon='close'
+            icon="close"
             onClick={onCloseClick}
             isLoading={isLoading}
           />
