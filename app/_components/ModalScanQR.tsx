@@ -1,7 +1,7 @@
 'use client'
 
 import { type DragEvent, useCallback, useEffect, useRef, useState } from 'react'
-import FormIconButton from '@/_components/LinkFormIconButton'
+import { IoClose } from 'react-icons/io5'
 import ModalBackground from '@/_components/ModalBackground'
 import { cn } from '@/_lib/utils'
 import { ScanControls } from './scan-qr/ScanControls'
@@ -205,14 +205,25 @@ export default function ModalScanQR({
           />
         </div>
 
-        {/* Modal Close Button */}
-        <div className="absolute top-4 right-4 flex gap-x-4">
-          <FormIconButton
-            icon="close"
-            onClick={onClose}
-            isLoading={isLoading}
-          />
-        </div>
+        {/* Last in the DOM so initial focus lands on the scan controls */}
+        <button
+          type="button"
+          onClick={onClose}
+          disabled={isLoading}
+          aria-label="Close"
+          className={cn(
+            'absolute top-4 right-4 inline-flex items-center justify-center rounded-md p-2',
+            // 44px touch target, moved in so it stays clear of the subtitle
+            'pointer-coarse:top-2 pointer-coarse:right-2 pointer-coarse:min-w-11 pointer-coarse:min-h-11',
+            'text-shark-600 dark:text-shark-300',
+            'enabled:cursor-pointer enabled:hover:bg-shark-200 enabled:hover:text-shark-900',
+            'dark:enabled:hover:bg-shark-800 dark:enabled:hover:text-shark-100',
+            'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-shark-950 dark:focus-visible:outline-shark-300',
+            'disabled:cursor-not-allowed disabled:opacity-50',
+          )}
+        >
+          <IoClose aria-hidden="true" size={18} />
+        </button>
       </div>
     </ModalBackground>
   )

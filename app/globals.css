@@ -118,3 +118,75 @@
     --background-end-rgb: 0, 0, 0;
   }
 }
+
+/*
+  Horizontal scroller that fades each edge with more content beyond it, sized
+  by a scroll-driven animation on its own scroll position. Where scroll-driven
+  animations are unsupported, the fades never show, so keep a thin scrollbar
+  as the scrollability hint instead of hiding it.
+*/
+@property --fade-start {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --fade-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@keyframes reveal-fade-start {
+  to {
+    --fade-start: var(--fade-size);
+  }
+}
+
+@keyframes hide-fade-end {
+  from {
+    --fade-end: var(--fade-size);
+  }
+}
+
+@utility scroll-fade-x {
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-shark-300) transparent;
+
+  @media (prefers-color-scheme: dark) {
+    scrollbar-color: var(--color-shark-700) transparent;
+  }
+
+  @supports (animation-timeline: scroll()) {
+    --fade-size: 2rem;
+    --fade-dir: right;
+    --fade-start-pos: 0;
+    --fade-end-pos: 100%;
+    scrollbar-width: none;
+    /* Keep focused items out of the faded bands */
+    scroll-padding-inline: var(--fade-size);
+    mask:
+      linear-gradient(black, black) no-clip subtract,
+      linear-gradient(to var(--fade-dir), black, transparent)
+      var(--fade-start-pos) 0 / var(--fade-start) 100% no-repeat no-clip,
+      linear-gradient(to var(--fade-dir), transparent, black)
+      var(--fade-end-pos) 0 / var(--fade-end) 100% no-repeat no-clip;
+    /* Longhands: minifiers expand the shorthand with a 0s duration, which
+       stops a scroll-driven animation; the default auto duration is needed */
+    animation-name: reveal-fade-start, hide-fade-end;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+    animation-timeline: scroll(self inline);
+    animation-range:
+      0 var(--fade-size),
+      calc(100% - var(--fade-size)) 100%;
+
+    /* Gradient directions and mask positions are physical */
+    &:dir(rtl) {
+      --fade-dir: left;
+      --fade-start-pos: 100%;
+      --fade-end-pos: 0;
+    }
+  }
+}
