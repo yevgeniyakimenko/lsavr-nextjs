@@ -120,6 +120,159 @@
 }
 
 /*
+  Modal dialogs (ModalBackground). The backdrop fades and the panel fades and
+  scales up from slightly smaller on open; closing reverses it a little faster.
+  `overlay` and `display` transition discretely, so a closed dialog stays in
+  the top layer, still displayed, until its fade ends. Where `overlay` cannot
+  transition, `display` is not delayed either, so the dialog closes at once, as
+  before, rather than fading outside the top layer.
+*/
+@layer components {
+  .modal-dialog {
+    --modal-enter: 200ms;
+    --modal-exit: 150ms;
+    opacity: 1;
+    transition: opacity var(--modal-exit) ease-in;
+    @supports (overlay: auto) {
+      transition:
+        opacity var(--modal-exit) ease-in,
+        overlay var(--modal-exit) allow-discrete,
+        display var(--modal-exit) allow-discrete;
+    }
+
+    &:not([open]) {
+      opacity: 0;
+      /* Clicks during the fade go to the page rather than the closed dialog */
+      pointer-events: none;
+    }
+
+    &[open] {
+      transition-duration: var(--modal-enter);
+      transition-timing-function: ease-out;
+      @starting-style {
+        opacity: 0;
+      }
+    }
+
+    &::backdrop {
+      opacity: 1;
+      transition: opacity var(--modal-exit) ease-in;
+      @supports (overlay: auto) {
+        transition:
+          opacity var(--modal-exit) ease-in,
+          overlay var(--modal-exit) allow-discrete,
+          display var(--modal-exit) allow-discrete;
+      }
+    }
+    &:not([open])::backdrop {
+      opacity: 0;
+    }
+    &[open]::backdrop {
+      transition-duration: var(--modal-enter);
+      transition-timing-function: ease-out;
+      @starting-style {
+        opacity: 0;
+      }
+    }
+
+    /* The panel; a nested modal rendered beside it scales its own panel */
+    & > :not(dialog) {
+      transition: scale var(--modal-exit) ease-in;
+    }
+    &:not([open]) > :not(dialog) {
+      scale: 0.96;
+    }
+    &[open] > :not(dialog) {
+      transition: scale var(--modal-enter) cubic-bezier(0.2, 0, 0, 1);
+      @starting-style {
+        scale: 0.96;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      & > :not(dialog),
+      &:not([open]) > :not(dialog),
+      &[open] > :not(dialog) {
+        transition: none;
+        scale: none;
+      }
+    }
+  }
+
+  /*
+    Link list items (LinkList). Items present when the list first renders fade
+    up into place, staggered by --appear-delay. Items added later also grow from
+    zero height, so the items below slide down to make room; removed items fade
+    and collapse, so the items below slide up. LinkList keeps an entering or
+    exiting item's phase until its transitions finish. The negative margin
+    cancels the list's gap-y-6 while an item is collapsed: the gap above it, or
+    for the first item, which has none above, the gap below it. Under reduced
+    motion only the fades remain.
+  */
+  .link-list-item {
+    --item-duration: 250ms;
+    display: grid;
+    grid-template-rows: 1fr;
+    transition-property: opacity, translate, scale, grid-template-rows, margin;
+    transition-duration: var(--item-duration);
+    transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+    transition-delay: var(--appear-delay, 0s);
+
+    @starting-style {
+      opacity: 0;
+      translate: 0 0.5rem;
+    }
+
+    /* Lets the row shrink below its content's height */
+    & > * {
+      min-height: 0;
+    }
+
+    &[data-phase="entering"],
+    &[data-phase="exiting"] {
+      transition-delay: 0s;
+      /* Clips only while the height changes, so at rest the copy bubble can
+         overflow the item */
+      & > * {
+        overflow: clip;
+      }
+    }
+
+    --collapsed-margin-start: calc(var(--spacing) * -6);
+    --collapsed-margin-end: 0px;
+    &:first-child {
+      --collapsed-margin-start: 0px;
+      --collapsed-margin-end: calc(var(--spacing) * -6);
+    }
+
+    &[data-phase="entering"] {
+      @starting-style {
+        grid-template-rows: 0fr;
+        margin-block: var(--collapsed-margin-start) var(--collapsed-margin-end);
+      }
+    }
+
+    &[data-phase="exiting"] {
+      --item-duration: 200ms;
+      opacity: 0;
+      scale: 0.98;
+      grid-template-rows: 0fr;
+      margin-block: var(--collapsed-margin-start) var(--collapsed-margin-end);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition-property: opacity;
+
+      &[data-phase="exiting"] {
+        scale: none;
+        grid-template-rows: 1fr;
+        margin-block: 0;
+      }
+    }
+  }
+}
+
+/*
   Horizontal scroller that fades each edge with more content beyond it, sized
   by a scroll-driven animation on its own scroll position. Where scroll-driven
   animations are unsupported, the fades never show, so keep a thin scrollbar

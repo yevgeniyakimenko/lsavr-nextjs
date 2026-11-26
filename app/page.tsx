@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useState } from 'react'
+import { Fragment, useCallback, useState } from 'react'
 import DeleteDialog, {
   DELETE_DIALOG_TITLE_ID,
 } from '@/_components/LinkDeleteDialog'
@@ -13,6 +13,7 @@ import ModalFaq, { FAQ_TITLE_ID } from '@/_components/ModalFaq'
 import ModalGeneratedQR from '@/_components/ModalGeneratedQR'
 import Navigation from '@/_components/Navigation'
 import { useLinks } from '@/_hooks/useLinks'
+import { usePresence } from '@/_hooks/usePresence'
 import {
   type IncomingSharedData,
   useShareTarget,
@@ -57,6 +58,10 @@ export default function Home() {
   } = useLinks()
 
   const [modalState, setModalState] = useState<ModalState>({ type: 'closed' })
+  // The closed modal stays rendered while it fades out
+  const [shownModal, onModalExited, modalInstance] = usePresence(
+    modalState.type === 'closed' ? null : modalState,
+  )
 
   // Handle incoming shared links from Web Share Target or iOS Shortcut (?url=...)
   useShareTarget(
@@ -116,57 +121,62 @@ export default function Home() {
         )}
       </main>
 
-      {modalState.type !== 'closed' && (
+      {shownModal && (
         <ModalBackground
-          {...getModalName(modalState.type)}
+          {...getModalName(shownModal.type)}
+          open={modalState.type !== 'closed'}
           canClose={!isActionLoading}
           onClose={handleCloseModal}
+          onExited={onModalExited}
         >
-          {modalState.type === 'add' && (
-            <LinkFormModal
-              key={`add-modal-${modalState.initialLink?.link ?? 'default'}`}
-              initialLink={modalState.initialLink}
-              isEdit={false}
-              isLoading={isActionLoading}
-              onSave={handleSave}
-              onClose={handleCloseModal}
-            />
-          )}
+          {/* Remounts on reopen, so a modal reopened while fading out starts fresh */}
+          <Fragment key={modalInstance}>
+            {shownModal.type === 'add' && (
+              <LinkFormModal
+                key={`add-modal-${shownModal.initialLink?.link ?? 'default'}`}
+                initialLink={shownModal.initialLink}
+                isEdit={false}
+                isLoading={isActionLoading}
+                onSave={handleSave}
+                onClose={handleCloseModal}
+              />
+            )}
 
-          {modalState.type === 'edit' && (
-            <LinkFormModal
-              key={`edit-modal-${modalState.link.id}`}
-              initialLink={modalState.link}
-              isEdit={true}
-              isLoading={isActionLoading}
-              onSave={handleSave}
-              onClose={handleCloseModal}
-            />
-          )}
+            {shownModal.type === 'edit' && (
+              <LinkFormModal
+                key={`edit-modal-${shownModal.link.id}`}
+                initialLink={shownModal.link}
+                isEdit={true}
+                isLoading={isActionLoading}
+                onSave={handleSave}
+                onClose={handleCloseModal}
+              />
+            )}
 
-          {modalState.type === 'delete' && (
-            <DeleteDialog
-              item={modalState.link}
-              isLoading={isActionLoading}
-              onConfirm={() => handleDelete(modalState.link)}
-              onCancel={handleCloseModal}
-            />
-          )}
+            {shownModal.type === 'delete' && (
+              <DeleteDialog
+                item={shownModal.link}
+                isLoading={isActionLoading}
+                onConfirm={() => handleDelete(shownModal.link)}
+                onCancel={handleCloseModal}
+              />
+            )}
 
-          {modalState.type === 'qr' && (
-            <ModalGeneratedQR
-              text={modalState.link.link}
-              onClose={handleCloseModal}
-            />
-          )}
+            {shownModal.type === 'qr' && (
+              <ModalGeneratedQR
+                text={shownModal.link.link}
+                onClose={handleCloseModal}
+              />
+            )}
 
-          {(modalState.type === 'faq' || modalState.type === 'apple') && (
-            <ModalFaq
-              deviceId={deviceId}
-              links={links}
-              onClose={handleCloseModal}
-            />
-          )}
+            {(shownModal.type === 'faq' || shownModal.type === 'apple') && (
+              <ModalFaq
+                deviceId={deviceId}
+                links={links}
+                onClose={handleCloseModal}
+              />
+            )}
+          </Fragment>
         </ModalBackground>
       )}
     </div>

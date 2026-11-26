@@ -13,10 +13,14 @@ import { useImageScan } from './scan-qr/useImageScan'
 export default function ModalScanQR({
   onScanSuccess,
   onClose,
+  onExited,
+  open = true,
   isLoading = false,
 }: {
   onScanSuccess: (text: string) => void
   onClose: () => void
+  onExited?: () => void
+  open?: boolean
   isLoading?: boolean
 }) {
   const [isDraggingOver, setIsDraggingOver] = useState(false)
@@ -154,8 +158,10 @@ export default function ModalScanQR({
   return (
     <ModalBackground
       aria-labelledby={SCAN_TITLE_ID}
+      open={open}
       canClose={!isLoading}
       onClose={onClose}
+      onExited={onExited}
     >
       <div
         className={cn(

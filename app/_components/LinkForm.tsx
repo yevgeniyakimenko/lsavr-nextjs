@@ -7,6 +7,7 @@ import { RiErrorWarningFill, RiLoader4Line } from 'react-icons/ri'
 
 import FormIconButton from '@/_components/LinkFormIconButton'
 import ModalScanQR from '@/_components/ModalScanQR'
+import { usePresence } from '@/_hooks/usePresence'
 import { cn } from '@/_lib/utils'
 import cleanTrackingParams from '@/_lib/utils/cleanUrl'
 import isUrl from '@/_lib/utils/isUrl'
@@ -55,6 +56,10 @@ export default function LinkForm({
   onSaveClick: () => void
 }) {
   const [startCamera, setStartCamera] = useState(false)
+  // The scanner stays rendered while its dialog fades out
+  const [isScannerShown, onScannerExited, scannerInstance] = usePresence(
+    startCamera || null,
+  )
   // The link counts as committed once it was edited and left, set by a scan, or
   // submitted, so errors do not appear while the user is still typing.
   const [isLinkEdited, setIsLinkEdited] = useState(false)
@@ -330,10 +335,14 @@ export default function LinkForm({
         </div>
       </div>
 
-      {startCamera && (
+      {isScannerShown && (
         <ModalScanQR
+          // Remounts on reopen, so a scanner reopened while fading out starts fresh
+          key={scannerInstance}
+          open={startCamera}
           isLoading={isLoading}
           onClose={() => setStartCamera(false)}
+          onExited={onScannerExited}
           onScanSuccess={(scannedText) => {
             onLinkChange(scannedText)
             setIsLinkEdited(true)

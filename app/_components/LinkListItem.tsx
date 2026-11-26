@@ -64,155 +64,153 @@ export default function LinkListItem({
   }, [])
 
   return (
-    <li>
-      <article
+    <article
+      className={cn(
+        // Round the children instead of clipping the article, so the copy
+        // bubble above the button is not cut off
+        'linkListItem block rounded-lg',
+        '[&>*:first-child]:rounded-t-lg [&>*:last-child]:rounded-b-lg',
+        'shadow-xs shadow-shark-400 dark:shadow-none',
+      )}
+    >
+      <div
         className={cn(
-          // Round the children instead of clipping the article, so the copy
-          // bubble above the button is not cut off
-          'linkListItem block rounded-lg',
-          '[&>*:first-child]:rounded-t-lg [&>*:last-child]:rounded-b-lg',
-          'shadow-xs shadow-shark-400 dark:shadow-none',
+          'link flex flex-col gap-y-4 p-4',
+          'bg-linear-to-b dark:bg-sinbad-800',
+          'from-sinbad-200 from-50% to-sinbad-300',
+          'dark:bg-linear-to-b dark:from-sinbad-800 dark:from-50% dark:to-sinbad-900',
         )}
       >
-        <div
-          className={cn(
-            'link flex flex-col gap-y-4 p-4',
-            'bg-linear-to-b dark:bg-sinbad-800',
-            'from-sinbad-200 from-50% to-sinbad-300',
-            'dark:bg-linear-to-b dark:from-sinbad-800 dark:from-50% dark:to-sinbad-900',
-          )}
-        >
-          <div className="flex items-center justify-between">
-            {/* Keeps the link centered between the edge and the actions */}
-            <div />
+        <div className="flex items-center justify-between">
+          {/* Keeps the link centered between the edge and the actions */}
+          <div />
 
-            {item.link && (
-              <div className="mx-4 pt-0.5 hidden sm:block font-light">
-                {item.isLink ? (
-                  <a
-                    href={item.link}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={cn(
-                      'group break-all hover:text-black dark:hover:text-white',
-                      LINK_FOCUS_CLASSES,
-                    )}
-                  >
-                    <span id={linkTextId} className="group-hover:underline">
-                      {item.link}
-                    </span>
-                    <span className="sr-only"> (opens in a new tab)</span>
-                    <FiExternalLink
-                      aria-hidden="true"
-                      className={cn(
-                        'inline-block mb-0.75 ml-1 text-shark-900 dark:text-shark-100',
-                        'opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100',
-                      )}
-                      size={14}
-                    />
-                  </a>
-                ) : (
-                  <span id={linkTextId} className="break-all">
+          {item.link && (
+            <div className="mx-4 pt-0.5 hidden sm:block font-light">
+              {item.isLink ? (
+                <a
+                  href={item.link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={cn(
+                    'group break-all hover:text-black dark:hover:text-white',
+                    LINK_FOCUS_CLASSES,
+                  )}
+                >
+                  <span id={linkTextId} className="group-hover:underline">
                     {item.link}
                   </span>
-                )}
-              </div>
-            )}
-
-            <div className="flex gap-x-4">
-              {item.link && (
-                <IconButton
-                  icon="qr"
-                  label="Show QR code"
-                  describedBy={actionTargetId}
-                  onClick={onShowQR}
-                />
-              )}
-
-              {item.link && (
-                <span className="relative flex">
-                  <IconButton
-                    icon={copyState === 'copied' ? 'success' : 'copy'}
-                    label="Copy link"
-                    describedBy={actionTargetId}
-                    onClick={() => handleCopy(item.link)}
-                  />
-                  {/* The visible bubble is also the live region, kept outside
-                      the button because a button's children are presentational */}
-                  <span
-                    role="status"
+                  <span className="sr-only"> (opens in a new tab)</span>
+                  <FiExternalLink
+                    aria-hidden="true"
                     className={cn(
-                      'absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5 pointer-events-none',
-                      'whitespace-nowrap rounded-sm px-2 py-0.5 text-xs',
-                      'border border-transparent bg-shark-900 text-white dark:bg-shark-100 dark:text-shark-900',
-                      'transition-opacity',
-                      copyState === 'idle' ? 'opacity-0' : 'opacity-100',
+                      'inline-block mb-0.75 ml-1 text-shark-900 dark:text-shark-100',
+                      'opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100',
                     )}
-                  >
-                    {copyMessage}
-                  </span>
+                    size={14}
+                  />
+                </a>
+              ) : (
+                <span id={linkTextId} className="break-all">
+                  {item.link}
                 </span>
               )}
-
-              <IconButton
-                icon="edit"
-                label="Edit link"
-                describedBy={actionTargetId}
-                onClick={onEdit}
-              />
-              <IconButton
-                icon="delete"
-                label="Delete link"
-                describedBy={actionTargetId}
-                onClick={onDelete}
-              />
-            </div>
-          </div>
-
-          {/* Mobile */}
-          {item.link && (
-            <div className="flex items-center justify-center sm:hidden font-light">
-              {item.isLink ? (
-                <p className="break-normal text-center">
-                  <a
-                    href={item.link}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={cn(
-                      'underline break-all inline mr-1.5',
-                      LINK_FOCUS_CLASSES,
-                    )}
-                  >
-                    {item.link}
-                    <span className="sr-only"> (opens in a new tab)</span>
-                    <FiExternalLink
-                      aria-hidden="true"
-                      className="inline-block text-shark-900 dark:text-shark-100 mb-0.75 ml-1"
-                      size={14}
-                    />
-                  </a>
-                </p>
-              ) : (
-                <span className="break-all">{item.link}</span>
-              )}
             </div>
           )}
+
+          <div className="flex gap-x-4">
+            {item.link && (
+              <IconButton
+                icon="qr"
+                label="Show QR code"
+                describedBy={actionTargetId}
+                onClick={onShowQR}
+              />
+            )}
+
+            {item.link && (
+              <span className="relative flex">
+                <IconButton
+                  icon={copyState === 'copied' ? 'success' : 'copy'}
+                  label="Copy link"
+                  describedBy={actionTargetId}
+                  onClick={() => handleCopy(item.link)}
+                />
+                {/* The visible bubble is also the live region, kept outside
+                      the button because a button's children are presentational */}
+                <span
+                  role="status"
+                  className={cn(
+                    'absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5 pointer-events-none',
+                    'whitespace-nowrap rounded-sm px-2 py-0.5 text-xs',
+                    'border border-transparent bg-shark-900 text-white dark:bg-shark-100 dark:text-shark-900',
+                    'transition-opacity',
+                    copyState === 'idle' ? 'opacity-0' : 'opacity-100',
+                  )}
+                >
+                  {copyMessage}
+                </span>
+              </span>
+            )}
+
+            <IconButton
+              icon="edit"
+              label="Edit link"
+              describedBy={actionTargetId}
+              onClick={onEdit}
+            />
+            <IconButton
+              icon="delete"
+              label="Delete link"
+              describedBy={actionTargetId}
+              onClick={onDelete}
+            />
+          </div>
         </div>
 
-        {item.description && (
-          <p
-            id={descriptionId}
-            className={cn(
-              'description px-4 py-3 min-h-14 font-light',
-              'bg-linear-to-b from-shark-100 from-50% to-shark-200',
-              'dark:bg-linear-to-b dark:from-shark-800 dark:from-50% dark:to-shark-900',
+        {/* Mobile */}
+        {item.link && (
+          <div className="flex items-center justify-center sm:hidden font-light">
+            {item.isLink ? (
+              <p className="break-normal text-center">
+                <a
+                  href={item.link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={cn(
+                    'underline break-all inline mr-1.5',
+                    LINK_FOCUS_CLASSES,
+                  )}
+                >
+                  {item.link}
+                  <span className="sr-only"> (opens in a new tab)</span>
+                  <FiExternalLink
+                    aria-hidden="true"
+                    className="inline-block text-shark-900 dark:text-shark-100 mb-0.75 ml-1"
+                    size={14}
+                  />
+                </a>
+              </p>
+            ) : (
+              <span className="break-all">{item.link}</span>
             )}
-          >
-            {item.description}
-          </p>
+          </div>
         )}
-      </article>
-    </li>
+      </div>
+
+      {item.description && (
+        <p
+          id={descriptionId}
+          className={cn(
+            'description px-4 py-3 min-h-14 font-light',
+            'bg-linear-to-b from-shark-100 from-50% to-shark-200',
+            'dark:bg-linear-to-b dark:from-shark-800 dark:from-50% dark:to-shark-900',
+          )}
+        >
+          {item.description}
+        </p>
+      )}
+    </article>
   )
 
   async function handleCopy(text: string) {
