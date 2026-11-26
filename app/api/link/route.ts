@@ -1,9 +1,10 @@
 import Joi from 'joi'
 import { ObjectId } from 'mongodb'
 import { type NextRequest, NextResponse } from 'next/server'
-import { X_DEVICE_ID } from '@/_lib/constants'
+import { MAX_LINKS, X_DEVICE_ID } from '@/_lib/constants'
 import { getDataSource } from '@/_lib/db/dataSource'
 import { Link } from '@/_lib/entities/Link'
+import { parseDeviceId } from '@/_lib/utils/deviceId'
 import { getClientIp } from '@/_lib/utils/getClientIp'
 import getHash from '@/_lib/utils/getHash'
 import isUrl from '@/_lib/utils/isUrl'
@@ -17,10 +18,6 @@ const linkSchema = Joi.object({
   date: Joi.date(),
 }).max(7)
 
-const deviceIdSchema = Joi.string()
-  .guid({ version: ['uuidv4'] })
-  .required()
-
 export const fetchCache = 'default-no-store'
 
 export async function POST(req: NextRequest) {
@@ -29,9 +26,8 @@ export async function POST(req: NextRequest) {
     const ipHash = getHash(ip)
     const rawDeviceId = req.headers.get(X_DEVICE_ID)
 
-    const { error: deviceIdError, value: deviceId } =
-      deviceIdSchema.validate(rawDeviceId)
-    if (deviceIdError) {
+    const deviceId = parseDeviceId(rawDeviceId)
+    if (!deviceId) {
       return NextResponse.json({ error: 'Invalid Device ID' }, { status: 400 })
     }
 
@@ -39,10 +35,10 @@ export async function POST(req: NextRequest) {
     const linkRepo = dataSource.getMongoRepository(Link)
 
     const numOfLinks = await linkRepo.countBy({
-      deviceId: deviceId as string,
+      deviceId: deviceId,
     })
 
-    if (numOfLinks >= 50) {
+    if (numOfLinks >= MAX_LINKS) {
       return NextResponse.json(
         { error: 'You have reached the maximum number of links.' },
         { status: 406 },
@@ -65,7 +61,7 @@ export async function POST(req: NextRequest) {
       link: rawLink,
       description: rawDescription,
       ipHash,
-      deviceId: deviceId as string,
+      deviceId: deviceId,
       isLink,
       date: new Date(),
     }
@@ -100,9 +96,8 @@ export async function POST(req: NextRequest) {
 export async function PUT(req: NextRequest) {
   try {
     const rawDeviceId = req.headers.get(X_DEVICE_ID)
-    const { error: deviceIdError, value: deviceId } =
-      deviceIdSchema.validate(rawDeviceId)
-    if (deviceIdError) {
+    const deviceId = parseDeviceId(rawDeviceId)
+    if (!deviceId) {
       return NextResponse.json({ error: 'Invalid Device ID' }, { status: 400 })
     }
 
@@ -135,7 +130,7 @@ export async function PUT(req: NextRequest) {
 
     const existingLink = await linkRepo.findOneBy({
       _id: objectId,
-      deviceId: deviceId as string,
+      deviceId: deviceId,
     })
 
     if (!existingLink) {
@@ -149,7 +144,7 @@ export async function PUT(req: NextRequest) {
       description: rawDescription,
       isLink,
       ipHash: existingLink.ipHash,
-      deviceId: deviceId as string,
+      deviceId: deviceId,
     }
 
     const { error } = linkSchema.validate(updatedLinkData)
@@ -184,9 +179,8 @@ export async function PUT(req: NextRequest) {
 export async function DELETE(req: NextRequest) {
   try {
     const rawDeviceId = req.headers.get(X_DEVICE_ID)
-    const { error: deviceIdError, value: deviceId } =
-      deviceIdSchema.validate(rawDeviceId)
-    if (deviceIdError) {
+    const deviceId = parseDeviceId(rawDeviceId)
+    if (!deviceId) {
       return NextResponse.json({ error: 'Invalid Device ID' }, { status: 400 })
     }
 
@@ -215,7 +209,7 @@ export async function DELETE(req: NextRequest) {
 
     const existingLink = await linkRepo.findOneBy({
       _id: objectId,
-      deviceId: deviceId as string,
+      deviceId: deviceId,
     })
 
     if (!existingLink) {
