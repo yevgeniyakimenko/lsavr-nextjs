@@ -20,6 +20,8 @@ import {
   FaqTechnologies,
 } from './faq'
 
+export const FAQ_TITLE_ID = 'faq-modal-title'
+
 export default function ModalFaq({
   onClose,
   deviceId,
@@ -38,24 +40,17 @@ export default function ModalFaq({
         'text-shark-900 dark:text-shark-100',
         'border border-shark-200 dark:border-shark-800',
       )}
-      onClick={(e) => e.stopPropagation()}
-      onKeyDown={(e) => {
-        if (e.key === 'Escape') return
-        e.stopPropagation()
-      }}
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="faq-modal-title"
     >
       <div className="flex items-center justify-between border-shark-200 dark:border-shark-800">
         <div className="flex items-center gap-2">
           <RiQuestionLine className="text-2xl text-sinbad-500 shrink-0" />
-          <h2 id="faq-modal-title" className="text-xl font-semibold">
+          <h1 id={FAQ_TITLE_ID} className="text-xl font-semibold">
             Frequently Asked Questions
-          </h2>
+          </h1>
         </div>
         <button
           type="button"
+          data-autofocus
           onClick={onClose}
           className="p-1 rounded-md text-shark-500 hover:text-shark-900 dark:hover:text-shark-100 cursor-pointer"
           aria-label="Close dialog"

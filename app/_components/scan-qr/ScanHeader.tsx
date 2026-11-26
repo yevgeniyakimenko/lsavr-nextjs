@@ -1,5 +1,7 @@
 import type { ScanState } from './types'
 
+export const SCAN_TITLE_ID = 'scan-modal-title'
+
 interface ScanHeaderProps {
   scanState: ScanState
   analyzingStatus: string
@@ -30,9 +32,12 @@ export function ScanHeader({
 
   return (
     <div className="text-center px-4">
-      <h2 className="text-base font-semibold text-shark-900 dark:text-shark-100">
+      <h1
+        id={SCAN_TITLE_ID}
+        className="text-base font-semibold text-shark-900 dark:text-shark-100"
+      >
         Scan link
-      </h2>
+      </h1>
       <p className="text-xs text-shark-600 dark:text-shark-400 mt-0.5">
         {subtitle}
       </p>

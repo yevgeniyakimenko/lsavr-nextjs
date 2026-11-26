@@ -5,7 +5,7 @@ import FormIconButton from '@/_components/LinkFormIconButton'
 import ModalBackground from '@/_components/ModalBackground'
 import { cn } from '@/_lib/utils'
 import { ScanControls } from './scan-qr/ScanControls'
-import { ScanHeader } from './scan-qr/ScanHeader'
+import { SCAN_TITLE_ID, ScanHeader } from './scan-qr/ScanHeader'
 import { ScanViewfinder } from './scan-qr/ScanViewfinder'
 import { useCameraStream } from './scan-qr/useCameraStream'
 import { useImageScan } from './scan-qr/useImageScan'
@@ -153,11 +153,9 @@ export default function ModalScanQR({
 
   return (
     <ModalBackground
-      className="z-60"
-      onClick={(e) => {
-        e?.stopPropagation()
-        onClose()
-      }}
+      aria-labelledby={SCAN_TITLE_ID}
+      canClose={!isLoading}
+      onClose={onClose}
     >
       <div
         className={cn(
@@ -165,14 +163,6 @@ export default function ModalScanQR({
           'bg-shark-50 dark:bg-shark-950',
           'shadow-xl dark:shadow-none border border-shark-200 dark:border-shark-800',
         )}
-        onClick={(e) => e.stopPropagation()}
-        onKeyDown={(e) => {
-          if (e.key === 'Escape') return
-          e.stopPropagation()
-        }}
-        role="dialog"
-        aria-modal="true"
-        aria-label="Scan link (camera / snap / upload)"
       >
         <div className="flex flex-col gap-y-4 items-center">
           <ScanHeader

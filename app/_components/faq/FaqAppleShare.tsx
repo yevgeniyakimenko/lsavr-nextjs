@@ -158,9 +158,9 @@ export function FaqAppleShare({
   return (
     <TabsContent value={value}>
       <div>
-        <h3 className="text-base font-semibold text-shark-900 dark:text-shark-100 mb-1">
+        <h2 className="text-base font-semibold text-shark-900 dark:text-shark-100 mb-1">
           Share to LSavr on your iPhone, iPad, or Mac
-        </h3>
+        </h2>
         <p>
           Unlike Android, Apple operating systems do not support the Web Share
           Target API for web apps. To share links directly from Safari, Twitter,
@@ -170,9 +170,9 @@ export function FaqAppleShare({
       </div>
 
       <section className="p-4 rounded-lg bg-shark-100 dark:bg-shark-900 border border-shark-200 dark:border-shark-800 space-y-3">
-        <h4 className="font-semibold text-shark-900 dark:text-shark-100">
+        <h3 className="font-semibold text-shark-900 dark:text-shark-100">
           Option 1: Quick Interactive Save (Recommended)
-        </h4>
+        </h3>
         <ol className="list-decimal list-inside space-y-2 text-xs">
           <li>
             Open the <strong>Shortcuts</strong> app on your iPhone, iPad, or Mac
@@ -214,9 +214,9 @@ export function FaqAppleShare({
       </section>
 
       <section className="p-4 rounded-lg bg-shark-100 dark:bg-shark-900 border border-shark-200 dark:border-shark-800 space-y-3">
-        <h4 className="font-semibold text-shark-900 dark:text-shark-100">
+        <h3 className="font-semibold text-shark-900 dark:text-shark-100">
           Option 2: Instant Background Save (Advanced)
-        </h4>
+        </h3>
         <p className="text-xs">
           Save instantly in the background without opening the browser. In
           Shortcuts, add the <strong>&ldquo;Get Contents of URL&rdquo;</strong>{' '}

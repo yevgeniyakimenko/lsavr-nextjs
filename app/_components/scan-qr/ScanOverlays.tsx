@@ -260,7 +260,7 @@ export function ScanNotFoundOverlay({
       >
         <RiAlertLine size={24} />
       </div>
-      <h3 className="text-base font-semibold text-white mb-1">No link found</h3>
+      <h2 className="text-base font-semibold text-white mb-1">No link found</h2>
       <div
         id={messageId}
         className="text-sm text-shark-300 max-w-xs mb-4 font-light"

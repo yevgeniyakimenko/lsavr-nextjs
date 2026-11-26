@@ -1,12 +1,15 @@
 'use client'
 
 import { useCallback, useState } from 'react'
-import DeleteDialog from '@/_components/LinkDeleteDialog'
+import DeleteDialog, {
+  DELETE_DIALOG_TITLE_ID,
+} from '@/_components/LinkDeleteDialog'
+import { LINK_FORM_TITLE_ID } from '@/_components/LinkForm'
 import LinkFormModal from '@/_components/LinkFormModal'
 import LinkList from '@/_components/LinkList'
 import Loading from '@/_components/Loading'
 import ModalBackground from '@/_components/ModalBackground'
-import ModalFaq from '@/_components/ModalFaq'
+import ModalFaq, { FAQ_TITLE_ID } from '@/_components/ModalFaq'
 import ModalGeneratedQR from '@/_components/ModalGeneratedQR'
 import Navigation from '@/_components/Navigation'
 import { useLinks } from '@/_hooks/useLinks'
@@ -25,6 +28,24 @@ type ModalState =
   | { type: 'qr'; link: Link }
   | { type: 'faq' }
   | { type: 'apple' }
+
+// Each modal's heading names the shared <dialog>; the QR code has no heading
+function getModalName(type: ModalState['type']) {
+  switch (type) {
+    case 'add':
+    case 'edit':
+      return { 'aria-labelledby': LINK_FORM_TITLE_ID }
+    case 'delete':
+      return { 'aria-labelledby': DELETE_DIALOG_TITLE_ID }
+    case 'faq':
+    case 'apple':
+      return { 'aria-labelledby': FAQ_TITLE_ID }
+    case 'qr':
+      return { 'aria-label': 'Link QR code' }
+    default:
+      return {}
+  }
+}
 
 export default function Home() {
   const {
@@ -105,7 +126,11 @@ export default function Home() {
       </div>
 
       {modalState.type !== 'closed' && (
-        <ModalBackground onClick={handleCloseModal}>
+        <ModalBackground
+          {...getModalName(modalState.type)}
+          canClose={!isActionLoading}
+          onClose={handleCloseModal}
+        >
           {modalState.type === 'add' && (
             <LinkFormModal
               key={`add-modal-${modalState.initialLink?.link ?? 'default'}`}

@@ -10,6 +10,12 @@ import { cn } from '@/_lib/utils'
 import cleanTrackingParams from '@/_lib/utils/cleanUrl'
 import isUrl from '@/_lib/utils/isUrl'
 
+export const LINK_FORM_TITLE_ID = 'link-form-title'
+
+// Spinners slow down rather than stop under reduced motion, so activity stays visible.
+const spinner =
+  'motion-safe:animate-spin motion-reduce:animate-[spin_6s_linear_infinite]'
+
 export default function LinkForm({
   link,
   description,
@@ -34,7 +40,7 @@ export default function LinkForm({
   const isValidUrl = isUrl(link)
   const canSave = !isLoading && isValidUrl
 
-  const dialogLabel =
+  const title =
     isEdit !== undefined
       ? isEdit
         ? 'Edit link'
@@ -47,9 +53,9 @@ export default function LinkForm({
     'opacity-80 flex items-center justify-center rounded-sm w-[42px] shrink-0',
     'shadow-xs shadow-shark-600 dark:shadow-none',
     'bg-white dark:bg-shark-900 dark:border dark:border-shark-500',
-    isLoading
-      ? 'cursor-not-allowed opacity-40'
-      : 'cursor-pointer hover:opacity-100 active:bg-shark-50 dark:hover:bg-shark-800 dark:active:bg-shark-400',
+    'cursor-pointer enabled:hover:opacity-100 enabled:active:bg-shark-50',
+    'dark:enabled:hover:bg-shark-800 dark:enabled:active:bg-shark-400',
+    'disabled:cursor-not-allowed disabled:opacity-40',
   )
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
@@ -67,15 +73,12 @@ export default function LinkForm({
           'bg-shark-50 dark:bg-shark-950',
           'shadow-xs dark:shadow-none shadow-shark-400',
         )}
-        onClick={(e) => e.stopPropagation()}
-        onKeyDown={(e) => {
-          if (e.key === 'Escape') return
-          e.stopPropagation()
-        }}
-        role="dialog"
-        aria-modal="true"
-        aria-label={dialogLabel}
       >
+        {/* Names the surrounding <dialog> (see ModalBackground) */}
+        <h1 id={LINK_FORM_TITLE_ID} className="sr-only">
+          {title}
+        </h1>
+
         <form
           noValidate
           className="grid grid-cols-[1fr_auto] gap-x-4"
@@ -94,8 +97,7 @@ export default function LinkForm({
             value={link}
             disabled={isLoading}
             spellCheck={false}
-            // biome-ignore lint/a11y/noAutofocus: UX reasons
-            autoFocus
+            data-autofocus
             className={cn(
               'col-start-1 col-end-2 w-full px-3 py-2 rounded-md outline-solid outline-0 font-light',
               'bg-shark-50 dark:bg-shark-950 dark:focus:bg-shark-900',
@@ -165,26 +167,36 @@ export default function LinkForm({
               type="submit"
               disabled={!canSave}
               className={cn(
-                'flex items-center gap-x-2 px-6 py-2 text-white rounded-md transition-all',
+                'flex items-center gap-x-2 px-6 py-2 text-white rounded-md',
+                // A transparent border becomes visible in forced colors mode, which
+                // drops gradients and would leave the button without an edge
+                'border border-transparent',
+                // Every stop keeps white text at 4.5:1 or more
                 'bg-linear-to-b',
-                'from-sinbad-400 from-50% to-sinbad-500',
-                'hover:from-sinbad-500 hover:to-sinbad-600',
+                'from-sinbad-600 from-50% to-sinbad-700',
+                'enabled:hover:from-sinbad-700 enabled:hover:to-sinbad-800',
+                'enabled:active:from-sinbad-800 enabled:active:to-sinbad-900',
                 'dark:from-sinbad-800 dark:from-50% dark:to-sinbad-900',
-                'dark:hover:from-sinbad-700 dark:hover:to-sinbad-800',
-                !canSave
-                  ? 'opacity-50 cursor-not-allowed grayscale-[0.2]'
-                  : 'cursor-pointer hover:bg-sinbad-500 active:bg-shark-700' +
-                      ' dark:hover:bg-sinbad-700 dark:active:bg-shark-600',
+                'dark:enabled:hover:from-sinbad-700 dark:enabled:hover:to-sinbad-800',
+                'dark:enabled:active:from-sinbad-600 dark:enabled:active:to-sinbad-700',
+                'cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 disabled:grayscale-[0.2]',
               )}
             >
               {isLoading && (
-                <div className="-ml-0.5">
-                  <RiLoader4Line className="animate-spin" size={20} />
-                </div>
+                <RiLoader4Line
+                  aria-hidden="true"
+                  className={cn(spinner, '-ml-0.5 shrink-0')}
+                  size={20}
+                />
               )}
               Save link
             </button>
           </div>
+
+          {/* Indeterminate progress exposes the busy state without a noisy live region */}
+          {isLoading && (
+            <progress aria-label="Saving link" className="sr-only" />
+          )}
         </form>
 
         <div className="absolute top-4 right-4 flex gap-x-4">
