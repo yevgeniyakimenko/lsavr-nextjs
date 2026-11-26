@@ -1,8 +1,8 @@
 import { createHash } from 'node:crypto'
+import { getPepper } from './pepper'
 
 export default function getHash(s?: string | null): string {
-  const pepper = process.env.PEPPER ?? ''
   return createHash('sha512')
-    .update((s ?? '') + pepper)
+    .update((s ?? '') + getPepper())
     .digest('hex')
 }
