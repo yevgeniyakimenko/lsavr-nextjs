@@ -82,7 +82,7 @@ function CopyButton({
       <span
         role="status"
         className={cn(
-          'min-w-[5.5em] text-[11px] font-medium transition-opacity motion-reduce:transition-none',
+          'min-w-[5.5em] text-[0.6875rem] font-medium transition-opacity motion-reduce:transition-none',
           state === 'failed'
             ? 'text-red-600 dark:text-red-400'
             : 'text-shark-600 dark:text-shark-400',
@@ -163,7 +163,7 @@ export function FaqAppleShare({
           <li>
             Set the URL to:
             <div className="mt-1 flex flex-wrap items-center gap-2">
-              <code className="p-2 rounded bg-white dark:bg-shark-950 font-mono text-[11px] text-sinbad-600 dark:text-sinbad-400 break-all flex-1 border border-shark-300 dark:border-shark-800">
+              <code className="p-2 rounded bg-white dark:bg-shark-950 font-mono text-[0.6875rem] text-sinbad-600 dark:text-sinbad-400 break-all flex-1 border border-shark-300 dark:border-shark-800">
                 {shareUrlTemplate}[URL Encoded Text]
               </code>
               <CopyButton
@@ -222,11 +222,11 @@ export function FaqAppleShare({
         </ul>
 
         <div className="space-y-1">
-          <span className="text-[11px] font-medium text-shark-600 dark:text-shark-400">
+          <span className="text-[0.6875rem] font-medium text-shark-600 dark:text-shark-400">
             Your Device ID:
           </span>
           <div className="flex flex-wrap items-center gap-2">
-            <code className="p-2 rounded bg-white dark:bg-shark-950 font-mono text-[11px] text-shark-800 dark:text-shark-200 break-all flex-1 border border-shark-300 dark:border-shark-800">
+            <code className="p-2 rounded bg-white dark:bg-shark-950 font-mono text-[0.6875rem] text-shark-800 dark:text-shark-200 break-all flex-1 border border-shark-300 dark:border-shark-800">
               {deviceId || 'Loading device ID...'}
             </code>
             <CopyButton text={deviceId} label="Copy ID" disabled={!deviceId} />
@@ -234,12 +234,12 @@ export function FaqAppleShare({
         </div>
 
         <div className="space-y-1">
-          <span className="text-[11px] font-medium text-shark-600 dark:text-shark-400">
+          <span className="text-[0.6875rem] font-medium text-shark-600 dark:text-shark-400">
             Request Body (JSON):
           </span>
           <div className="flex flex-wrap items-start gap-2">
             {/* Wraps instead of scrolling, so it never needs to be a focusable scroll region. */}
-            <pre className="p-2 rounded bg-white dark:bg-shark-950 font-mono text-[11px] text-shark-800 dark:text-shark-200 flex-1 border border-shark-300 dark:border-shark-800 whitespace-pre-wrap break-all">
+            <pre className="p-2 rounded bg-white dark:bg-shark-950 font-mono text-[0.6875rem] text-shark-800 dark:text-shark-200 flex-1 border border-shark-300 dark:border-shark-800 whitespace-pre-wrap break-all">
               <code>{jsonPayloadExample}</code>
             </pre>
             <CopyButton text='{"link":"[Shortcut Input]"}' label="Copy JSON" />

@@ -31,7 +31,7 @@ export default function Navigation({
     // the page header rather than a nav landmark
     <header
       className={cn(
-        'sticky top-0 z-10 grid grid-cols-3 w-full px-4 py-4',
+        'sticky top-0 z-10 grid grid-cols-[1fr_auto_1fr] w-full px-4 py-4',
         'lg:max-w-250 lg:rounded-b-lg lg:px-6 lg:pb-5.5 lg:pt-5',
         'shadow-md dark:shadow-none shadow-shark-400 dark:shadow-neutral-500',
         // The transparent border keeps an edge in forced colors mode, where

@@ -17,7 +17,6 @@ import {
   type IncomingSharedData,
   useShareTarget,
 } from '@/_hooks/useShareTarget'
-import { cn } from '@/_lib/utils'
 import type Link from '@/_types/Link'
 
 type ModalState =
@@ -93,40 +92,29 @@ export default function Home() {
   }
 
   return (
-    <div
-      className={cn(
-        'relative flex flex-col items-center gap-y-8 min-h-dvh',
-        'text-shark-900 dark:text-shark-100 dark:bg-shark-950',
-      )}
-    >
-      <div
-        className={cn(
-          'relative w-full h-screen h-dvh pb-10 overflow-y-auto',
-          // Keep focused items from scrolling under the sticky header
-          'scroll-pt-24',
-          'flex flex-col items-center gap-y-8',
-        )}
-      >
-        <Navigation
-          links={links}
-          isLoading={isInitialLoading}
-          onAddLinkClick={() => setModalState({ type: 'add' })}
-          onFaqClick={() => setModalState({ type: 'faq' })}
-        />
+    // The document scrolls rather than an inner container, so keyboard
+    // scrolling, the collapsing mobile address bar and the modal's scroll
+    // containment all apply to the page
+    <div className="flex flex-col items-center gap-y-8 min-h-dvh pb-10">
+      <Navigation
+        links={links}
+        isLoading={isInitialLoading}
+        onAddLinkClick={() => setModalState({ type: 'add' })}
+        onFaqClick={() => setModalState({ type: 'faq' })}
+      />
 
-        <main className="grow flex flex-col items-center gap-y-8 w-full px-4">
-          {isInitialLoading ? (
-            <Loading />
-          ) : (
-            <LinkList
-              links={links}
-              onEditClick={(link) => setModalState({ type: 'edit', link })}
-              onDeleteClick={(link) => setModalState({ type: 'delete', link })}
-              onShowQRClick={(link) => setModalState({ type: 'qr', link })}
-            />
-          )}
-        </main>
-      </div>
+      <main className="grow flex flex-col items-center gap-y-8 w-full px-4">
+        {isInitialLoading ? (
+          <Loading />
+        ) : (
+          <LinkList
+            links={links}
+            onEditClick={(link) => setModalState({ type: 'edit', link })}
+            onDeleteClick={(link) => setModalState({ type: 'delete', link })}
+            onShowQRClick={(link) => setModalState({ type: 'qr', link })}
+          />
+        )}
+      </main>
 
       {modalState.type !== 'closed' && (
         <ModalBackground
