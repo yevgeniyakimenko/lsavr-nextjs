@@ -28,6 +28,7 @@ interface ScanViewfinderProps {
   onUseLink: (url: string) => void
   onScanAnother: () => void
   onRetake: () => void
+  useLabel?: string
 }
 
 export function ScanViewfinder({
@@ -48,6 +49,7 @@ export function ScanViewfinder({
   onUseLink,
   onScanAnother,
   onRetake,
+  useLabel,
 }: ScanViewfinderProps) {
   return (
     // Plain container: a labeled <section> would add a region landmark inside the dialog.
@@ -120,6 +122,7 @@ export function ScanViewfinder({
           scanResult={scanResult}
           onUseLink={onUseLink}
           onScanAnother={onScanAnother}
+          useLabel={useLabel}
         />
       )}
 

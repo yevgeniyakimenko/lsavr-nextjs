@@ -144,12 +144,15 @@ interface ScanSuccessOverlayProps {
   scanResult: ScanResult
   onUseLink: (url: string) => void
   onScanAnother: () => void
+  /** Text of the button that accepts the result */
+  useLabel?: string
 }
 
 export function ScanSuccessOverlay({
   scanResult,
   onUseLink,
   onScanAnother,
+  useLabel = 'Use this link',
 }: ScanSuccessOverlayProps) {
   const useLinkRef = useFocusOnMount<HTMLButtonElement>()
   const linkLabelId = useId()
@@ -217,7 +220,7 @@ export function ScanSuccessOverlay({
             filledButtonEdge,
           )}
         >
-          Use this link
+          {useLabel}
         </button>
         <button
           type="button"

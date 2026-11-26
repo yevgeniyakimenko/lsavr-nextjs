@@ -18,10 +18,14 @@ export function FaqHowItWorks({
   return (
     <TabsContent value={value}>
       <p>
-        LSavr allows you to effortlessly share links between devices connected
-        to the same home Wi-Fi network. Anyone on your local network can open
-        LSavr in any modern web browser to view and share links instantly—no
-        account creation or app installation is required.
+        LSavr lets you share links between your own devices. Open LSavr in any
+        modern web browser and start saving links—no account creation or app
+        installation is required. To see the same links on another phone,
+        tablet, or computer, link the devices: on the new device, choose{' '}
+        <strong>Link a device</strong> &rarr;{' '}
+        <strong>This is the new device</strong>, then approve the code it shows
+        on a device that already has your links. Links saved on the new device
+        are copied into the shared list.
       </p>
       <p>
         For added convenience, LSavr can also be installed as a web app on
@@ -38,23 +42,26 @@ export function FaqHowItWorks({
         open the URL with their camera without typing or pairing devices.
       </p>
       <p>
-        Home routers are occasionally reassigned a new IP address by internet
-        service providers. To prevent an occasional change of your home
-        router&apos;s IP address from disrupting access to your links, LSavr
-        tags links with a device identifier. This ensures your devices continue
-        to have access to your saved links seamlessly.
+        Each browser keeps a random device identifier, and linked devices share
+        the same one. Your links belong to that identifier, not to your Wi-Fi
+        network, so they stay with you when your router&apos;s IP address
+        changes or when you switch to mobile data. Treat the identifier like a
+        password: anyone who has it can see and change your links.
       </p>
       <p>
         Privacy is a top priority: IP addresses are never recorded or saved in
-        our database. Instead, IP addresses are cryptographically hashed so that
-        devices on the same Wi-Fi network can discover shared links without
-        their real IP address ever being stored.
+        our database. LSavr keeps only a cryptographic hash of the address, and
+        uses it for one thing: suggesting that you link a new browser that
+        appears on a network where LSavr is already in use. That suggestion
+        never gives access to anyone&apos;s links—only an approval from one of
+        your own devices does.
       </p>
       <p>
-        Because LSavr does not require user accounts, your links reside with
-        your local network session. If you ever want to preserve a personal copy
-        or import your collection into a spreadsheet like Excel or Google
-        Sheets, you can export them:{' '}
+        Because LSavr does not require user accounts, your links live only with
+        your linked devices: if you clear site data on every one of them, they
+        cannot be recovered. If you ever want to preserve a personal copy or
+        import your collection into a spreadsheet like Excel or Google Sheets,
+        you can export them:{' '}
         <button
           type="button"
           onClick={() => exportLinksToTsv(links)}

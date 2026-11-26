@@ -2,7 +2,7 @@
 
 import { useId } from 'react'
 import { FaPlus } from 'react-icons/fa6'
-import { RiQuestionLine } from 'react-icons/ri'
+import { RiDeviceLine, RiQuestionLine } from 'react-icons/ri'
 import NavigationIconButton from '@/_components/NavigationIconButton'
 import { MAX_LINKS } from '@/_lib/constants'
 import { cn } from '@/_lib/utils'
@@ -14,6 +14,7 @@ export default function Navigation({
   onAddLinkClick,
   onFaqClick,
   onAppleShortcutClick,
+  onLinkDeviceClick,
 }: {
   links: Link[]
   /** Hides the count until links load, so the first count is not announced */
@@ -21,6 +22,7 @@ export default function Navigation({
   onAddLinkClick: () => void
   onFaqClick?: () => void
   onAppleShortcutClick?: () => void
+  onLinkDeviceClick?: () => void
 }) {
   const handleFaqClick = onFaqClick ?? onAppleShortcutClick
   const countId = useId()
@@ -79,6 +81,18 @@ export default function Navigation({
                 : `${links.length} of ${MAX_LINKS} links`}
             </span>
           </span>
+        )}
+        {onLinkDeviceClick && (
+          <NavigationIconButton
+            label="Link a device"
+            classes="p-2"
+            onClick={onLinkDeviceClick}
+          >
+            <RiDeviceLine
+              aria-hidden="true"
+              className="text-shark-950 dark:text-shark-50"
+            />
+          </NavigationIconButton>
         )}
         {handleFaqClick && (
           <NavigationIconButton

@@ -16,8 +16,11 @@ export default function ModalScanQR({
   onExited,
   open = true,
   isLoading = false,
+  useLabel,
 }: {
   onScanSuccess: (text: string) => void
+  /** Text of the button that accepts a scanned result */
+  useLabel?: string
   onClose: () => void
   onExited?: () => void
   open?: boolean
@@ -195,6 +198,7 @@ export default function ModalScanQR({
             onUseLink={onScanSuccess}
             onScanAnother={handleRetake}
             onRetake={handleRetake}
+            useLabel={useLabel}
           />
 
           <ScanControls

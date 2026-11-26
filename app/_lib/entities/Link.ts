@@ -1,6 +1,6 @@
 import 'reflect-metadata'
 import type { ObjectId } from 'mongodb'
-import { Column, Entity, ObjectIdColumn } from 'typeorm'
+import { Column, Entity, Index, ObjectIdColumn } from 'typeorm'
 
 @Entity('link')
 export class Link {
@@ -13,9 +13,11 @@ export class Link {
   @Column({ nullable: true })
   description?: string
 
+  @Index()
   @Column()
   ipHash!: string
 
+  @Index()
   @Column({ nullable: true })
   deviceId?: string
 

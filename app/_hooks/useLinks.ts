@@ -2,39 +2,67 @@
 
 import axios from 'axios'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { LSAVR_DEVICE_ID } from '@/_lib/constants'
-import { getApiConfig } from '@/_lib/utils/api'
+import { LSAVR_DEVICE_ID, LSAVR_NETWORK_HINT } from '@/_lib/constants'
+import { getApiConfig, readStorage, writeStorage } from '@/_lib/utils/api'
 import isUrl from '@/_lib/utils/isUrl'
 import type Link from '@/_types/Link'
 
 export function useLinks() {
   const [links, setLinks] = useState<Link[]>([])
-  const [deviceId, setDeviceId] = useState<string>('')
+  const [deviceId, setDeviceIdState] = useState<string>('')
+  // Requests use the ID in memory, so they still work when storage does not
+  const deviceIdRef = useRef('')
+  const setDeviceId = useCallback((id: string) => {
+    deviceIdRef.current = id
+    setDeviceIdState(id)
+  }, [])
+  const [networkHint, setNetworkHint] = useState(false)
   const [isInitialLoading, setIsInitialLoading] = useState(true)
   const [isActionLoading, setIsActionLoading] = useState(false)
   const isActionLoadingRef = useRef(false)
+  // Bumped by each load; a slower, older load must not overwrite a newer one
+  // (for example the first load finishing after pairing adopted an ID)
+  const loadGenerationRef = useRef(0)
+
+  // Loads the list of the given or stored device ID, and stores the ID the
+  // server assigns when there is none
+  const loadLinks = useCallback(
+    async (deviceIdToLoad?: string) => {
+      const generation = ++loadGenerationRef.current
+      const response = await axios.get(
+        '/api/link/all',
+        getApiConfig(deviceIdToLoad),
+      )
+      if (generation !== loadGenerationRef.current) return
+      const {
+        links: fetchedLinks,
+        deviceId: assignedDeviceId,
+        networkHint: hasNetworkHint,
+      } = response.data
+      setLinks(fetchedLinks)
+      if (assignedDeviceId) {
+        writeStorage(LSAVR_DEVICE_ID, assignedDeviceId)
+        setDeviceId(assignedDeviceId)
+      }
+      // Only a new browser gets the hint, so keep it for later visits
+      if (hasNetworkHint) {
+        writeStorage(LSAVR_NETWORK_HINT, '1')
+        setNetworkHint(true)
+      }
+    },
+    [setDeviceId],
+  )
 
   useEffect(() => {
     let isMounted = true
 
-    if (typeof window !== 'undefined') {
-      const storedId = localStorage.getItem(LSAVR_DEVICE_ID)
-      if (storedId && isMounted) {
-        setDeviceId(storedId)
-      }
-    }
+    const storedId = readStorage(LSAVR_DEVICE_ID)
+    if (storedId) setDeviceId(storedId)
+    if (readStorage(LSAVR_NETWORK_HINT)) setNetworkHint(true)
 
     ;(async () => {
       try {
-        const response = await axios.get('/api/link/all', getApiConfig())
-        if (!isMounted) return
-        const { links: fetchedLinks, deviceId: assignedDeviceId } =
-          response.data
-        setLinks(fetchedLinks)
-        if (assignedDeviceId) {
-          localStorage.setItem(LSAVR_DEVICE_ID, assignedDeviceId)
-          setDeviceId(assignedDeviceId)
-        }
+        await loadLinks()
       } catch (error) {
         if (!isMounted) return
         console.error('Failed to fetch links:', error)
@@ -48,8 +76,32 @@ export function useLinks() {
 
     return () => {
       isMounted = false
+      // Ignore the response of a load started by an unmounted instance
+      loadGenerationRef.current++
     }
+  }, [loadLinks, setDeviceId])
+
+  const dismissNetworkHint = useCallback(() => {
+    writeStorage(LSAVR_NETWORK_HINT, null)
+    setNetworkHint(false)
   }, [])
+
+  /** Switches this browser to a linked device's list, after pairing */
+  const adoptDeviceId = useCallback(
+    async (newDeviceId: string) => {
+      writeStorage(LSAVR_DEVICE_ID, newDeviceId)
+      setDeviceId(newDeviceId)
+      dismissNetworkHint()
+      try {
+        // Passed explicitly, in case storage is unavailable
+        await loadLinks(newDeviceId)
+      } catch (error) {
+        console.error('Failed to fetch links:', error)
+        alert('Failed to fetch links. Please refresh the page.')
+      }
+    },
+    [loadLinks, dismissNetworkHint, setDeviceId],
+  )
 
   const saveLink = useCallback(async (linkToSave: Link): Promise<boolean> => {
     if (isActionLoadingRef.current) return false
@@ -66,7 +118,7 @@ export function useLinks() {
     }
 
     try {
-      const config = getApiConfig()
+      const config = getApiConfig(deviceIdRef.current || undefined)
       if (payload.id) {
         const response = await axios.put('/api/link', payload, config)
         const updatedLink: Link = response.data
@@ -108,7 +160,7 @@ export function useLinks() {
 
       try {
         await axios.delete('/api/link', {
-          ...getApiConfig(),
+          ...getApiConfig(deviceIdRef.current || undefined),
           data: linkToDelete,
         })
         setLinks((prev) => prev.filter((item) => item.id !== linkToDelete.id))
@@ -128,9 +180,12 @@ export function useLinks() {
   return {
     links,
     deviceId,
+    networkHint,
     isInitialLoading,
     isActionLoading,
     saveLink,
     deleteLink,
+    adoptDeviceId,
+    dismissNetworkHint,
   }
 }
