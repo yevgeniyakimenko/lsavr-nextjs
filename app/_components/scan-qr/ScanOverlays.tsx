@@ -8,6 +8,7 @@ import {
   RiRefreshLine,
   RiUploadCloud2Line,
 } from 'react-icons/ri'
+import { primaryButtonColors } from '@/_components/buttonStyles'
 import { cn } from '@/_lib/utils'
 import type { ScanResult } from './types'
 
@@ -213,11 +214,9 @@ export function ScanSuccessOverlay({
           type="button"
           onClick={() => scanResult.url && onUseLink(scanResult.url)}
           className={cn(
-            'flex items-center gap-x-2 px-5 py-2 text-sm font-medium text-white rounded-md cursor-pointer',
-            'bg-linear-to-b from-sinbad-600 from-50% to-sinbad-700 hover:from-sinbad-700 hover:to-sinbad-800',
-            'dark:from-sinbad-800 dark:from-50% dark:to-sinbad-900 dark:hover:from-sinbad-700 dark:hover:to-sinbad-800',
+            'flex items-center gap-x-2 px-5 py-2 text-sm font-medium rounded-md cursor-pointer',
+            primaryButtonColors,
             'shadow-md',
-            filledButtonEdge,
           )}
         >
           {useLabel}

@@ -17,13 +17,18 @@ const CODE_PATTERN = new RegExp(
   `^[${PAIRING_CODE_ALPHABET}]{${PAIRING_CODE_LENGTH}}$`,
 )
 
-/** Returns the canonical code (8 uppercase symbols), or null if invalid */
-export function normalizePairingCode(input: string): string | null {
-  const code = input
+/** Uppercases, drops spaces and hyphens, and reads O as 0 and I or L as 1 */
+function canonicalize(input: string): string {
+  return input
     .toUpperCase()
     .replace(/[\s-]/g, '')
     .replace(/O/g, '0')
     .replace(/[IL]/g, '1')
+}
+
+/** Returns the canonical code (8 uppercase symbols), or null if invalid */
+export function normalizePairingCode(input: string): string | null {
+  const code = canonicalize(input)
   return CODE_PATTERN.test(code) ? code : null
 }
 
@@ -72,10 +77,6 @@ export const PAIRING_CHECK_LENGTH = 4
  * the person is looking at the device that shows it.
  */
 export function matchesCodeEnding(input: string, code: string): boolean {
-  const typed = input
-    .toUpperCase()
-    .replace(/[\s-]/g, '')
-    .replace(/O/g, '0')
-    .replace(/[IL]/g, '1')
+  const typed = canonicalize(input)
   return typed.length === PAIRING_CHECK_LENGTH && code.endsWith(typed)
 }

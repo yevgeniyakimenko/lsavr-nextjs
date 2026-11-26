@@ -5,6 +5,7 @@ import { BsUpcScan } from 'react-icons/bs'
 import { FaBroom } from 'react-icons/fa6'
 import { RiErrorWarningFill, RiLoader4Line } from 'react-icons/ri'
 
+import { focusRing, primaryButtonColors } from '@/_components/buttonStyles'
 import FormIconButton from '@/_components/LinkFormIconButton'
 import ModalScanQR from '@/_components/ModalScanQR'
 import { usePresence } from '@/_hooks/usePresence'
@@ -24,7 +25,7 @@ const fieldClasses = cn(
   // Borders keep at least 3:1 against the form background in both themes
   'border border-shark-500',
   'placeholder:text-shark-600 dark:placeholder:text-shark-300',
-  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-shark-950 dark:focus-visible:outline-shark-300',
+  focusRing,
   'aria-invalid:border-red-700 aria-invalid:bg-red-50 dark:aria-invalid:border-red-400 dark:aria-invalid:bg-red-950/40',
   'read-only:opacity-60 read-only:cursor-not-allowed',
 )
@@ -289,19 +290,10 @@ export default function LinkForm({
               // saving fails; handleSubmit ignores submissions while loading
               aria-disabled={isLoading || undefined}
               className={cn(
-                'flex items-center gap-x-2 px-6 py-2 text-white rounded-md',
-                // A transparent border becomes visible in forced colors mode, which
-                // drops gradients and would leave the button without an edge
-                'border border-transparent',
-                // Every stop keeps white text at 4.5:1 or more
-                'bg-linear-to-b',
-                'from-sinbad-600 from-50% to-sinbad-700',
-                'not-aria-disabled:hover:from-sinbad-700 not-aria-disabled:hover:to-sinbad-800',
-                'not-aria-disabled:active:from-sinbad-800 not-aria-disabled:active:to-sinbad-900',
-                'dark:from-sinbad-800 dark:from-50% dark:to-sinbad-900',
-                'dark:not-aria-disabled:hover:from-sinbad-700 dark:not-aria-disabled:hover:to-sinbad-800',
-                'dark:not-aria-disabled:active:from-sinbad-600 dark:not-aria-disabled:active:to-sinbad-700',
+                'flex items-center gap-x-2 px-6 py-2 rounded-md',
+                primaryButtonColors,
                 'cursor-pointer aria-disabled:cursor-not-allowed aria-disabled:opacity-50 aria-disabled:grayscale-[0.2]',
+                focusRing,
               )}
             >
               {isLoading && (

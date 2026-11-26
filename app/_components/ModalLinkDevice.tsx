@@ -13,6 +13,7 @@ import {
   RiShieldCheckLine,
 } from 'react-icons/ri'
 import QRCode from 'react-qr-code'
+import { focusRing, primaryButtonColors } from '@/_components/buttonStyles'
 import ModalScanQR from '@/_components/ModalScanQR'
 import { usePresence } from '@/_hooks/usePresence'
 import { MAX_LINKS } from '@/_lib/constants'
@@ -39,21 +40,10 @@ const spinner =
 // last seconds (or a slightly fast clock) is not missed; the server decides
 const EXPIRY_GRACE_MS = 10_000
 
-const focusRing =
-  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-shark-950 dark:focus-visible:outline-shark-300'
-
 // Busy buttons use aria-disabled, so they keep focus while a request runs
 const primaryButton = cn(
-  'px-6 py-2 text-white rounded-md sm:min-w-36 flex flex-row gap-1.5 items-center justify-center',
-  // A transparent border becomes visible in forced colors mode, which drops
-  // gradients and would leave the button without an edge
-  'border border-transparent',
-  'bg-linear-to-b from-sinbad-600 from-50% to-sinbad-700',
-  'not-aria-disabled:hover:from-sinbad-700 not-aria-disabled:hover:to-sinbad-800',
-  'not-aria-disabled:active:from-sinbad-800 not-aria-disabled:active:to-sinbad-900',
-  'dark:from-sinbad-800 dark:from-50% dark:to-sinbad-900',
-  'dark:not-aria-disabled:hover:from-sinbad-700 dark:not-aria-disabled:hover:to-sinbad-800',
-  'dark:not-aria-disabled:active:from-sinbad-600 dark:not-aria-disabled:active:to-sinbad-700',
+  'px-6 py-2 rounded-md sm:min-w-36 flex flex-row gap-1.5 items-center justify-center',
+  primaryButtonColors,
   'cursor-pointer aria-disabled:opacity-50 aria-disabled:cursor-not-allowed',
   focusRing,
 )

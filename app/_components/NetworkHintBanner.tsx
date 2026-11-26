@@ -1,5 +1,6 @@
 import { IoClose } from 'react-icons/io5'
 import { RiDeviceLine } from 'react-icons/ri'
+import { focusRing } from '@/_components/buttonStyles'
 import { cn } from '@/_lib/utils'
 
 /**
@@ -39,7 +40,7 @@ export default function NetworkHintBanner({
             'pointer-coarse:min-h-11',
             'bg-sinbad-700 hover:bg-sinbad-800 dark:bg-sinbad-800 dark:hover:bg-sinbad-700',
             'border border-transparent',
-            'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-shark-950 dark:focus-visible:outline-shark-300',
+            focusRing,
           )}
         >
           Link this device
@@ -54,7 +55,7 @@ export default function NetworkHintBanner({
           'shrink-0 inline-flex items-center justify-center p-1 rounded-md cursor-pointer',
           'pointer-coarse:min-w-11 pointer-coarse:min-h-11',
           'text-shark-600 hover:text-shark-900 dark:text-shark-300 dark:hover:text-shark-100',
-          'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-shark-950 dark:focus-visible:outline-shark-300',
+          focusRing,
         )}
       >
         <IoClose aria-hidden="true" size={18} />

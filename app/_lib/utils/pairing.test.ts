@@ -97,6 +97,9 @@ describe('matchesCodeEnding', () => {
     expect(matchesCodeEnding('2345', 'ABCD2345')).toBe(true)
     expect(matchesCodeEnding(' 23-45 ', 'ABCD2345')).toBe(true)
     expect(matchesCodeEnding('o1l1', 'ABCD0111')).toBe(true)
+    expect(matchesCodeEnding('OIL0', 'ABCD0110')).toBe(true)
+    expect(matchesCodeEnding('i0o1', 'ABCD1001')).toBe(true)
+    expect(matchesCodeEnding('23 45', 'ABCD2345')).toBe(true)
   })
 
   it('rejects other lengths and other characters', () => {
@@ -104,5 +107,6 @@ describe('matchesCodeEnding', () => {
     expect(matchesCodeEnding('D2345', 'ABCD2345')).toBe(false)
     expect(matchesCodeEnding('ABCD', 'ABCD2345')).toBe(false)
     expect(matchesCodeEnding('', 'ABCD2345')).toBe(false)
+    expect(matchesCodeEnding('--- ', 'ABCD2345')).toBe(false)
   })
 })
