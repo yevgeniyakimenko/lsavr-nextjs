@@ -75,7 +75,8 @@ export interface PairingClaimStore {
   existingLinkIds(ids: string[]): Promise<string[]>
 }
 
-export type ClaimAction = 'poll' | 'accept' | 'cancel'
+export const CLAIM_ACTIONS = ['poll', 'accept', 'cancel'] as const
+export type ClaimAction = (typeof CLAIM_ACTIONS)[number]
 
 export type ClaimResult =
   | { status: 'cancelled' }

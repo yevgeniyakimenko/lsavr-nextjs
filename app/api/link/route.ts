@@ -1,6 +1,6 @@
 import Joi from 'joi'
 import { ObjectId } from 'mongodb'
-import { type NextRequest, NextResponse } from 'next/server'
+import { NextResponse } from 'next/server'
 import { MAX_LINKS, X_DEVICE_ID } from '@/_lib/constants'
 import { getDataSource } from '@/_lib/db/dataSource'
 import { Link } from '@/_lib/entities/Link'
@@ -8,223 +8,159 @@ import { parseDeviceId } from '@/_lib/utils/deviceId'
 import { getClientIp } from '@/_lib/utils/getClientIp'
 import getHash from '@/_lib/utils/getHash'
 import isUrl from '@/_lib/utils/isUrl'
+import { parseBody, withErrorHandling } from '@/_lib/utils/routeHandler'
 
-const linkSchema = Joi.object({
-  link: Joi.string().allow('').max(2048),
-  description: Joi.string().allow('').max(512),
-  ipHash: Joi.string().required(),
-  deviceId: Joi.string().required(),
-  isLink: Joi.boolean().required(),
-  date: Joi.date(),
-}).max(7)
+const CONTENTS_ERROR = 'Please check the link and description contents'
+const ID_ERROR = 'Invalid ID format'
 
-export const fetchCache = 'default-no-store'
+// Clients send the whole link (isLink, date, ...), so unknown keys are allowed
+// and ignored. isLink and date are always set by the server.
+const contentFields = {
+  link: Joi.string()
+    .trim()
+    .allow('')
+    .max(2048)
+    .default('')
+    .messages({ '*': CONTENTS_ERROR }),
+  description: Joi.string()
+    .trim()
+    .allow('')
+    .max(512)
+    .default('')
+    .messages({ '*': CONTENTS_ERROR }),
+}
 
-export async function POST(req: NextRequest) {
-  try {
-    const ip = getClientIp(req)
-    const ipHash = getHash(ip)
-    const rawDeviceId = req.headers.get(X_DEVICE_ID)
+const createSchema = Joi.object<{ link: string; description: string }>(
+  contentFields,
+)
+  .unknown()
+  .messages({ '*': 'Invalid request body' })
 
-    const deviceId = parseDeviceId(rawDeviceId)
-    if (!deviceId) {
-      return NextResponse.json({ error: 'Invalid Device ID' }, { status: 400 })
-    }
+const updateSchema = Joi.object<{
+  id: string
+  link: string
+  description: string
+}>({
+  // The same strings ObjectId accepts. DELETE checks in the handler instead,
+  // since it answers an impossible ID as already deleted.
+  id: Joi.string().hex().length(24).required().messages({ '*': ID_ERROR }),
+  ...contentFields,
+})
+  .unknown()
+  .messages({ '*': 'Invalid request body' })
 
-    const dataSource = await getDataSource()
-    const linkRepo = dataSource.getMongoRepository(Link)
+const deleteSchema = Joi.object<{ id: string }>({
+  id: Joi.string().required().messages({ '*': ID_ERROR }),
+})
+  .unknown()
+  .messages({ '*': 'Invalid request body' })
 
-    const numOfLinks = await linkRepo.countBy({
-      deviceId: deviceId,
-    })
+export const POST = withErrorHandling('POST /api/link', async (req) => {
+  const ipHash = getHash(getClientIp(req))
 
-    if (numOfLinks >= MAX_LINKS) {
-      return NextResponse.json(
-        { error: 'You have reached the maximum number of links.' },
-        { status: 406 },
-      )
-    }
+  const deviceId = parseDeviceId(req.headers.get(X_DEVICE_ID))
+  if (!deviceId) {
+    return NextResponse.json({ error: 'Invalid Device ID' }, { status: 400 })
+  }
 
-    const body = await req.json().catch(() => null)
-    if (!body || typeof body !== 'object') {
-      return NextResponse.json(
-        { error: 'Invalid request body' },
-        { status: 400 },
-      )
-    }
+  const dataSource = await getDataSource()
+  const linkRepo = dataSource.getMongoRepository(Link)
 
-    const rawLink = typeof body.link === 'string' ? body.link.trim() : ''
-    const rawDescription =
-      typeof body.description === 'string' ? body.description.trim() : ''
-    const isLink = isUrl(rawLink)
-    const newLinkData = {
-      link: rawLink,
-      description: rawDescription,
+  const numOfLinks = await linkRepo.countBy({ deviceId })
+  if (numOfLinks >= MAX_LINKS) {
+    return NextResponse.json(
+      { error: 'You have reached the maximum number of links.' },
+      { status: 406 },
+    )
+  }
+
+  const body = await parseBody(req, createSchema)
+  if (body.response) return body.response
+  const { link, description } = body.value
+
+  const createdLink = await linkRepo.save(
+    linkRepo.create({
+      link,
+      description,
       ipHash,
-      deviceId: deviceId,
-      isLink,
+      deviceId,
+      isLink: isUrl(link),
       date: new Date(),
-    }
+    }),
+  )
 
-    const { error } = linkSchema.validate(newLinkData)
-    if (error) {
-      console.log('add link validation error:', error)
-      return NextResponse.json(
-        { error: 'Please check the link and description contents' },
-        { status: 400 },
-      )
-    }
+  return NextResponse.json({
+    id: createdLink._id.toString(),
+    link: createdLink.link,
+    description: createdLink.description,
+    isLink: createdLink.isLink,
+    date: createdLink.date,
+  })
+})
 
-    const createdLink = await linkRepo.save(linkRepo.create(newLinkData))
-
-    return NextResponse.json({
-      id: createdLink._id.toString(),
-      link: createdLink.link,
-      description: createdLink.description,
-      isLink: createdLink.isLink,
-      date: createdLink.date,
-    })
-  } catch (error) {
-    console.error('Error in POST /api/link:', error)
-    return NextResponse.json(
-      { error: 'Internal Server Error' },
-      { status: 500 },
-    )
+export const PUT = withErrorHandling('PUT /api/link', async (req) => {
+  const deviceId = parseDeviceId(req.headers.get(X_DEVICE_ID))
+  if (!deviceId) {
+    return NextResponse.json({ error: 'Invalid Device ID' }, { status: 400 })
   }
-}
 
-export async function PUT(req: NextRequest) {
-  try {
-    const rawDeviceId = req.headers.get(X_DEVICE_ID)
-    const deviceId = parseDeviceId(rawDeviceId)
-    if (!deviceId) {
-      return NextResponse.json({ error: 'Invalid Device ID' }, { status: 400 })
-    }
+  const body = await parseBody(req, updateSchema)
+  if (body.response) return body.response
+  const { id, link, description } = body.value
 
-    const body = await req.json().catch(() => null)
-    if (!body || typeof body !== 'object') {
-      return NextResponse.json(
-        { error: 'Invalid request body' },
-        { status: 400 },
-      )
-    }
+  const dataSource = await getDataSource()
+  const linkRepo = dataSource.getMongoRepository(Link)
 
-    const { id } = body
-    if (!id || typeof id !== 'string') {
-      return NextResponse.json({ error: 'Invalid ID format' }, { status: 400 })
-    }
-
-    const rawLink = typeof body.link === 'string' ? body.link.trim() : ''
-    const rawDescription =
-      typeof body.description === 'string' ? body.description.trim() : ''
-
-    const dataSource = await getDataSource()
-    const linkRepo = dataSource.getMongoRepository(Link)
-
-    let objectId: ObjectId
-    try {
-      objectId = new ObjectId(id)
-    } catch (_e) {
-      return NextResponse.json({ error: 'Invalid ID format' }, { status: 400 })
-    }
-
-    const existingLink = await linkRepo.findOneBy({
-      _id: objectId,
-      deviceId: deviceId,
-    })
-
-    if (!existingLink) {
-      console.log('edit link error:', 'Original link not found:', id)
-      return NextResponse.json({ error: 'Link not found' }, { status: 404 })
-    }
-
-    const isLink = isUrl(rawLink)
-    const updatedLinkData = {
-      link: rawLink,
-      description: rawDescription,
-      isLink,
-      ipHash: existingLink.ipHash,
-      deviceId: deviceId,
-    }
-
-    const { error } = linkSchema.validate(updatedLinkData)
-    if (error) {
-      console.log('edit link validation error:', error)
-      return NextResponse.json(
-        { error: 'Please check the link and description contents' },
-        { status: 400 },
-      )
-    }
-
-    // Use save for updates to ensure proper handling of MongoDB entities
-    Object.assign(existingLink, updatedLinkData)
-    const savedLink = await linkRepo.save(existingLink)
-
-    return NextResponse.json({
-      id: savedLink._id.toString(),
-      link: savedLink.link,
-      description: savedLink.description,
-      isLink: savedLink.isLink,
-      date: savedLink.date,
-    })
-  } catch (error) {
-    console.error('Error in PUT /api/link:', error)
-    return NextResponse.json(
-      { error: 'Internal Server Error' },
-      { status: 500 },
-    )
+  const existingLink = await linkRepo.findOneBy({
+    _id: new ObjectId(id),
+    deviceId,
+  })
+  if (!existingLink) {
+    console.log('edit link error:', 'Original link not found:', id)
+    return NextResponse.json({ error: 'Link not found' }, { status: 404 })
   }
-}
 
-export async function DELETE(req: NextRequest) {
-  try {
-    const rawDeviceId = req.headers.get(X_DEVICE_ID)
-    const deviceId = parseDeviceId(rawDeviceId)
-    if (!deviceId) {
-      return NextResponse.json({ error: 'Invalid Device ID' }, { status: 400 })
-    }
+  // Use save for updates to ensure proper handling of MongoDB entities
+  Object.assign(existingLink, { link, description, isLink: isUrl(link) })
+  const savedLink = await linkRepo.save(existingLink)
 
-    const body = await req.json().catch(() => null)
-    if (!body || typeof body !== 'object') {
-      return NextResponse.json(
-        { error: 'Invalid request body' },
-        { status: 400 },
-      )
-    }
+  return NextResponse.json({
+    id: savedLink._id.toString(),
+    link: savedLink.link,
+    description: savedLink.description,
+    isLink: savedLink.isLink,
+    date: savedLink.date,
+  })
+})
 
-    const { id } = body
-    if (!id || typeof id !== 'string') {
-      return NextResponse.json({ error: 'Invalid ID format' }, { status: 400 })
-    }
+export const DELETE = withErrorHandling('DELETE /api/link', async (req) => {
+  const deviceId = parseDeviceId(req.headers.get(X_DEVICE_ID))
+  if (!deviceId) {
+    return NextResponse.json({ error: 'Invalid Device ID' }, { status: 400 })
+  }
 
-    const dataSource = await getDataSource()
-    const linkRepo = dataSource.getMongoRepository(Link)
+  const body = await parseBody(req, deleteSchema)
+  if (body.response) return body.response
+  const { id } = body.value
 
-    let objectId: ObjectId
-    try {
-      objectId = new ObjectId(id)
-    } catch (_e) {
-      return NextResponse.json({ message: 'Link deleted' })
-    }
-
-    const existingLink = await linkRepo.findOneBy({
-      _id: objectId,
-      deviceId: deviceId,
-    })
-
-    if (!existingLink) {
-      console.log('delete link error:', 'Original link not found:', id)
-      return NextResponse.json({ message: 'Link deleted' })
-    }
-
-    await linkRepo.remove(existingLink)
-
+  // An ID that cannot exist is already deleted, as is one not found below
+  if (!ObjectId.isValid(id)) {
     return NextResponse.json({ message: 'Link deleted' })
-  } catch (error) {
-    console.error('Error in DELETE /api/link:', error)
-    return NextResponse.json(
-      { error: 'Internal Server Error' },
-      { status: 500 },
-    )
   }
-}
+
+  const dataSource = await getDataSource()
+  const linkRepo = dataSource.getMongoRepository(Link)
+
+  const existingLink = await linkRepo.findOneBy({
+    _id: new ObjectId(id),
+    deviceId,
+  })
+  if (!existingLink) {
+    console.log('delete link error:', 'Original link not found:', id)
+    return NextResponse.json({ message: 'Link deleted' })
+  }
+
+  await linkRepo.remove(existingLink)
+
+  return NextResponse.json({ message: 'Link deleted' })
+})
