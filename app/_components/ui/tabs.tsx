@@ -5,7 +5,44 @@ import * as React from 'react'
 
 import { cn } from '@/_lib/utils'
 
-const Tabs = TabsPrimitive.Root
+// Panels need the selected value to set hidden="until-found" themselves, and a
+// way to select their tab when find-in-page reveals them
+const TabsSelectionContext = React.createContext<{
+  value: string | undefined
+  select: (value: string) => void
+}>({ value: undefined, select: () => {} })
+
+const Tabs = React.forwardRef<
+  React.ElementRef<typeof TabsPrimitive.Root>,
+  React.ComponentPropsWithoutRef<typeof TabsPrimitive.Root>
+>(({ value: valueProp, defaultValue, onValueChange, ...props }, ref) => {
+  const [uncontrolledValue, setUncontrolledValue] = React.useState(defaultValue)
+  const isControlled = valueProp !== undefined
+  const value = isControlled ? valueProp : uncontrolledValue
+
+  const onValueChangeRef = React.useRef(onValueChange)
+  onValueChangeRef.current = onValueChange
+  const select = React.useCallback(
+    (next: string) => {
+      if (!isControlled) setUncontrolledValue(next)
+      onValueChangeRef.current?.(next)
+    },
+    [isControlled],
+  )
+  const selection = React.useMemo(() => ({ value, select }), [value, select])
+
+  return (
+    <TabsSelectionContext value={selection}>
+      <TabsPrimitive.Root
+        ref={ref}
+        value={value}
+        onValueChange={select}
+        {...props}
+      />
+    </TabsSelectionContext>
+  )
+})
+Tabs.displayName = TabsPrimitive.Root.displayName
 
 const TabsList = React.forwardRef<
   React.ElementRef<typeof TabsPrimitive.List>,
@@ -43,17 +80,61 @@ TabsTrigger.displayName = TabsPrimitive.Trigger.displayName
 const TabsContent = React.forwardRef<
   React.ElementRef<typeof TabsPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof TabsPrimitive.Content>
->(({ className, ...props }, ref) => (
-  <TabsPrimitive.Content
-    ref={ref}
-    className={cn(
-      // Inset outline: panels usually fill a scroll container, which would clip an outer ring
-      'mt-4 space-y-4 text-sm leading-relaxed text-shark-700 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-shark-950 dark:text-shark-300 dark:focus-visible:outline-shark-300',
-      className,
-    )}
-    {...props}
-  />
-))
+>(({ className, children, value, ...props }, forwardedRef) => {
+  const selection = React.useContext(TabsSelectionContext)
+  const isSelected = value === selection.value
+  const panelRef = React.useRef<HTMLDivElement>(null)
+  const selectRef = React.useRef(selection.select)
+  selectRef.current = selection.select
+
+  const ref = React.useCallback(
+    (node: HTMLDivElement | null) => {
+      panelRef.current = node
+      if (typeof forwardedRef === 'function') forwardedRef(node)
+      else if (forwardedRef) forwardedRef.current = node
+    },
+    [forwardedRef],
+  )
+
+  // React only renders hidden as a boolean, so upgrade unselected panels to
+  // until-found before paint: their text stays findable with find-in-page.
+  // Browsers without support treat the value as plain hidden.
+  React.useLayoutEffect(() => {
+    if (!isSelected) panelRef.current?.setAttribute('hidden', 'until-found')
+  }, [isSelected])
+
+  // Find-in-page reveals a matching panel itself; select its tab to match
+  React.useEffect(() => {
+    const panel = panelRef.current
+    if (!panel) return
+    const handleBeforeMatch = () => selectRef.current(value)
+    panel.addEventListener('beforematch', handleBeforeMatch)
+    return () => panel.removeEventListener('beforematch', handleBeforeMatch)
+  }, [value])
+
+  return (
+    <TabsPrimitive.Content
+      ref={ref}
+      value={value}
+      // Keep every panel in the DOM so its content can be found
+      forceMount
+      // The boolean in the initial markup; upgraded to until-found above
+      hidden={!isSelected}
+      // Hidden panels must not stay in the tab order
+      tabIndex={isSelected ? 0 : undefined}
+      className={cn(
+        // Inset outline: panels usually fill a scroll container, which would clip an outer ring
+        'text-sm leading-relaxed text-shark-700 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-shark-950 dark:text-shark-300 dark:focus-visible:outline-shark-300',
+        className,
+      )}
+      {...props}
+    >
+      {/* Spacing lives on a child: until-found only hides the panel's contents,
+          so margin or padding on the panel would leave an empty strip per hidden panel */}
+      <div className="pt-4 space-y-4">{children}</div>
+    </TabsPrimitive.Content>
+  )
+})
 TabsContent.displayName = TabsPrimitive.Content.displayName
 
 export { Tabs, TabsContent, TabsList, TabsTrigger }
