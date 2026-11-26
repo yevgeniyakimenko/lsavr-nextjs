@@ -93,7 +93,7 @@ export default function Home() {
   }
 
   return (
-    <main
+    <div
       className={cn(
         'relative flex flex-col items-center gap-y-8 min-h-dvh',
         'text-shark-900 dark:text-shark-100 dark:bg-shark-950',
@@ -102,27 +102,30 @@ export default function Home() {
       <div
         className={cn(
           'relative w-full h-screen h-dvh pb-10 overflow-y-auto',
+          // Keep focused items from scrolling under the sticky header
+          'scroll-pt-24',
           'flex flex-col items-center gap-y-8',
         )}
       >
         <Navigation
           links={links}
+          isLoading={isInitialLoading}
           onAddLinkClick={() => setModalState({ type: 'add' })}
           onFaqClick={() => setModalState({ type: 'faq' })}
         />
 
-        {isInitialLoading ? (
-          <Loading />
-        ) : (
-          <div className="flex flex-col items-center gap-y-8 w-full px-4">
+        <main className="grow flex flex-col items-center gap-y-8 w-full px-4">
+          {isInitialLoading ? (
+            <Loading />
+          ) : (
             <LinkList
               links={links}
               onEditClick={(link) => setModalState({ type: 'edit', link })}
               onDeleteClick={(link) => setModalState({ type: 'delete', link })}
               onShowQRClick={(link) => setModalState({ type: 'qr', link })}
             />
-          </div>
-        )}
+          )}
+        </main>
       </div>
 
       {modalState.type !== 'closed' && (
@@ -178,6 +181,6 @@ export default function Home() {
           )}
         </ModalBackground>
       )}
-    </main>
+    </div>
   )
 }
