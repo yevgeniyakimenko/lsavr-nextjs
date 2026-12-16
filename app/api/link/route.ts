@@ -4,11 +4,12 @@ import { NextResponse } from 'next/server'
 import { MAX_LINKS, X_DEVICE_ID } from '@/_lib/constants'
 import { getDataSource } from '@/_lib/db/dataSource'
 import { Link } from '@/_lib/entities/Link'
+import { apiRoute } from '@/_lib/utils/apiRoute'
 import { parseDeviceId } from '@/_lib/utils/deviceId'
 import { getClientIp } from '@/_lib/utils/getClientIp'
 import getHash from '@/_lib/utils/getHash'
 import isUrl from '@/_lib/utils/isUrl'
-import { parseBody, withErrorHandling } from '@/_lib/utils/routeHandler'
+import { parseBody } from '@/_lib/utils/routeHandler'
 
 const CONTENTS_ERROR = 'Please check the link and description contents'
 const ID_ERROR = 'Invalid ID format'
@@ -55,7 +56,7 @@ const deleteSchema = Joi.object<{ id: string }>({
   .unknown()
   .messages({ '*': 'Invalid request body' })
 
-export const POST = withErrorHandling('POST /api/link', async (req) => {
+export const POST = apiRoute('POST /api/link', async (req) => {
   const ipHash = getHash(getClientIp(req))
 
   const deviceId = parseDeviceId(req.headers.get(X_DEVICE_ID))
@@ -98,7 +99,7 @@ export const POST = withErrorHandling('POST /api/link', async (req) => {
   })
 })
 
-export const PUT = withErrorHandling('PUT /api/link', async (req) => {
+export const PUT = apiRoute('PUT /api/link', async (req) => {
   const deviceId = parseDeviceId(req.headers.get(X_DEVICE_ID))
   if (!deviceId) {
     return NextResponse.json({ error: 'Invalid Device ID' }, { status: 400 })
@@ -133,7 +134,7 @@ export const PUT = withErrorHandling('PUT /api/link', async (req) => {
   })
 })
 
-export const DELETE = withErrorHandling('DELETE /api/link', async (req) => {
+export const DELETE = apiRoute('DELETE /api/link', async (req) => {
   const deviceId = parseDeviceId(req.headers.get(X_DEVICE_ID))
   if (!deviceId) {
     return NextResponse.json({ error: 'Invalid Device ID' }, { status: 400 })

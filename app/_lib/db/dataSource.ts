@@ -3,6 +3,7 @@ import * as mongodb from 'mongodb'
 import { DataSource } from 'typeorm'
 import { Link } from '@/_lib/entities/Link'
 import { Pairing } from '@/_lib/entities/Pairing'
+import { RateLimit } from '@/_lib/entities/RateLimit'
 
 const globalForTypeOrm = globalThis as unknown as {
   typeormDataSource?: DataSource
@@ -22,7 +23,7 @@ export const getDataSource = async (): Promise<DataSource> => {
     type: 'mongodb',
     url: process.env.DATABASE_URL as string,
     synchronize: true, // TypeORM will handle collection creation
-    entities: [Link, Pairing],
+    entities: [Link, Pairing, RateLimit],
     driver: mongodb,
   })
 

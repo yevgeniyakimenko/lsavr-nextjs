@@ -3,10 +3,11 @@ import { NextResponse } from 'next/server'
 import { X_DEVICE_ID } from '@/_lib/constants'
 import { getDataSource } from '@/_lib/db/dataSource'
 import { Pairing } from '@/_lib/entities/Pairing'
+import { apiRoute } from '@/_lib/utils/apiRoute'
 import { parseDeviceId } from '@/_lib/utils/deviceId'
 import getHash from '@/_lib/utils/getHash'
 import { normalizePairingCode, PAIRING_TTL_MS } from '@/_lib/utils/pairing'
-import { parseBody, withErrorHandling } from '@/_lib/utils/routeHandler'
+import { parseBody } from '@/_lib/utils/routeHandler'
 
 const NOT_FOUND = {
   error:
@@ -30,7 +31,7 @@ const bodySchema = Joi.object<{ code: string }>({
  * the code access to the caller's device ID. Nothing is returned to the
  * approver; the new device collects the ID with its own token.
  */
-export const POST = withErrorHandling('POST /api/pair/approve', async (req) => {
+export const POST = apiRoute('POST /api/pair/approve', async (req) => {
   const deviceId = parseDeviceId(req.headers.get(X_DEVICE_ID))
   if (!deviceId) {
     return NextResponse.json(

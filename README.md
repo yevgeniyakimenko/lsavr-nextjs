@@ -14,7 +14,10 @@ Save links and share them between your devices, with no account or app to instal
 
 Each browser keeps a random device ID, and linked devices share the same one. That ID is the only thing that gives access to a list, so treat it like a password.
 
-IP addresses are stored only as hashes. They're used for one thing: suggesting that you link a new browser when LSavr has recently been used on the same network. The suggestion never gives access to anyone's links.
+IP addresses are stored only as hashes. They're used for two things:
+
+- Suggesting that you link a new browser when LSavr has recently been used on the same network. The suggestion never gives access to anyone's links.
+- Limiting how many requests one network can make, to prevent abuse. These request counts are deleted within minutes.
 
 ## Built with
 
@@ -26,12 +29,12 @@ You need Node.js with Corepack enabled, and a MongoDB database.
 
 1. Create `.env.local`:
 
-   | Variable | Purpose |
-   |---|---|
-   | `DATABASE_URL` | MongoDB connection string |
-   | `PEPPER` | Secret mixed into stored hashes. Generate one with `openssl rand -base64 32` |
+   | Variable       | Purpose                                                                      |
+   | -------------- | ---------------------------------------------------------------------------- |
+   | `DATABASE_URL` | MongoDB connection string                                                    |
+   | `PEPPER`       | Secret mixed into stored hashes. Generate one with `openssl rand -base64 32` |
 
-   Keep `PEPPER` the same between deployments. Changing it cancels pending device links and stops the same-network suggestion from recognizing earlier visits.
+   Keep `PEPPER` the same between deployments. Changing it cancels pending device links, resets rate limits and stops the same-network suggestion from recognizing earlier visits.
 
 2. Install and run:
 
@@ -50,4 +53,10 @@ Browsers allow camera access only on `localhost` or over HTTPS. To test scanning
 yarn test
 yarn check
 yarn lint
+```
+
+The rate limit storage tests need a MongoDB server and are skipped without one. To include them:
+
+```bash
+TEST_DATABASE_URL=mongodb://localhost:27017 yarn test
 ```

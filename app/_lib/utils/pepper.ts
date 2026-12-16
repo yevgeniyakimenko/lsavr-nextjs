@@ -3,8 +3,8 @@
  * Without it, an IP hash could be reversed by hashing every IPv4 address, so
  * the server refuses to run rather than fall back to an empty pepper.
  *
- * Changing it makes existing IP hashes unmatchable (only the "link this
- * device" hint uses them) and invalidates pending pairing codes.
+ * Changing it makes existing IP hashes unmatchable (the "link this device"
+ * hint and rate limits use them) and invalidates pending pairing codes.
  */
 export function getPepper(): string {
   const pepper = process.env.PEPPER

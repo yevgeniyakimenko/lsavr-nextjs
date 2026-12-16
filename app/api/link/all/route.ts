@@ -3,19 +3,17 @@ import { NextResponse } from 'next/server'
 import { X_DEVICE_ID } from '@/_lib/constants'
 import { getDataSource } from '@/_lib/db/dataSource'
 import { Link } from '@/_lib/entities/Link'
+import { apiRoute } from '@/_lib/utils/apiRoute'
 import { parseDeviceId } from '@/_lib/utils/deviceId'
 import { getClientIp } from '@/_lib/utils/getClientIp'
 import getHash from '@/_lib/utils/getHash'
-import { withErrorHandling } from '@/_lib/utils/routeHandler'
 
 /** Links older than this no longer count as "LSavr is used on this network" */
 const NETWORK_HINT_WINDOW_MS = 30 * 24 * 60 * 60 * 1000
 
-export const GET = withErrorHandling('GET /api/link/all', async (req) => {
+export const GET = apiRoute('GET /api/link/all', async (req) => {
   // Only a device ID grants access to links. A browser without one gets a
-  // new, empty list; it joins another list only through pairing. Reading the
-  // header first also keeps the build from prerendering this route, which
-  // would otherwise connect to the database (and could store its error).
+  // new, empty list; it joins another list only through pairing.
   let deviceId = parseDeviceId(req.headers.get(X_DEVICE_ID))
   let networkHint = false
 

@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server'
 import { X_DEVICE_ID } from '@/_lib/constants'
 import { getDataSource } from '@/_lib/db/dataSource'
 import { createPairingClaimStore } from '@/_lib/db/pairingClaimStore'
+import { apiRoute } from '@/_lib/utils/apiRoute'
 import { parseDeviceId } from '@/_lib/utils/deviceId'
 import getHash from '@/_lib/utils/getHash'
 import {
@@ -10,7 +11,7 @@ import {
   type ClaimAction,
   claimPairing,
 } from '@/_lib/utils/pairingClaim'
-import { parseBody, withErrorHandling } from '@/_lib/utils/routeHandler'
+import { parseBody } from '@/_lib/utils/routeHandler'
 
 const bodySchema = Joi.object<{ token: string; action: ClaimAction }>({
   token: Joi.string().max(128).required(),
@@ -26,7 +27,7 @@ const bodySchema = Joi.object<{ token: string; action: ClaimAction }>({
  * claimPairing for the actions. 404 means the request expired or was
  * cancelled; 503 means another accept is still running and a retry is safe.
  */
-export const POST = withErrorHandling('POST /api/pair/claim', async (req) => {
+export const POST = apiRoute('POST /api/pair/claim', async (req) => {
   const body = await parseBody(req, bodySchema)
   if (body.response) return body.response
   const { token, action } = body.value

@@ -51,10 +51,12 @@ export function FaqHowItWorks({
       <p>
         Privacy is a top priority: IP addresses are never recorded or saved in
         our database. LSavr keeps only a cryptographic hash of the address, and
-        uses it for one thing: suggesting that you link a new browser that
-        appears on a network where LSavr is already in use. That suggestion
-        never gives access to anyone&apos;s links—only an approval from one of
-        your own devices does.
+        uses it for two things. The first is suggesting that you link a new
+        browser that appears on a network where LSavr is already in use. That
+        suggestion never gives access to anyone&apos;s links—only an approval
+        from one of your own devices does. The second is limiting how many
+        requests one network can make, to prevent abuse; these request counts
+        are deleted within minutes.
       </p>
       <p>
         Because LSavr does not require user accounts, your links live only with

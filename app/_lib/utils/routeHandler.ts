@@ -2,7 +2,7 @@ import type Joi from 'joi'
 import { unstable_rethrow } from 'next/navigation'
 import { type NextRequest, NextResponse } from 'next/server'
 
-type RouteHandler = (req: NextRequest) => Promise<Response>
+export type RouteHandler = (req: NextRequest) => Promise<Response>
 
 /**
  * Wraps a route handler so an unexpected error is logged under the given

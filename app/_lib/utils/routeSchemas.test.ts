@@ -8,6 +8,9 @@ vi.mock('@/_lib/db/dataSource', () => ({
   },
 }))
 
+// Rate limiting runs before the body is read; it has its own tests
+vi.mock('@/_lib/utils/rateLimit', () => ({ checkRateLimit: async () => null }))
+
 const { PUT } = await import('@/api/link/route')
 const { POST: approve } = await import('@/api/pair/approve/route')
 const { POST: claim } = await import('@/api/pair/claim/route')

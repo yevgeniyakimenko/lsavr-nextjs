@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server'
 import { X_DEVICE_ID } from '@/_lib/constants'
 import { getDataSource } from '@/_lib/db/dataSource'
 import { Pairing } from '@/_lib/entities/Pairing'
+import { apiRoute } from '@/_lib/utils/apiRoute'
 import { parseDeviceId } from '@/_lib/utils/deviceId'
 import getHash from '@/_lib/utils/getHash'
 import { PAIRING_TTL_MS } from '@/_lib/utils/pairing'
@@ -10,7 +11,6 @@ import {
   generatePairingCode,
   generatePairingToken,
 } from '@/_lib/utils/pairingServer'
-import { withErrorHandling } from '@/_lib/utils/routeHandler'
 
 const DUPLICATE_KEY = 11000
 
@@ -18,7 +18,7 @@ const DUPLICATE_KEY = 11000
  * Starts pairing on a new device: returns a code to show and a token to keep.
  * The new device then polls /api/pair/claim with the token.
  */
-export const POST = withErrorHandling('POST /api/pair', async (req) => {
+export const POST = apiRoute('POST /api/pair', async (req) => {
   const requesterDeviceId = parseDeviceId(req.headers.get(X_DEVICE_ID))
   const dataSource = await getDataSource()
   const pairingRepo = dataSource.getMongoRepository(Pairing)
