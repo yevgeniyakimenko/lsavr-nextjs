@@ -20,13 +20,18 @@ import { MAX_LINKS } from '@/_lib/constants'
 import { cn } from '@/_lib/utils'
 import { getApiConfig } from '@/_lib/utils/api'
 import {
+  getErrorMessage,
+  isNotFound,
+  isRateLimited,
+} from '@/_lib/utils/apiErrors'
+import {
   buildPairingUrl,
   formatPairingCode,
   matchesCodeEnding,
   PAIRING_CHECK_LENGTH,
-  PAIRING_POLL_INTERVAL_MS,
   parsePairingInput,
 } from '@/_lib/utils/pairing'
+import { startPairingPoll } from '@/_lib/utils/pairingPoll'
 
 export const LINK_DEVICE_TITLE_ID = 'link-device-title'
 
@@ -35,10 +40,6 @@ export type LinkDeviceView = 'choose' | 'show' | 'approve'
 // Spinners slow down rather than stop under reduced motion, so activity stays visible.
 const spinner =
   'motion-safe:animate-spin motion-reduce:animate-[spin_6s_linear_infinite]'
-
-// Polling continues this long past the countdown, so an approval made in the
-// last seconds (or a slightly fast clock) is not missed; the server decides
-const EXPIRY_GRACE_MS = 10_000
 
 // Busy buttons use aria-disabled, so they keep focus while a request runs
 const primaryButton = cn(
@@ -95,16 +96,6 @@ function useStepFocus<T extends HTMLElement>(step: unknown) {
   }, [step])
   return ref
 }
-
-function getErrorMessage(error: unknown, fallback: string) {
-  if (axios.isAxiosError(error) && error.response?.data?.error) {
-    return error.response.data.error as string
-  }
-  return fallback
-}
-
-const isNotFound = (error: unknown) =>
-  axios.isAxiosError(error) && error.response?.status === 404
 
 /** Withdraws a request; keepalive lets it finish while the page unloads */
 function cancelPairing(token: string) {
@@ -298,7 +289,13 @@ function ChooseView({
 
 type ShowState =
   | { phase: 'creating' }
-  | { phase: 'waiting'; code: string; deadline: number }
+  | {
+      phase: 'waiting'
+      code: string
+      deadline: number
+      /** The last poll was rate limited; the next one waits as asked */
+      isRateLimited?: boolean
+    }
   | {
       phase: 'review'
       listLinkCount: number
@@ -344,37 +341,11 @@ function ShowCodeView({
   // biome-ignore lint/correctness/useExhaustiveDependencies: `attempt` restarts the request
   useEffect(() => {
     let isCurrent = true
-    let timer: ReturnType<typeof setTimeout> | undefined
+    let stopPolling: (() => void) | undefined
     let token: string | null = null
-    let deadline = 0
     tokenRef.current = null
     isAcceptedRef.current = false
     setState({ phase: 'creating' })
-
-    const isPastDeadline = () => Date.now() > deadline + EXPIRY_GRACE_MS
-    const expire = () => setState({ phase: 'ended', message: EXPIRED_MESSAGE })
-
-    const poll = async () => {
-      if (!token) return
-      try {
-        const { data } = await axios.post('/api/pair/claim', {
-          token,
-          action: 'poll',
-        })
-        if (!isCurrent) return
-        if (data.status === 'approved') {
-          setState({ phase: 'review', listLinkCount: data.linkCount ?? 0 })
-          return
-        }
-        if (isPastDeadline()) return expire()
-        timer = setTimeout(poll, PAIRING_POLL_INTERVAL_MS)
-      } catch (error) {
-        if (!isCurrent) return
-        if (isNotFound(error) || isPastDeadline()) return expire()
-        // Network blips should not end the pairing; keep trying
-        timer = setTimeout(poll, PAIRING_POLL_INTERVAL_MS * 2)
-      }
-    }
 
     ;(async () => {
       try {
@@ -387,10 +358,27 @@ function ShowCodeView({
         token = data.token
         tokenRef.current = data.token
         // A local deadline, so the client's clock does not matter
-        deadline = Date.now() + data.expiresInMs
+        const deadline = Date.now() + data.expiresInMs
         setNow(Date.now())
         setState({ phase: 'waiting', code: data.code, deadline })
-        timer = setTimeout(poll, PAIRING_POLL_INTERVAL_MS)
+        stopPolling = startPairingPoll<{ linkCount?: number }>({
+          deadline,
+          poll: async () => {
+            const { data: claim } = await axios.post('/api/pair/claim', {
+              token,
+              action: 'poll',
+            })
+            return claim.status === 'approved' ? claim : null
+          },
+          onResult: ({ linkCount }) =>
+            setState({ phase: 'review', listLinkCount: linkCount ?? 0 }),
+          onExpired: () =>
+            setState({ phase: 'ended', message: EXPIRED_MESSAGE }),
+          onRateLimitedChange: (isRateLimited) =>
+            setState((prev) =>
+              prev.phase === 'waiting' ? { ...prev, isRateLimited } : prev,
+            ),
+        })
       } catch (error) {
         if (!isCurrent) return
         setState({
@@ -402,7 +390,7 @@ function ShowCodeView({
 
     return () => {
       isCurrent = false
-      clearTimeout(timer)
+      stopPolling?.()
       if (token && !isAcceptedRef.current) cancelPairing(token)
     }
   }, [attempt])
@@ -436,6 +424,8 @@ function ShowCodeView({
         setState({ phase: 'ended', message: EXPIRED_MESSAGE })
         return
       }
+      // Not accepted for sure, so closing now withdraws the request again
+      if (isRateLimited(error)) isAcceptedRef.current = false
       setState({
         phase: 'review',
         listLinkCount,
@@ -605,6 +595,12 @@ function ShowCodeView({
         <span aria-hidden="true">·</span>
         <span>expires in {formatRemaining(state.deadline - now)}</span>
       </p>
+
+      {/* Always rendered, so screen readers announce the text when it appears */}
+      <div role="status" className="empty:-mt-4 text-sm text-center">
+        {state.isRateLimited &&
+          'Too many requests from your network. Keep this open: LSavr will check for approval again within a minute.'}
+      </div>
 
       <ul className="list-disc pl-5 space-y-1 text-xs text-shark-600 dark:text-shark-300 self-stretch">
         <li>

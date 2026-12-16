@@ -4,8 +4,17 @@ import axios from 'axios'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { LSAVR_DEVICE_ID, LSAVR_NETWORK_HINT } from '@/_lib/constants'
 import { getApiConfig, readStorage, writeStorage } from '@/_lib/utils/api'
+import { getErrorMessage, getRateLimitMessage } from '@/_lib/utils/apiErrors'
 import isUrl from '@/_lib/utils/isUrl'
 import type Link from '@/_types/Link'
+
+/** Loading again means refreshing, which helps only after the limit's wait */
+function getLoadErrorMessage(error: unknown) {
+  const limitMessage = getRateLimitMessage(error)
+  return limitMessage
+    ? `${limitMessage} To try again, refresh the page.`
+    : 'Failed to fetch links. Please refresh the page.'
+}
 
 export function useLinks() {
   const [links, setLinks] = useState<Link[]>([])
@@ -66,7 +75,7 @@ export function useLinks() {
       } catch (error) {
         if (!isMounted) return
         console.error('Failed to fetch links:', error)
-        alert('Failed to fetch links. Please refresh the page.')
+        alert(getLoadErrorMessage(error))
       } finally {
         if (isMounted) {
           setIsInitialLoading(false)
@@ -97,7 +106,7 @@ export function useLinks() {
         await loadLinks(newDeviceId)
       } catch (error) {
         console.error('Failed to fetch links:', error)
-        alert('Failed to fetch links. Please refresh the page.')
+        alert(getLoadErrorMessage(error))
       }
     },
     [loadLinks, dismissNetworkHint, setDeviceId],
@@ -133,13 +142,11 @@ export function useLinks() {
       return true
     } catch (error) {
       console.error('Failed to save link:', error)
-      let errorMessage = 'Failed to save link. Please try again.'
-      if (axios.isAxiosError(error) && error.response?.data?.error) {
-        errorMessage = error.response.data.error
-      } else if (error instanceof Error && error.message) {
-        errorMessage = error.message
-      }
-      alert(errorMessage)
+      const fallback =
+        error instanceof Error && error.message
+          ? error.message
+          : 'Failed to save link. Please try again.'
+      alert(getErrorMessage(error, fallback))
       return false
     } finally {
       isActionLoadingRef.current = false
@@ -167,7 +174,10 @@ export function useLinks() {
         return true
       } catch (error) {
         console.error('Failed to delete link:', error)
-        alert('Failed to delete link. Please try again.')
+        alert(
+          getRateLimitMessage(error) ??
+            'Failed to delete link. Please try again.',
+        )
         return false
       } finally {
         isActionLoadingRef.current = false
