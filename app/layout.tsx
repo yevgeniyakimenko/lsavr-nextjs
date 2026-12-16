@@ -25,7 +25,7 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   title: 'LSavr - Link Saver',
-  description: 'Save and share links on your home WiFi',
+  description: 'Save links and share them between your devices',
   appleWebApp: {
     capable: true,
     statusBarStyle: 'default',
